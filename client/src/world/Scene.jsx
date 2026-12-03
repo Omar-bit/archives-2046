@@ -17,6 +17,8 @@ import Expedition, { EraPortals } from "./Expedition.jsx";
 import Tunisia from "./Tunisia.jsx";
 import Stadium from "./Stadium.jsx";
 import Moon from "./Moon.jsx";
+import Timeline from "./Timeline.jsx";
+import Concert from "./Concert.jsx";
 import EraActivities from "./EraActivities.jsx";
 import { EXPEDITIONS } from "@shared/expeditions.js";
 
@@ -30,7 +32,7 @@ export default function Scene() {
   const escale = useStore((s) => s.escale);
   const era = escale ? -1 : era0;
   const high = useStore((s) => s.settings.quality !== "low");
-  const sky = era == null ? "#05070d" : era < 0 ? (escale === "berlin" ? "#0f1a33" : escale === "moon" ? "#000000" : "#bfe3f7") : EXPEDITIONS[era].sky;
+  const sky = era == null ? "#05070d" : era < 0 ? (escale === "berlin" ? "#0f1a33" : escale === "moon" ? "#000000" : escale === "timeline" ? "#060914" : escale === "concert" ? "#05030a" : "#bfe3f7") : EXPEDITIONS[era].sky;
   return (
     <Canvas
       shadows="soft"
@@ -51,7 +53,7 @@ export default function Scene() {
       </Environment>
       <AlertLight />
       <Suspense fallback={null}>
-        {era == null ? <><Atrium /><Museum /><Props /><Puzzles /><EraPortals /><Guide /></> : era < 0 ? (escale === "berlin" ? <Stadium /> : escale === "moon" ? <Moon /> : <Tunisia />) : <><Expedition era={era} /><EraActivities era={era} /></>}
+        {era == null ? <><Atrium /><Museum /><Props /><Puzzles /><EraPortals /><Guide /></> : era < 0 ? (escale === "berlin" ? <Stadium /> : escale === "moon" ? <Moon /> : escale === "timeline" ? <Timeline /> : escale === "concert" ? <Concert /> : <Tunisia />) : <><Expedition era={era} /><EraActivities era={era} /></>}
         <Echoes />
         <Beam />
         <RemotePlayers />

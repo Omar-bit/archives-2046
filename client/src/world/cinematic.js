@@ -102,6 +102,34 @@ const DEFS = {
       cues: [[0, () => sfx("whoosh")], [1.2, () => sfx("impact", { vol: 0.5 })]]
     };
   },
+  // The Grande Frise: along the avenue of years
+  timeline() {
+    const w = (x, y, z) => v(900 + x, y, 400 + z);
+    return {
+      dur: 9,
+      shots: [
+        { t: 0, pos: w(0, 30, -80), look: w(0, 0, 20), fov: 50 },
+        { t: 4, pos: w(-8, 6, 20), look: w(0, 2, 60), fov: 55 },
+        { t: 9, pos: w(0, 2.9, 69.5), look: w(0, 1.8, 50), fov: 70 }
+      ],
+      cards: cards([[0.5, "LES ARCHIVES", "kicker"], [1.2, "2006 - 2026", "title"], [4, "Vingt ans de science, d'innovations, de politique et de solidarité."], [6.6, "Avancez dans le temps. E aux piliers. Vivez 2019 et 2020.", "line"]]),
+      cues: [[0, () => sfx("whoosh")]]
+    };
+  },
+  // Tribute concert: the arena lights up
+  concert() {
+    const w = (x, y, z) => v(1200 + x, y, 400 + z);
+    return {
+      dur: 7,
+      shots: [
+        { t: 0, pos: w(0, 14, 30), look: w(0, 4, -18), fov: 55 },
+        { t: 3.5, pos: w(-10, 4, 0), look: w(0, 5, -18), fov: 60 },
+        { t: 7, pos: w(0, 2.9, 29.5), look: w(0, 2.5, 10), fov: 70 }
+      ],
+      cards: cards([[0.5, "JUILLET 2009  |  CONCERT HOMMAGE (IMAGINÉ)", "kicker"], [1.2, "LE ROI DE LA POP", "title"], [3.8, "Musique originale. Dansez en rythme sur la piste avec les flèches."]]),
+      cues: [[0, () => sfx("impact", { vol: 0.5 })]]
+    };
+  },
   // Apollo 11: from lunar orbit with the Earth behind, down to Eagle on the dust
   moon() {
     const w = (x, y, z) => v(600 + x, y, 400 + z);

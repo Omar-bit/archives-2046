@@ -117,7 +117,7 @@ export default function Player() {
       const first = previous === undefined;
       lastEra.current = where;
       if (!(first && where == null)) {
-        const spawn = state.escale === "moon" ? [600, 402] : previous === "moon" ? [8, 12] /* back by the Moon arch */ : state.escale === "berlin" ? [300, 438] : state.escale ? [0, 394] : previous === "tn" ? [-8, 12] /* back by the Tunisia arch */ : previous === "berlin" ? [-8, 18] /* back by the stadium arch */ : state.expedition == null ? [-3, roomCenterZ(previous ?? state.currentRoom) + 11] /* beside the portal */ : expeditionPoint(state.expedition, [0, 22]);
+        const spawn = state.escale === "timeline" ? [900, 466] : state.escale === "concert" ? [1200, 426] : state.escale === "moon" ? [600, 402] : previous === "moon" ? [8, 12] /* back by the Moon arch */ : state.escale === "berlin" ? [300, 438] : state.escale ? [0, 394] : previous === "tn" ? [-8, 12] /* back by the Tunisia arch */ : previous === "berlin" ? [-8, 18] /* back by the stadium arch */ : state.expedition == null ? [-3, roomCenterZ(previous ?? state.currentRoom) + 11] /* beside the portal */ : expeditionPoint(state.expedition, [0, 22]);
         p.x = spawn[0]; p.z = spawn[1];
       }
       m.y = 0; m.vy = 0;

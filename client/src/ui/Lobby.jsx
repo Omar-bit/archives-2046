@@ -30,8 +30,9 @@ export default function Lobby() {
         <p className="kicker">Nuit de l'Info 2026 · 20ᵉ édition</p>
         <h1>Les Archives<br /><span>de 2046</span></h1>
         <p className="pitch">
-          Vous revenez de 2046, mais vos souvenirs s'effacent. Traversez quarante ans de réussites humaines,
-          rencontrez les témoins de chaque époque, vivez leurs missions… et reconstruisez un futur commun.
+          Vous revenez de 2046, mais vos souvenirs s'effacent. Les Archives gardent vingt ans d'histoire,
+          de 2006 à 2026 : science, innovations, politique, pandémie, sport, musique. Revivez-les…
+          puis, de 2027 à 2046, à vous de sauver le monde.
         </p>
 
         <label htmlFor="name">Votre nom</label>

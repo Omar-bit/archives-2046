@@ -7,6 +7,7 @@ import { leave, serverTime } from "../net/net.js";
 import { RANKS, rankOf, COMBO_MS } from "../game/progress.js";
 import { ECHO_TOTAL } from "../game/echoCount.js";
 import { DESTINATIONS, travelTo } from "../world/travel.js";
+import { co } from "../world/Concert.jsx";
 
 const PHASE = { PAST: "Le passé", COLLAPSE: "⚠ 2033 — Effondrement", RESCUE: "Sauvetage", ENDING: "2046" };
 
@@ -112,6 +113,7 @@ export default function HUD() {
       <KeyLegend />
       <HowToPlay />
       {s.escale && <TnHUD />}
+      {s.escale === "concert" && <RhythmHUD />}
       {s.showTravel && <TravelMenu />}
       <CinematicOverlay />
     </div>
@@ -311,7 +313,7 @@ function TnHUD() {
   useEffect(() => { if (!f) return; const k = (e) => { if (e.key === "Escape" || e.key === "e" || e.key === "E") close(); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [f]);
   return <>
     {obj && <div className="panel" role="status" aria-live="polite" style={{ position: "absolute", top: 16, left: 16, maxWidth: 380, borderLeft: "4px solid #e70013" }}>
-      <div style={{ fontSize: 12, letterSpacing: 2, color: "#fca5a5", fontWeight: 700 }}>{({ berlin: "BERLIN, 9 JUILLET 2006", moon: "APOLLO 11  |  20 JUILLET 1969" })[useStore.getState().escale] || "ESCALE EN TUNISIE"}</div>
+      <div style={{ fontSize: 12, letterSpacing: 2, color: "#fca5a5", fontWeight: 700 }}>{({ berlin: "BERLIN, 9 JUILLET 2006", moon: "APOLLO 11  |  20 JUILLET 1969", timeline: "LES ARCHIVES  |  2006 - 2026", concert: "CONCERT HOMMAGE  |  JUILLET 2009" })[useStore.getState().escale] || "ESCALE EN TUNISIE"}</div>
       <div style={{ marginTop: 4 }}>{obj}</div>
     </div>}
     {f && <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={f.title} style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", background: "rgba(5,7,13,.55)", pointerEvents: "auto" }}>
@@ -337,7 +339,7 @@ function TravelMenu() {
       <div style={{ fontSize: 12, letterSpacing: 2, color: "#67e8f9", fontWeight: 700 }}>VOYAGER</div>
       <h2 style={{ margin: "6px 0 14px" }}>Où voulez-vous aller ?</h2>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 10 }}>
-        {DESTINATIONS.map((d, i) => <button key={d.id} autoFocus={i === 0} disabled={d.id === here} onClick={() => travelTo(d.id)}
+        {DESTINATIONS.map((d, i) => d.section ? <div key={d.section} style={{ gridColumn: "1 / -1", fontSize: 11, letterSpacing: 2, color: "#fde68a", fontWeight: 700, marginTop: 6 }}>{d.section}</div> : <button key={d.id} autoFocus={i === 2} disabled={d.id === here} onClick={() => travelTo(d.id)}
           style={{ textAlign: "left", padding: "12px 14px", lineHeight: 1.35, opacity: d.id === here ? 0.5 : 1 }}>
           <strong>{d.label}</strong>{d.id === here ? "  (vous êtes ici)" : ""}<br />
           <span style={{ fontSize: 13, opacity: 0.8 }}>{d.sub}{d.kind === "era" && !unlocked(d.era) ? " | visite libre" : ""}</span>
@@ -382,5 +384,18 @@ function HowToPlay() {
       <p className="howto-tip">Perdu ? Appuyez sur <kbd>H</kbd> pour l'aide, ou <kbd>K</kbd> pour revoir cet écran.</p>
       <button autoFocus onClick={close} onKeyDown={(e) => e.key === "Escape" && close()}>C'est parti !</button>
     </div>
+  </div>;
+}
+
+// Concert rhythm game: arrows slide toward the circle; press the key as they reach it
+function RhythmHUD() {
+  const [, tick] = useState(0);
+  useEffect(() => { let id; const loop = () => { tick((n) => n + 1); id = requestAnimationFrame(loop); }; id = requestAnimationFrame(loop); return () => cancelAnimationFrame(id); }, []);
+  const ups = co.upcoming;
+  if (!co.on || !ups) return null;
+  return <div className="rhythm" aria-live="off">
+    <div className="rhythm-target" />
+    {ups.map((q, i) => <span key={i} className={`rhythm-cue ${q.res || ""}`} style={{ left: `calc(50% + ${Math.max(-0.4, q.dt) * 160}px)` }}>{q.glyph}</span>)}
+    <div className="rhythm-info">Série {co.combo}  |  {co.hits} / {co.cues.length}</div>
   </div>;
 }

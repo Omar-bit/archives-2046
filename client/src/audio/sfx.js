@@ -36,6 +36,9 @@ function init() {
   return ctx;
 }
 
+// for generated music: the shared context and master bus (null if audio is off or unsupported)
+export function audioOut() { if (!enabled()) return null; const c = init(); return c ? { ctx: c, out: master } : null; }
+
 export function unlockAudio() {
   if (!enabled()) return;
   const c = init();

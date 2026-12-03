@@ -382,3 +382,10 @@ body.cine-on .hud > :not(.cine), body.cine-on .expedition-overlay, body.cine-on 
 .howto-n { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: #0e7490; color: #fff; font-weight: 700; }
 .howto-tip { font-size: 14px; opacity: .75; }
 .howto-card button { font-size: 18px; padding: 10px 22px; }
+
+/* ── concert rhythm game ── */
+.rhythm { position: absolute; left: 0; right: 0; top: 34%; height: 90px; pointer-events: none; }
+.rhythm-target { position: absolute; left: 50%; top: 10px; width: 64px; height: 64px; margin-left: -32px; border-radius: 50%; border: 3px solid #fde68a; box-shadow: 0 0 18px #f59e0b; }
+.rhythm-cue { position: absolute; top: 18px; width: 48px; margin-left: -24px; text-align: center; font-size: 40px; line-height: 48px; color: #fff; text-shadow: 0 0 12px #a78bfa; }
+.rhythm-cue.parfait { color: #4ade80; } .rhythm-cue.bien { color: #facc15; } .rhythm-cue.rate { color: #ef4444; opacity: .5; }
+.rhythm-info { position: absolute; left: 50%; top: 82px; transform: translateX(-50%); font-size: 14px; color: #fde68a; }
