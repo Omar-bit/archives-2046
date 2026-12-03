@@ -17,6 +17,7 @@ export default function HUD() {
   const restoredCount = s.game.rooms.filter((r) => r.restored).length;
   const t = s.nearTarget;
 
+  if (s.photo) return <div className="hud"><div className="photo-hint">MODE PHOTO  |  P pour revenir</div></div>;
   return (
     <div className="hud">
       <div className="hud-top-left panel" style={s.expedition != null || s.escale ? { display: "none" } : undefined}>
@@ -99,6 +100,7 @@ export default function HUD() {
             <li><kbd>J</kbd> : carnet d'époque (cultures, personnalités, innovations, mentalités découvertes)</li>
             <li><kbd>Maj</kbd> : courir · <kbd>E</kbd> / <kbd>Entrée</kbd> : interagir, lire une plaque</li>
             <li><kbd>V</kbd> : Voyager, aller directement dans n'importe quel monde (époques, Tunisie, Berlin 2006)</li>
+            <li><kbd>P</kbd> : mode photo (cache l'interface)</li>
             <li><kbd>K</kbd> : revoir « Comment jouer »</li>
             <li>Mobile : joystick à gauche, glisser à droite pour viser, bouton « Tirer »</li>
           </ul>
@@ -313,7 +315,7 @@ function TnHUD() {
   useEffect(() => { if (!f) return; const k = (e) => { if (e.key === "Escape" || e.key === "e" || e.key === "E") close(); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [f]);
   return <>
     {obj && <div className="panel" role="status" aria-live="polite" style={{ position: "absolute", top: 16, left: 16, maxWidth: 380, borderLeft: "4px solid #e70013" }}>
-      <div style={{ fontSize: 12, letterSpacing: 2, color: "#fca5a5", fontWeight: 700 }}>{({ berlin: "BERLIN, 9 JUILLET 2006", moon: "APOLLO 11  |  20 JUILLET 1969", timeline: "LES ARCHIVES  |  2006 - 2026", concert: "CONCERT HOMMAGE  |  JUILLET 2009" })[useStore.getState().escale] || "ESCALE EN TUNISIE"}</div>
+      <div style={{ fontSize: 12, letterSpacing: 2, color: "#fca5a5", fontWeight: 700 }}>{({ berlin: "BERLIN, 9 JUILLET 2006", moon: "APOLLO 11  |  20 JUILLET 1969", timeline: "LES ARCHIVES  |  2006 - 2026", concert: "CONCERT HOMMAGE  |  JUILLET 2009", finale: "2033  |  L'EFFACEMENT" })[useStore.getState().escale] || "ESCALE EN TUNISIE"}</div>
       <div style={{ marginTop: 4 }}>{obj}</div>
     </div>}
     {f && <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={f.title} style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", background: "rgba(5,7,13,.55)", pointerEvents: "auto" }}>
@@ -357,7 +359,7 @@ function KeyLegend() {
   if (hidden) return null;
   return <div className="key-legend" aria-hidden>
     <span><kbd>ZQSD</kbd> bouger</span><span><kbd>Espace</kbd> sauter</span><span><kbd>E</kbd> parler / utiliser</span>
-    <span><kbd>F</kbd> rayon</span><span><kbd>V</kbd> voyager</span><span><kbd>H</kbd> aide</span>
+    <span><kbd>F</kbd> rayon</span><span><kbd>V</kbd> voyager</span><span><kbd>P</kbd> photo</span><span><kbd>H</kbd> aide</span>
   </div>;
 }
 

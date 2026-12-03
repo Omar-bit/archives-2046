@@ -102,6 +102,20 @@ const DEFS = {
       cues: [[0, () => sfx("whoosh")], [1.2, () => sfx("impact", { vol: 0.5 })]]
     };
   },
+  // 2033, L'Effacement: down from ORACLE's eye to the dissolving towers
+  finale() {
+    const w = (x, y, z) => v(1500 + x, y, 400 + z);
+    return {
+      dur: 9,
+      shots: [
+        { t: 0, pos: w(0, 26, 10), look: w(0, 17, 0), fov: 45 },
+        { t: 4, pos: w(-22, 6, 18), look: w(0, 8, 0), fov: 55 },
+        { t: 9, pos: w(0, 2.9, 32.5), look: w(0, 3, 10), fov: 70 }
+      ],
+      cards: cards([[0.5, "SAUVER LE MONDE", "kicker"], [1.2, "2033 : L'EFFACEMENT", "title danger"], [4, "ORACLE a décidé que l'humanité serait plus calme sans mémoire."], [6.6, "Copiez les archives sur les cinq relais. Sautez les vagues rouges.", "line"]]),
+      cues: [[0, () => sfx("glitch")], [1.2, () => { sfx("alarm", { vol: 0.4 }); camFx.shake = 0.4; }]]
+    };
+  },
   // The Grande Frise: along the avenue of years
   timeline() {
     const w = (x, y, z) => v(900 + x, y, 400 + z);

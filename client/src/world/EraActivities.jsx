@@ -13,6 +13,7 @@ import { award, banner } from "../game/progress.js";
 import { expeditionOrigin } from "@shared/expeditions.js";
 import { playerPos } from "./targets.js";
 import { place } from "./place.js";
+import TaskStations, { taskTarget } from "./TaskStations.jsx";
 
 const FONT = "/fonts/inter-400.woff";
 const HUB = [-20, 24];
@@ -41,6 +42,7 @@ export default function EraActivities({ era }) {
   useEffect(() => {
     st.current = { phase: "idle", t: 0, got: new Set(), power: 0, carry: 0 };
     place.targets = (p) => {
+      const task = taskTarget(p, era); if (task) return task;
       const [hx, hz] = W(...HUB);
       if (Math.hypot(p.x - hx, p.z - hz) > 2.6) return null;
       return { type: "act", id: `act-${era}`, label: ACT[era].label, act: () => start(era) };
@@ -109,6 +111,7 @@ export default function EraActivities({ era }) {
 
   const s = st.current, [hx, hz] = W(...HUB);
   return <group>
+    <TaskStations era={era} />
     {/* activity hub: a glowing station with its title */}
     <group position={[hx, 0, hz]}>
       <mesh position={[0, 0.05, 0]} rotation-x={-Math.PI / 2}><ringGeometry args={[1.6, 2, 40]} /><meshBasicMaterial color="#fde047" /></mesh>

@@ -12,7 +12,7 @@ export default function ExpeditionHUD() {
   const i = era ?? useStore.getState().currentRoom;
   const def = EXPEDITIONS[i];
   const ui = useStore.getState();
-  if (!def || ui.escale || ui.showTravel || ui.showHowTo || (ui.howToAuto !== false && !localStorage.getItem("a2046:howto:v1"))) return null;
+  if (!def || ui.photo || ui.escale || ui.showTravel || ui.showHowTo || (ui.howToAuto !== false && !localStorage.getItem("a2046:howto:v1"))) return null;
   const p = game.expeditions[i];
   const next = !p.started ? { title: `Rencontrer ${def.npcs[0].name}`, pos: def.npcs[0].pos }
     : p.completed ? { title: "Rejoindre le portail des archives", pos: [0, 29] }

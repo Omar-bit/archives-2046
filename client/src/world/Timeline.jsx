@@ -22,24 +22,27 @@ const W = (x, z) => [OX + x, OZ + z];
 const zOf = (year) => 60 - (year - 2006) * 6;
 const sideOf = (year) => (year % 2 ? 1 : -1);
 // each fact pedestal: around its year station
-const FACT_SPOTS = TIMELINE.flatMap((y) => y.facts.map((f, i) => ({ ...f, year: y.year, pos: [sideOf(y.year) * (4.2 + i * 1.7), zOf(y.year) + (i % 2 ? 1.4 : -1.4)] })));
+const FACT_SPOTS = TIMELINE.flatMap((y) => y.facts.map((f, i) => { const col = Math.floor(i / 2), side = (i % 2 ? -1 : 1) * sideOf(y.year); return { ...f, year: y.year, pos: [side * (4.2 + col * 2.2), zOf(y.year) + (col % 2 ? 1.5 : -1.5)] }; }));
 
 const Z20 = zOf(2020), Z19 = zOf(2019);
 const DISHES = [[-9, Z19 + 2], [-9, Z19 - 2], [-12, Z19 + 2], [-12, Z19 - 2]];
 const DOORS = [[11, Z20 - 2], [11, Z20 + 2], [11, Z20 - 6], [11, Z20 + 6]];
-const BAGS_AT = [6.5, Z20];
+const BAGS_AT = [8.6, Z20 + 3.2];
 
-const tl = { dishes: new Set(), covid: "idle", carry: false, delivered: new Set(), warn: 0, close: 0 };
+// playable "insolite" moments, on the far side of their year
+const FUN = { paul: [11.5, zOf(2010)], bucket: [11.5, zOf(2014)], dress: [-11.5, zOf(2015)], ship: [-11.2, zOf(2021)] };
+const CREATURES = [[-2, zOf(2016) + 2.5], [7, zOf(2017)], [-8, zOf(2013) - 2], [3, zOf(2011) + 2.6], [-6, zOf(2023) + 2.6]];
+const tl = { paul: 0, bucket: 0, dress: false, dig: 0, critters: new Set(), dishes: new Set(), covid: "idle", carry: false, delivered: new Set(), warn: 0, close: 0 };
 function objective(text) { useStore.setState({ tnObjective: text }); }
 function seenCount() { const c = useStore.getState().career.culture || []; return c.filter((k) => k.startsWith("tl:")).length; }
 function nextObjective() {
   const n = seenCount();
-  objective(`Avancez dans le temps, de 2006 à 2026. Approchez des piliers lumineux et appuyez sur E (${n} / ${TIMELINE_FACTS} découverts). Moments à vivre : 2019 et 2020.`);
+  objective(`Avancez dans le temps, de 2006 à 2026. Approchez des piliers lumineux et appuyez sur E (${n} / ${TIMELINE_FACTS} découverts). À vivre : Paul le poulpe (2010), Ice Bucket (2014), la robe (2015), les créatures (2016), le trou noir (2019), le confinement (2020), le canal de Suez (2021).`);
 }
 
 export default function Timeline() {
   useEffect(() => {
-    Object.assign(tl, { dishes: new Set(), covid: "idle", carry: false, delivered: new Set(), warn: 0, close: 0 });
+    Object.assign(tl, { paul: 0, bucket: 0, dress: false, dig: 0, critters: new Set(), dishes: new Set(), covid: "idle", carry: false, delivered: new Set(), warn: 0, close: 0 });
     const box = (cx, cz, w, d, h = Infinity) => { const [x, z] = W(cx, cz); return { minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2, h }; };
     place.colliders = [box(-15, 0, 2, 160), box(15, 0, 2, 160), box(0, 78, 32, 2), box(0, -72, 32, 2), ...DOORS.map(([x, z]) => box(x + 1.4, z, 1.6, 3.4))];
     place.targets = (p) => {
@@ -47,6 +50,10 @@ export default function Timeline() {
       const add = (lx, lz, t) => { const [x, z] = W(lx, lz); ts.push({ x, z, ...t }); };
       add(0, 74, { type: "tl", id: "tl-exit", label: "Revenir aux Archives", act: () => { sfx("portal"); useStore.setState({ escale: false, tnObjective: null }); } });
       for (const f of FACT_SPOTS) add(...f.pos, { type: "tl", id: `tl-f-${f.id}`, label: `${f.year} : ${f.title}`, act: () => openFact(f) });
+      add(...FUN.paul, { type: "tl", id: "tl-paul", label: "2010 : demander son pronostic à Paul le poulpe", act: funPaul });
+      add(...FUN.bucket, { type: "tl", id: "tl-bucket", label: "2014 : relever l'Ice Bucket Challenge", act: funBucket });
+      add(...FUN.dress, { type: "tl", id: "tl-dress", label: "2015 : la robe, vous la voyez de quelle couleur ?", act: funDress });
+      if (tl.dig < 10) add(FUN.ship[0] + 2.2, FUN.ship[1], { type: "tl", id: "tl-ship", label: `2021 : dégager l'Ever Given à la pelleteuse (${tl.dig} / 10)`, act: funDig });
       DISHES.forEach((d, i) => !tl.dishes.has(i) && add(...d, { type: "tl", id: `tl-dish-${i}`, label: "Allumer ce radiotélescope", act: () => dish(i) }));
       if (tl.covid !== "done") add(...BAGS_AT, { type: "tl", id: "tl-bags", label: tl.covid === "idle" ? "2020 : aider les voisins confinés" : "Prendre un sac de courses", act: takeBag });
       DOORS.forEach((d, i) => tl.carry && !tl.delivered.has(i) && add(d[0] - 0.4, d[1], { type: "tl", id: `tl-door-${i}`, label: "Déposer les courses devant la porte", act: () => deliver(i) }));
@@ -66,6 +73,7 @@ export default function Timeline() {
     {TIMELINE.map((y) => <Station key={y.year} y={y} />)}
     <Facts />
     <Eht />
+    <Fun />
     <Covid />
     <Billboard position={[OX, 3.6, OZ + 74]}><Text font={FONT} fontSize={0.24} color="#fff" outlineWidth={0.02} outlineColor="#0b1020">RETOUR AUX ARCHIVES  |  E</Text></Billboard>
   </group>;
@@ -227,5 +235,86 @@ function Covid() {
       <mesh position={[0, 1.78, 0.17]}><boxGeometry args={[0.22, 0.12, 0.05]} /><meshStandardMaterial color="#e0f2fe" /></mesh>
     </group>)}
     <mesh ref={bag} visible={false}><boxGeometry args={[0.3, 0.35, 0.25]} /><meshStandardMaterial color="#d97706" /></mesh>
+  </>;
+}
+
+// ── the insolite moments ──
+function funPaul() {
+  tl.paul = performance.now();
+  sfx("whoosh");
+  setTimeout(() => { sfx("success"); useStore.getState().showToast("Paul choisit la boîte de l'Espagne... qui gagne la finale 1-0 ! Huit sur huit."); award(80, "Pronostic"); }, 1600);
+}
+function funBucket() {
+  tl.bucket = performance.now(); sfx("impact", { vol: 0.6, pitch: 0.6 }); sfx("whoosh", { pitch: 0.5 });
+  import("./cinematic.js").then((m) => { m.camFx.shake = 0.35; });
+  useStore.getState().showToast("Brrr ! Défi relevé. En 2014, ce défi a récolté plus de 100 millions de dollars pour la recherche.");
+  award(100, "Ice Bucket");
+}
+function funDress() { tl.dress = !tl.dress; sfx("click"); useStore.getState().showToast(tl.dress ? "Blanche et dorée ?" : "Bleue et noire ? (C'était la vraie couleur de la robe.)"); }
+function funDig() {
+  tl.dig++; sfx("land", { force: 0.5 }); sfx("tick", { pitch: 0.6 });
+  if (tl.dig >= 10) { sfx("core"); award(300, "Canal libéré"); banner({ kicker: "29 MARS 2021", title: "LE CANAL DE SUEZ EST LIBÉRÉ", sub: "En vrai, il a fallu six jours, des remorqueurs et la marée haute.", style: "rank" }, 3500); }
+}
+function Fun() {
+  const octo = useRef(), water = useRef(), dressTop = useRef(), dressBot = useRef(), ship = useRef(), critters = useRef([]);
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime, now = performance.now();
+    if (octo.current) { const k = Math.min(1, (now - tl.paul) / 1500); octo.current.position.x = tl.paul ? -0.6 * Math.sin(k * Math.PI / 2) : Math.sin(t) * 0.2; octo.current.position.y = 1.1 + Math.sin(t * 2) * 0.05; }
+    if (water.current) { const k = (now - tl.bucket) / 900; water.current.visible = tl.bucket && k < 1; if (water.current.visible) { water.current.position.set(playerPos.x, 3.2 - k * 3, playerPos.z); water.current.scale.setScalar(0.6 + k); } }
+    if (dressTop.current) { dressTop.current.material.color.set(tl.dress ? "#f8fafc" : "#1d4ed8"); dressBot.current.material.color.set(tl.dress ? "#d4a017" : "#111827"); }
+    if (ship.current) { const k = Math.min(1, tl.dig / 10); ship.current.rotation.y = 0.5 * (1 - k); ship.current.position.y = -0.2 + k * 0.2 + Math.sin(t) * 0.03 * k; }
+    CREATURES.forEach(([x, z], i) => {
+      const c = critters.current[i]; if (!c) return;
+      c.visible = !tl.critters.has(i);
+      if (!c.visible) return;
+      c.position.set(OX + x + Math.sin(t * 1.3 + i) * 0.4, 0.4 + Math.abs(Math.sin(t * 3 + i)) * 0.4, OZ + z);
+      if (Math.hypot(playerPos.x - c.position.x, playerPos.z - c.position.z) < 1.1) {
+        tl.critters.add(i); sfx("pickup", { pitch: 1.4 + tl.critters.size * 0.1 }); award(60, "Créature attrapée");
+        useStore.getState().showToast(tl.critters.size === CREATURES.length ? "Toutes les créatures attrapées, comme l'été 2016 !" : `Créature attrapée : ${tl.critters.size} / ${CREATURES.length}`);
+      }
+    });
+  });
+  const P = (k) => W(...FUN[k]);
+  const [px, pz] = P("paul"), [bx, bz] = P("bucket"), [dx, dz] = P("dress"), [sx, sz] = P("ship");
+  return <>
+    {/* Paul the octopus in his tank, two boxes with flags */}
+    <group position={[px, 0, pz]}>
+      <mesh position={[0, 0.5, 0]}><boxGeometry args={[2.2, 1, 1.2]} /><meshStandardMaterial color="#334155" /></mesh>
+      <mesh position={[0, 1.4, 0]}><boxGeometry args={[2.2, 0.9, 1.2]} /><meshStandardMaterial color="#38bdf8" transparent opacity={0.35} /></mesh>
+      <group ref={octo} position={[0, 1.1, 0]}>
+        <mesh><sphereGeometry args={[0.22, 14, 10]} /><meshStandardMaterial color="#f472b6" /></mesh>
+        {Array.from({ length: 8 }, (_, i) => <mesh key={i} position={[Math.sin(i * 0.785) * 0.18, -0.2, Math.cos(i * 0.785) * 0.18]}><capsuleGeometry args={[0.03, 0.22, 3, 5]} /><meshStandardMaterial color="#f472b6" /></mesh>)}
+      </group>
+      {[[-0.6, "#c60b1e", "ESPAGNE"], [0.6, "#f97316", "PAYS-BAS"]].map(([x, c, n]) => <group key={n} position={[x, 1.05, 0]}><mesh><boxGeometry args={[0.35, 0.2, 0.35]} /><meshStandardMaterial color={c} /></mesh><Billboard position={[0, 0.9, 0]}><Text font={FONT} fontSize={0.11} color="#fff" outlineWidth={0.01} outlineColor="#0b1020">{n}</Text></Billboard></group>)}
+      <Billboard position={[0, 2.6, 0]}><Text font={FONT} fontSize={0.16} color="#fb7185" outlineWidth={0.014} outlineColor="#0b1020">PAUL LE POULPE  |  E</Text></Billboard>
+    </group>
+    {/* the ice bucket on a pole above the spot */}
+    <group position={[bx, 0, bz]}>
+      <mesh position={[0, 0.02, 0]} rotation-x={-Math.PI / 2}><ringGeometry args={[0.7, 0.85, 24]} /><meshBasicMaterial color="#38bdf8" /></mesh>
+      <mesh position={[0.9, 1.6, 0]}><cylinderGeometry args={[0.05, 0.05, 3.2, 6]} /><meshStandardMaterial color="#94a3b8" /></mesh>
+      <mesh position={[0.3, 3.2, 0]} rotation-z={0.4}><cylinderGeometry args={[0.28, 0.22, 0.4, 12, 1, true]} /><meshStandardMaterial color="#ef4444" side={THREE.DoubleSide} /></mesh>
+      <Billboard position={[0, 3.9, 0]}><Text font={FONT} fontSize={0.16} color="#fb7185" outlineWidth={0.014} outlineColor="#0b1020">ICE BUCKET CHALLENGE  |  E</Text></Billboard>
+    </group>
+    <mesh ref={water} visible={false}><icosahedronGeometry args={[0.6, 1]} /><meshStandardMaterial color="#7dd3fc" transparent opacity={0.6} /></mesh>
+    {/* the dress */}
+    <group position={[dx, 0, dz]}>
+      <mesh position={[0, 0.4, 0]}><cylinderGeometry args={[0.3, 0.35, 0.8, 10]} /><meshStandardMaterial color="#1e293b" /></mesh>
+      <mesh ref={dressTop} position={[0, 1.5, 0]}><cylinderGeometry args={[0.2, 0.42, 1.1, 14]} /><meshStandardMaterial color="#1d4ed8" /></mesh>
+      <mesh ref={dressBot} position={[0, 1.55, 0]}><torusGeometry args={[0.3, 0.04, 6, 20]} /><meshStandardMaterial color="#111827" /></mesh>
+      <Billboard position={[0, 2.6, 0]}><Text font={FONT} fontSize={0.16} color="#fb7185" outlineWidth={0.014} outlineColor="#0b1020">LA ROBE  |  E POUR CHANGER DE REGARD</Text></Billboard>
+    </group>
+    {/* the Ever Given wedged across a little canal, and the tiny excavator */}
+    <group position={[sx, 0, sz]}>
+      <mesh position={[0, 0.02, 0]} rotation-x={-Math.PI / 2}><planeGeometry args={[2.4, 9]} /><meshStandardMaterial color="#0e7490" /></mesh>
+      <group ref={ship}><mesh position={[0, 0.5, 0]}><boxGeometry args={[1.2, 1, 7]} /><meshStandardMaterial color="#166534" /></mesh>
+        {[-2, -0.7, 0.6, 1.9].map((z, i) => <mesh key={z} position={[0, 1.25, z]}><boxGeometry args={[1.1, 0.5, 1.1]} /><meshStandardMaterial color={["#dc2626", "#2563eb", "#f59e0b", "#7c3aed"][i]} /></mesh>)}</group>
+      <group position={[1.7, 0, 0]}><mesh position={[0, 0.25, 0]}><boxGeometry args={[0.5, 0.3, 0.4]} /><meshStandardMaterial color="#facc15" /></mesh><mesh position={[-0.35, 0.45, 0]} rotation-z={0.8}><boxGeometry args={[0.5, 0.08, 0.08]} /><meshStandardMaterial color="#facc15" /></mesh></group>
+      <Billboard position={[0, 2.8, 0]}><Text font={FONT} fontSize={0.16} color="#fb7185" outlineWidth={0.014} outlineColor="#0b1020">EVER GIVEN  |  CREUSEZ (E)</Text></Billboard>
+    </group>
+    {CREATURES.map((_, i) => <group key={i} ref={(el) => (critters.current[i] = el)}>
+      <mesh><sphereGeometry args={[0.22, 12, 10]} /><meshStandardMaterial color="#fde047" emissive="#facc15" emissiveIntensity={0.8} /></mesh>
+      {[-0.1, 0.1].map((x) => <mesh key={x} position={[x, 0.2, 0]}><coneGeometry args={[0.05, 0.16, 5]} /><meshStandardMaterial color="#fde047" /></mesh>)}
+      {[-0.07, 0.07].map((x) => <mesh key={`e${x}`} position={[x, 0.05, 0.19]}><sphereGeometry args={[0.03, 6, 4]} /><meshBasicMaterial color="#111" /></mesh>)}
+    </group>)}
   </>;
 }

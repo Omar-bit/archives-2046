@@ -12,6 +12,7 @@ export const DESTINATIONS = [
   { id: "era0", label: "2012 : Genève", sub: "Le boson de Higgs en direct, Curiosity, Stratos", kind: "era", era: 0 },
   { id: "era1", label: "2015 : Hanford", sub: "Les ondes gravitationnelles, Pluton, la COP21", kind: "era", era: 1 },
   { section: "SAUVER LE MONDE  |  2027 - 2046" },
+  { id: "finale", label: "2033 : L'Effacement", sub: "ORACLE efface les Archives. Sauvez vingt ans de mémoire !", kind: "escale", cine: "finale" },
   { id: "era2", label: "2030 : quartier solaire", sub: "Futur imaginé : réparer, partager, produire", kind: "era", era: 2 },
   { id: "era3", label: "2034 : le refuge", sub: "Futur imaginé : après le grand blackout", kind: "era", era: 3 },
   { section: "ESCALES" },
