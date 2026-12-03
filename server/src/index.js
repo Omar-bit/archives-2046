@@ -7,7 +7,7 @@ import { Server } from "socket.io";
 import { fileURLToPath } from "node:url";
 import { existsSync } from "node:fs";
 import { createRoom, getRoom, addPlayer, removePlayer, publicPlayers, sweepEmptyRooms } from "./rooms.js";
-import { applyAction, expireBeat, ROOM_COUNT } from "../../shared/game.js";
+import { applyAction, expireBeat, refreshPuzzles, positionActions, viewGame, roomIndexAtZ, ROOM_COUNT } from "../../shared/game.js";
 import { BEATS, ENDINGS } from "../../shared/museum.js";
 import { GUIDE_TRIGGERS } from "../../shared/guide.js";
 import { getGuide, aiStatus } from "./ai/gateway.js";
@@ -47,8 +47,10 @@ io.on("connection", (socket) => {
     room = r;
     playerId = addPlayer(r, { name, wanted, socketId: socket.id });
     socket.join(r.code);
-    ack?.({ ok: true, code: r.code, playerId, state: { game: r.game, players: publicPlayers(r) } });
+    const changed = refreshPuzzles(r.game, roomCtx(r)); // re-deal cards, resize plates…
+    ack?.({ ok: true, code: r.code, playerId, state: { game: { ...viewGame(r.game, playerId, playerIdsOf(r).length), serverNow: Date.now() }, players: publicPlayers(r) } });
     io.to(r.code).emit("room:players", publicPlayers(r));
+    if (changed) broadcast(r);
   };
 
   socket.on("room:create", (data, ack) => enter(createRoom(), data || {}, ack));
@@ -61,18 +63,20 @@ io.on("connection", (socket) => {
   });
 
   // Hot path: store latest transform only, broadcast in batches below.
+  // Positions also drive the floor puzzles (plates, shards): checked here, never trusted from clients.
   socket.on("player:move", (t) => {
     if (!room || !Array.isArray(t) || t.length !== 4 || !t.every(Number.isFinite)) return;
     room.moves[playerId] = t;
+    const [x, z] = t;
+    const acts = positionActions(room.game, roomIndexAtZ(z), x, z, Date.now());
+    for (const a of acts) runAction(room, a, playerId, true);
   });
 
   // Clients ASK, the server DECIDES (shared reducer = same rules as solo).
   socket.on("game:action", (action, ack) => {
     if (!room || !action || typeof action !== "object" || typeof action.type !== "string") return ack?.({ ok: false });
-    const ctx = { playerCount: Object.keys(room.players).length, now: Date.now() };
-    const res = applyAction(room.game, action, playerId, ctx);
+    const res = runAction(room, action, playerId, false);
     ack?.({ ok: res.ok, error: res.error });
-    if (res.ok) broadcast(room, res.events);
   });
 
   // Guide lines for this room's game. One AI call per (trigger, room/beat) per game:
@@ -93,20 +97,37 @@ io.on("connection", (socket) => {
     if (!room) return;
     removePlayer(room, playerId, socket.id);
     io.to(room.code).emit("room:players", publicPlayers(room));
+    if (Object.keys(room.players).length && refreshPuzzles(room.game, roomCtx(room))) broadcast(room);
   });
 });
+
+const playerIdsOf = (room) => Object.keys(room.players);
+const roomCtx = (room, trusted = false) => {
+  const playerIds = playerIdsOf(room);
+  return { playerIds, playerCount: playerIds.length, now: Date.now(), trusted };
+};
+
+// trusted = server-internal (position checks, phone sensors). Client actions are never trusted.
+function runAction(room, action, playerId, trusted) {
+  const res = applyAction(room.game, action, playerId, roomCtx(room, trusted));
+  if (res.ok && !(res.quiet && !res.events.length)) broadcast(room, res.events);
+  return res;
+}
 
 // Push the new state + events to a room, and keep the beat vote timer in sync.
 function broadcast(room, events = []) {
   if (events.some((e) => e.type === "game:restart")) room.guideCache.clear();
-  io.to(room.code).emit("game:state", room.game);
+  // each player gets their own view (the decoder sequence is secret to its listener)
+  const ids = playerIdsOf(room);
+  for (const id of ids) io.to(room.players[id].socketId).emit("game:state", { ...viewGame(room.game, id, ids.length), serverNow: Date.now() });
   for (const e of events) io.to(room.code).emit("game:event", e);
+  syncRescueTimer(room);
   const pb = room.game.pendingBeat;
   if (pb?.deadline && room.beatTimer?.beatId !== pb.beatId) {
     clearTimeout(room.beatTimer?.id);
     const id = setTimeout(() => {
       room.beatTimer = null;
-      const res = expireBeat(room.game, pb.beatId);
+      const res = expireBeat(room.game, pb.beatId, roomCtx(room));
       if (res.ok) broadcast(room, res.events);
     }, Math.max(0, pb.deadline - Date.now()) + 50);
     room.beatTimer = { beatId: pb.beatId, id };
@@ -114,6 +135,21 @@ function broadcast(room, events = []) {
     clearTimeout(room.beatTimer.id);
     room.beatTimer = null;
   }
+}
+
+// The rescue countdown ends on the server too (nobody needs to be in the room for it to expire).
+function syncRescueTimer(room) {
+  const pz = room.game.rooms[3]?.puzzle;
+  const deadline = pz?.status === "active" ? pz.data?.deadline : null;
+  if (room.rescueTimer?.deadline === deadline) return;
+  clearTimeout(room.rescueTimer?.id);
+  room.rescueTimer = null;
+  if (!deadline) return;
+  const id = setTimeout(() => {
+    room.rescueTimer = null;
+    runAction(room, { type: "puzzle:action", roomIndex: 3, action: "expire" }, "timeout", true);
+  }, Math.max(0, deadline - Date.now()) + 50);
+  room.rescueTimer = { deadline, id };
 }
 
 function parseGuideRequest(d) {

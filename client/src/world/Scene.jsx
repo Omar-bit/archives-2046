@@ -8,6 +8,7 @@ import Guide from "./Guide.jsx";
 import Effects from "./Effects.jsx";
 import Props from "./Props.jsx";
 import Beam from "./Beam.jsx";
+import Puzzles from "./Puzzles.jsx";
 import { useStore } from "../state/store.js";
 
 function AlertLight() {
@@ -30,6 +31,7 @@ export default function Scene() {
       <Suspense fallback={null}>
         <Museum />
         <Props />
+        <Puzzles />
         <Beam />
         <RemotePlayers />
         <Guide />

@@ -16,7 +16,7 @@ npm run dev:server
 npm run dev:client
 ```
 
-Tests: `node server/test/ai.mjs` (AI gateway, no network) and, with a server running, `node server/test/mp.mjs http://localhost:3001` (two clients play the whole story).
+Tests: `node server/test/solo.mjs` (whole story + every puzzle through the shared reducer), `node server/test/ai.mjs` (AI gateway, no network) and, with a server running, `node server/test/mp.mjs http://localhost:3001` (two clients solve the co-op puzzles and play the whole story).
 
 Single-deploy mode: `npm run build && npm start` → the server serves the built client on port 3001.
 Split deploy (Vercel + Render): set `VITE_SERVER_URL` in the client (see `client/.env.example`).
@@ -26,7 +26,8 @@ Split deploy (Vercel + Render): set `VITE_SERVER_URL` in the client (see `client
 ```
 shared/
   museum.js     ← ALL content (rooms, exhibits, dialogue, BEATS choices, ENDINGS). Edit here only.
-  game.js       ← layout + game rules (reducer, votes, endings). Runs on server AND in solo mode.
+  game.js       ← layout + game rules (reducer, votes, endings, puzzle routing). Runs on server AND in solo mode.
+  puzzles/      ← one module per room puzzle: init / refresh / apply / view
 server/src/
   index.js      ← Socket.io: rooms, actions, 15 Hz movement broadcast, serves client/dist
   rooms.js      ← room codes, players, colours, reconnect seats, cleanup
@@ -57,6 +58,22 @@ Accessible text visit (same content, semantic HTML), captions for every line, ke
 
 After each memory core, the players face a choice (`beat:open`, then `beat:vote`). Solo players decide instantly. Online, the majority decides; when the 20 s timer runs out, the option with the most votes wins, and a tie goes to the earliest vote. Each option adds `{trust, chaos}`. Once the 2046 door opens, `computeEnding` picks the ending: **Alliance** (trust ≥ 2 and chaos ≤ 1), **Domination** (chaos ≥ 3) or **Fragile** (anything else). The ending sets the hall's colour, its epilogue, the Pacte exhibit shown there and the "Votre 2046" panel.
 
+## Co-op puzzles
+
+Each memory core is locked until its room's puzzle is solved (`rooms[i].puzzle.status`: locked → active → solved). Every puzzle works in solo and gets harder to do alone online, so players have to talk. All of them can be read and played from an accessible panel (E on the core).
+
+| Room | Puzzle | Solo | Co-op |
+|---|---|---|---|
+| 2006–2015 | **Timeline**: revive the 5 memories with the beam, oldest first. A wrong one flashes red. | all cards | cards are dealt between players; only the holder can revive one |
+| 2015–2026 | **Decoder**: the LIGO terminal shows 4 symbols; type them on the keypad at the other end (shoot the keys). | walk and remember | only the "listener" sees the signal, only the others can type |
+| 2026–2033 | **Sync plates**: all plates active at once (a plate stays on 8 s solo, 4 s online). | 2 plates, run | one plate per player (max 3) |
+| 2033–2040 | **Rescue**: 90 s countdown, shoot ORACLE's drones and walk over 4 of the 6 freed shards. | same | split roles |
+
+- The rescue never hard-fails: when time runs out the core still unlocks, but chaos +1 (it can change the ending).
+- Floor puzzles are checked by the authority from positions (`positionActions`): the server on `player:move`, the client itself in solo. Clients can't claim a step or a pickup.
+- The decoder sequence is hidden per player (`viewGame`), so online clients never receive it unless they are the listener.
+- Joins and leaves re-deal the timeline cards, resize the plates and hand the terminal to someone else (`refreshPuzzles`).
+
 ## AI guide
 
 The guide's lines are written by an LLM from the game state (phase, room, recent choices, scores, player names, and the room's plaques as the only allowed facts). The AI can't block the game: every call has a timeout and falls back to scripted lines (`shared/guide.js`).
@@ -70,8 +87,7 @@ The guide's lines are written by an LLM from the game state (phase, room, recent
 
 ## Next steps
 
-1. Co-op puzzles replacing the single "restore core" action
-2. Phone as IoT chrono-device (`/device` page, motion sensors)
-3. 2046 messages wall (persistence + moderation)
+1. Phone as IoT chrono-device (`/device` page, motion sensors)
+2. 2046 messages wall (persistence + moderation)
 
 Credits: fonts Orbitron & Inter (SIL OFL) via Fontsource. All 3D artifacts are procedural.

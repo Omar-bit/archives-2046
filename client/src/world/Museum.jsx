@@ -118,6 +118,13 @@ function Exhibit({ ex, roomIndex, k, color, roomLit, always = false }) {
   const reduced = useStore((s) => s.settings.reducedMotion);
   const revived = useStore((s) => always || !!s.game.revived[ex.id]);
   const lit = roomLit || revived;
+  // Timeline puzzle (co-op): who holds this memory card
+  const holder = useStore((s) => {
+    const pz = s.game.rooms[0].puzzle;
+    if (roomIndex !== 0 || pz?.status !== "active" || !pz.data || Object.keys(s.players).length < 2) return null;
+    const pid = Object.keys(pz.data.hands).find((p) => pz.data.hands[p].includes(ex.id));
+    return pid ? (pid === s.myId ? "vous" : s.players[pid]?.name || "?") : null;
+  });
   const { mat, accent } = useMemo(() => ({
     mat: new THREE.MeshStandardMaterial({ color: "#e2e8f0", metalness: 0.5, roughness: 0.3, emissive: color, emissiveIntensity: 0.15, transparent: true }),
     accent: new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.4, toneMapped: false, transparent: true })
@@ -146,7 +153,11 @@ function Exhibit({ ex, roomIndex, k, color, roomLit, always = false }) {
     // fading memory: unrevived artifacts flicker as ghosts
     const ghost = lit ? 1 : 0.3 + (reduced ? 0 : Math.abs(Math.sin(t * 3 + k * 7)) * 0.15);
     mat.opacity = accent.opacity = ghost;
-    accent.emissiveIntensity = focused ? 2.6 : lit ? 1.4 : 0.6;
+    // out-of-order revive (timeline puzzle): flash red
+    const wf = useStore.getState().wrongFlash;
+    const wrong = wf?.id === ex.id && performance.now() - wf.at < 1200;
+    accent.emissive.set(wrong ? "#ef4444" : color);
+    accent.emissiveIntensity = wrong ? 3 : focused ? 2.6 : lit ? 1.4 : 0.6;
   });
 
   return (
@@ -159,6 +170,7 @@ function Exhibit({ ex, roomIndex, k, color, roomLit, always = false }) {
           <Text font={FONT_TITLE} fontSize={0.2} color={color} anchorX="center" position={[0, 0.2, 0]}>{String(ex.year)}</Text>
           <Text font={FONT_BODY} fontSize={0.15} color="#f1f5f9" anchorX="center" anchorY="top" maxWidth={1.5} textAlign="center">{ex.title}</Text>
           {!lit && <Text font={FONT_BODY} fontSize={0.12} color="#94a3b8" anchorX="center" position={[0, -0.42, 0]}>SOUVENIR EFFACE  |  TIREZ POUR RAVIVER</Text>}
+          {!lit && holder && <Text font={FONT_BODY} fontSize={0.13} color={color} anchorX="center" position={[0, -0.6, 0]}>{`Carte tenue par ${holder}`}</Text>}
         </group>
         {focused && <pointLight position={[0, 2.4, 0]} color={color} intensity={6} distance={4} />}
       </group>

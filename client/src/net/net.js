@@ -1,13 +1,19 @@
 // Network layer. The rest of the app only calls: startSolo, startOnline, dispatch, sendMove, leave.
 // Solo mode runs the SAME shared reducer locally, so every feature works offline.
 import { io } from "socket.io-client";
-import { applyAction, createGameState } from "@shared/game.js";
+import { applyAction, createGameState, positionActions } from "@shared/game.js";
 import { MUSEUM, BEATS, ENDINGS } from "@shared/museum.js";
 import { scriptedGuide, defaultMood } from "@shared/guide.js";
 import { useStore } from "../state/store.js";
 import { input, remoteTransforms } from "../state/input.js";
 
 let socket = null;
+let clockOffset = 0; // server clock − local clock (puzzle deadlines are in server time)
+export const serverTime = () => Date.now() + clockOffset;
+const takeState = ({ serverNow, ...game }) => {
+  if (Number.isFinite(serverNow)) clockOffset = serverNow - Date.now();
+  return game;
+};
 
 export function serverUrl() {
   if (import.meta.env.VITE_SERVER_URL) return import.meta.env.VITE_SERVER_URL;
@@ -20,14 +26,14 @@ export function startSolo(name) {
   leave();
   useStore.setState({
     mode: "solo", myId: "solo", roomCode: null, connected: false,
-    name, game: createGameState(), players: { solo: { name, color: "#38bdf8" } },
+    name, game: createGameState(["solo"]), players: { solo: { name, color: "#38bdf8" } },
     screen: "game", currentRoom: 0, ...FRESH_UI
   });
   onEnterRoom(0);
 }
 
 // Local UI flags reset at every (re)start
-const FRESH_UI = { alert: 0, endingOpen: false, epiloguePlayed: false, beatEndsAt: null, plaque: null, visitedRooms: [], guideMood: "warm" };
+const FRESH_UI = { puzzlePanel: null, wrongFlash: null, alert: 0, endingOpen: false, epiloguePlayed: false, beatEndsAt: null, plaque: null, visitedRooms: [], guideMood: "warm" };
 
 export function startOnline(name, code = null) {
   leave();
@@ -43,7 +49,7 @@ export function startOnline(name, code = null) {
         localStorage.setItem("a2046:pid", res.playerId);
         useStore.setState({
           mode: "online", myId: res.playerId, roomCode: res.code, connected: true,
-          name, game: res.state.game, players: res.state.players, screen: "game", currentRoom: 0, ...FRESH_UI
+          name, game: takeState(res.state.game), players: res.state.players, screen: "game", currentRoom: 0, ...FRESH_UI
         });
         onEnterRoom(0);
         resolve(res.code);
@@ -58,7 +64,7 @@ export function startOnline(name, code = null) {
       const me = useStore.getState().myId;
       for (const [id, t] of Object.entries(moves)) if (id !== me) remoteTransforms.set(id, t);
     });
-    socket.on("game:state", (game) => useStore.setState({ game }));
+    socket.on("game:state", (game) => useStore.setState({ game: takeState(game) }));
     socket.on("game:event", (event) => handleEvent(event));
     socket.on("disconnect", () => useStore.setState({ connected: false }));
   });
@@ -68,22 +74,43 @@ export function leave() {
   guideEpoch++;
   if (socket) { socket.removeAllListeners(); socket.disconnect(); socket = null; }
   remoteTransforms.clear();
+  clockOffset = 0;
 }
 
 // Every gameplay action goes through here. Clients ASK, the authority DECIDES.
-export function dispatch(action) {
+// trusted: position-driven actions computed by the local authority (solo only; online the
+// server derives them itself from player:move).
+export function dispatch(action, { trusted = false } = {}) {
   const store = useStore.getState();
   if (store.mode === "online" && socket) {
+    if (trusted) return;
     socket.emit("game:action", action, (res) => {
       if (!res?.ok && res?.error) store.showToast(res.error);
     });
     return;
   }
   const game = structuredClone(store.game);
-  const res = applyAction(game, action, "solo", { playerCount: 1, now: Date.now() });
-  if (!res.ok) return store.showToast(res.error);
+  const res = applyAction(game, action, "solo", { playerIds: ["solo"], now: Date.now(), trusted });
+  if (!res.ok) return trusted || store.showToast(res.error);
+  if (res.quiet && !res.events.length) return;
   useStore.setState({ game });
   for (const e of res.events) handleEvent(e);
+}
+
+// Solo: the client is the authority, so it runs the floor checks (plates, shards) and the
+// rescue countdown itself, ~10 times per second. Called by the Player every frame.
+let lastTick = 0;
+export function localTick(x, z, room) {
+  const store = useStore.getState();
+  if (store.mode !== "solo") return;
+  const now = Date.now();
+  if (now - lastTick < 100) return;
+  lastTick = now;
+  for (const a of positionActions(store.game, room, x, z, now)) dispatch(a, { trusted: true });
+  const r = useStore.getState().game.rooms[3]?.puzzle;
+  if (r?.status === "active" && r.data?.deadline && now >= r.data.deadline) {
+    dispatch({ type: "puzzle:action", roomIndex: 3, action: "expire" }, { trusted: true });
+  }
 }
 
 let lastMove = 0;
@@ -133,6 +160,16 @@ function handleEvent(event) {
       });
       break;
     }
+    case "puzzle:update": return onPuzzleUpdate(event, store);
+    case "puzzle:solved": {
+      useStore.setState({ puzzlePanel: null });
+      const line = SOLVED_LINES[event.roomIndex];
+      const r = game.rooms[3]?.puzzle;
+      const timedOut = event.roomIndex === 3 && r?.data?.timedOut;
+      store.say(timedOut ? RESCUE_TIMEOUT : line, event.roomIndex === 3 ? "Votre mémoire" : "Guide", null,
+        { mood: defaultMood("room", game, event.roomIndex), source: "script" });
+      break;
+    }
     case "collapse": return triggerCollapse();
     case "ending:reveal":
       useStore.setState({ alert: 0 });
@@ -144,6 +181,31 @@ function handleEvent(event) {
       useStore.setState({ ...FRESH_UI, currentRoom: 0 });
       store.showToast("Une nouvelle visite commence.");
       break;
+  }
+}
+
+const SOLVED_LINES = [
+  "La frise est complète : le noyau de l'Ère Connectée se stabilise. Restaurez-le avec E.",
+  "Signal décodé ! Le noyau des Grands Bonds répond. Restaurez-le avec E.",
+  "Les plaques sont synchronisées : le noyau du Point de Bascule est accessible. Restaurez-le avec E.",
+  "Assez d'éclats sauvés ! Le noyau des archives peut être reconstruit. Restaurez-le avec E."
+];
+const RESCUE_TIMEOUT = "Le temps est écoulé. Des souvenirs sont perdus pour toujours… mais ceux que vous avez sauvés suffisent à reconstruire le noyau. Restaurez-le avec E.";
+
+function onPuzzleUpdate(e, store) {
+  const who = e.by && e.by !== store.myId ? store.players[e.by]?.name : null;
+  const by = who ? ` (${who})` : "";
+  switch (`${e.roomIndex}:${e.result}`) {
+    case "0:wrong":
+      useStore.setState({ wrongFlash: { id: e.exhibitId, at: performance.now() } });
+      return store.showToast(`Pas encore${by} : un souvenir plus ancien doit être ravivé d'abord.`);
+    case "1:wrong": return store.showToast(`Séquence incorrecte${by} : le décodeur se réinitialise.`);
+    case "2:plate": return store.showToast(`Plaque ${e.plate + 1} activée${by}.`);
+    case "3:start":
+      return store.say("Intrusion détectée. Mes drones effaceront ces éclats dans 90 secondes.", "ORACLE", null, { mood: "hostile", source: "script" });
+    case "3:drone": return store.showToast(`Drone d'ORACLE neutralisé${by} : l'éclat est libre.`);
+    case "3:shard": return store.showToast(`Éclat de mémoire sauvé${by} : ${e.count} / 4`);
+    case "3:extend": return store.showToast(`Chrono-dispositif secoué : +10 s (encore ${e.left})`);
   }
 }
 

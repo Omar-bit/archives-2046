@@ -50,6 +50,6 @@ export const publicPlayers = (room) =>
 
 export function sweepEmptyRooms() {
   for (const [code, r] of rooms) {
-    if (r.emptySince && Date.now() - r.emptySince > 10 * 60_000) { clearTimeout(r.beatTimer?.id); rooms.delete(code); }
+    if (r.emptySince && Date.now() - r.emptySince > 10 * 60_000) { clearTimeout(r.beatTimer?.id); clearTimeout(r.rescueTimer?.id); rooms.delete(code); }
   }
 }

@@ -2,6 +2,8 @@
 // Usage: start the server (PORT=3001 by default), then `node server/test/mp.mjs [url]`.
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
+import { spotWorld, PUZZLE_SPOTS } from "../../shared/game.js";
+import { MUSEUM } from "../../shared/museum.js";
 
 const require = createRequire(new URL("../../client/package.json", import.meta.url));
 const { io } = require("socket.io-client");
@@ -30,11 +32,60 @@ const joined = await emit(b, "room:join", { name: "Bob", code: created.code });
 assert.ok(joined.ok);
 assert.equal(joined.state.game.phase, "PAST");
 a.emit("player:move", [1, -3, 0, 0]);
+const ids = { a: created.playerId, b: joined.playerId };
+const sockOf = (pid) => (pid === ids.a ? a : b);
+const moveTo = async (s, room, spot) => { const [x, z] = spotWorld(room, spot); s.emit("player:move", [x, z, 0, room]); await wait(60); };
+
+// Co-op puzzles: each one needs both players.
+async function solvePuzzle(i) {
+  await waitFor(() => a.state?.rooms[i].puzzle.status === "active" && a.state.rooms[i].puzzle.data);
+  const blocked = await emit(a, "game:action", { type: "core:restore", roomIndex: i });
+  assert.equal(blocked.ok, false, `core ${i} locked until its puzzle is solved`);
+  if (i === 0) {
+    // timeline: cards are split between the players, revive them in chronological order
+    await waitFor(() => Object.keys(a.state.rooms[0].puzzle.data.hands).length === 2);
+    const hands = a.state.rooms[0].puzzle.data.hands;
+    assert.ok(hands[ids.a].length >= 2 && hands[ids.b].length >= 2, "cards dealt to both players");
+    const years = [...MUSEUM.rooms[0].exhibits].sort((x, y) => x.year - y.year);
+    const holder = (id) => Object.keys(hands).find((p) => hands[p].includes(id));
+    const other = holder(years[0].id) === ids.a ? b : a;
+    assert.equal((await emit(other, "game:action", { type: "memory:revive", exhibitId: years[0].id })).ok, false, "only the holder can revive a card");
+    for (const e of years) assert.ok((await emit(sockOf(holder(e.id)), "game:action", { type: "memory:revive", exhibitId: e.id })).ok);
+  } else if (i === 1) {
+    // decoder: the listener sees the sequence, the other player types it
+    const viewer = a.state.rooms[1].puzzle.data.viewer;
+    const [listener, typist] = viewer === ids.a ? [a, b] : [b, a];
+    await waitFor(() => listener.state.rooms[1].puzzle.data.seq);
+    assert.equal(typist.state.rooms[1].puzzle.data.seq, null, "sequence hidden from the typist");
+    const seq = listener.state.rooms[1].puzzle.data.seq;
+    assert.equal((await emit(listener, "game:action", { type: "puzzle:action", roomIndex: 1, action: "press", payload: { symbol: seq[0] } })).ok, false);
+    for (const s of seq) assert.ok((await emit(typist, "game:action", { type: "puzzle:action", roomIndex: 1, action: "press", payload: { symbol: s } })).ok);
+  } else if (i === 2) {
+    // plates: clients can't claim a step; both must stand on a plate at the same time
+    assert.equal((await emit(a, "game:action", { type: "puzzle:action", roomIndex: 2, action: "step", payload: { plate: 0 } })).ok, false);
+    assert.equal(a.state.rooms[2].puzzle.data.n, 2);
+    await moveTo(a, 2, PUZZLE_SPOTS.plates[0]);
+    await moveTo(b, 2, PUZZLE_SPOTS.plates[1]);
+  } else if (i === 3) {
+    // rescue: a shoots the drones, b walks over the freed shards
+    await moveTo(a, 3, [0, 12]);
+    await waitFor(() => a.state.rooms[3].puzzle.data.deadline);
+    for (let k = 0; k < 4; k++) {
+      await moveTo(b, 3, PUZZLE_SPOTS.shards[k]); // guarded: nothing happens
+      assert.equal(a.state.rooms[3].puzzle.data.collected[k], false);
+      assert.ok((await emit(a, "game:action", { type: "puzzle:action", roomIndex: 3, action: "droneHit", payload: { drone: k } })).ok);
+      b.emit("player:move", [0, 0, 0, 0]); await wait(30);
+      await moveTo(b, 3, PUZZLE_SPOTS.shards[k]);
+    }
+  }
+  await waitFor(() => a.state.rooms[i].puzzle.status === "solved");
+}
 
 // [beatId, voteA, voteB] — split votes are decided by the earliest vote
 const plan = [["B1", "open", "open"], ["B2", "human", "ai"], ["B3", "refuse", "refuse"], ["B4", "negotiate", "negotiate"]];
 for (let i = 0; i < plan.length; i++) {
   const [beatId, va, vb] = plan[i];
+  await solvePuzzle(i);
   const r = await emit(a, "game:action", { type: "core:restore", roomIndex: i });
   assert.ok(r.ok, `restore ${i}: ${r.error}`);
   await waitFor(() => b.events.some((e) => e.type === "beat:open" && e.beatId === beatId));
@@ -57,6 +108,7 @@ await waitFor(() => b.events.some((e) => e.type === "ending:reveal"));
 assert.equal(b.state.phase, "ENDING");
 assert.equal(b.state.ending, "ALLIANCE");
 assert.equal(b.state.choices.length, 4);
+assert.equal(b.state.scores.rescued, 4);
 
 // AI guide over the socket: same moment → same answer for every player (one call per room)
 const ga = await emit(a, "guide:request", { trigger: "beat", beatId: "B2", roomIndex: 1 });
@@ -84,6 +136,7 @@ assert.equal((await emit(a, "game:action", null)).ok, false);
 // Restart
 assert.ok((await emit(b, "game:action", { type: "game:restart" })).ok);
 await waitFor(() => a.state.phase === "PAST" && a.state.ending === null);
+await solvePuzzle(0);
 
 // Timeout: one vote only, the timer (20 s) picks it
 assert.ok((await emit(a, "game:action", { type: "core:restore", roomIndex: 0 })).ok);

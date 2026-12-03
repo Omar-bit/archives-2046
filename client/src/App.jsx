@@ -6,6 +6,7 @@ import HUD from "./ui/HUD.jsx";
 import Plaque from "./ui/Plaque.jsx";
 import ChoiceModal from "./ui/ChoiceModal.jsx";
 import EndingPanel from "./ui/EndingPanel.jsx";
+import PuzzlePanel from "./ui/PuzzlePanel.jsx";
 
 const Scene = lazy(() => import("./world/Scene.jsx")); // keep the 3D bundle out of the lobby/visit
 
@@ -23,6 +24,7 @@ export default function App() {
           <Plaque />
           <ChoiceModal />
           <EndingPanel />
+          <PuzzlePanel />
         </div>
       )}
     </div>

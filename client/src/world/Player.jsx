@@ -4,12 +4,12 @@
 import { useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { LAYOUT, ROOM_COUNT, exhibitPosition, roomCenterZ, roomIndexAtZ } from "@shared/game.js";
+import { LAYOUT, ROOM_COUNT, exhibitPosition, roomCenterZ, roomIndexAtZ, PUZZLE_SPOTS, spotWorld } from "@shared/game.js";
 import { MUSEUM, ENDINGS } from "@shared/museum.js";
 import { input } from "../state/input.js";
 import { useStore } from "../state/store.js";
 import { buildColliders, resolve, segmentClear } from "./colliders.js";
-import { dispatch, onEnterRoom, sendMove } from "../net/net.js";
+import { dispatch, onEnterRoom, sendMove, localTick } from "../net/net.js";
 import { Body, MUZZLE } from "./Body.jsx";
 import { targets, beamFx, playerPos } from "./targets.js";
 
@@ -163,6 +163,7 @@ export default function Player() {
       onEnterRoom(room);
     }
     for (const hook of frameHooks) hook(p, room, state);
+    localTick(p.x, p.z, room);
 
     // What the beam would hit (crosshair ray from the camera, with aim assist)
     camera.getWorldDirection(tmp);
@@ -200,7 +201,8 @@ export default function Player() {
     // Find what the player stands near / faces (E to interact)
     const target = findTarget(p, yaw.current, room, state.game);
     const prev = state.nearTarget;
-    if ((prev?.id ?? null) !== (target?.id ?? null)) useStore.setState({ nearTarget: target });
+    const tk = (t) => (t ? `${t.type}:${t.id}` : null);
+    if (tk(prev) !== tk(target)) useStore.setState({ nearTarget: target });
 
     if (input.interact) {
       input.interact = false;
@@ -212,7 +214,7 @@ export default function Player() {
         dispatch({ type: "core:restore", roomIndex: target.roomIndex });
       } else if (target?.type === "panel") {
         document.exitPointerLock?.();
-        useStore.setState({ puzzlePanel: target.roomIndex });
+        useStore.setState({ puzzlePanel: { room: target.roomIndex, at: target.id.startsWith("core") ? "core" : target.id } });
       }
     }
 
@@ -270,8 +272,18 @@ function findTarget(p, yaw, room, game) {
     const [x, , z] = exhibitPosition(room, 0);
     consider(x, z, 3.4, { type: "exhibit", id: ex.id, roomIndex: room, exhibit: { ...ex, roomIndex: room } });
   }
+  const pz = game.rooms[room].puzzle;
   if (room < ROOM_COUNT - 1 && !game.rooms[room].restored) {
-    consider(0, roomCenterZ(room), 3.6, { type: "core", id: `core-${room}`, roomIndex: room });
+    const locked = pz && pz.status !== "solved";
+    consider(0, roomCenterZ(room), 3.6, locked
+      ? { type: "panel", id: `core-${room}`, roomIndex: room, label: "Examiner l'énigme du noyau" }
+      : { type: "core", id: `core-${room}`, roomIndex: room, label: "Restaurer le noyau de mémoire" });
+  }
+  if (pz?.type === "decoder" && pz.status === "active") {
+    const [tx, tz] = spotWorld(room, PUZZLE_SPOTS.terminal);
+    consider(tx, tz, 3.2, { type: "panel", id: "terminal", roomIndex: room, label: "Écouter le terminal LIGO" });
+    const [kx, kz] = spotWorld(room, PUZZLE_SPOTS.keypad);
+    consider(kx, kz, 3.2, { type: "panel", id: "keypad", roomIndex: room, label: "Utiliser le clavier du décodeur" });
   }
   return best;
 }

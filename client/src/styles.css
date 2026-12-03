@@ -148,3 +148,15 @@ button.link { background: none; border: none; padding: 0; color: var(--accent); 
 .aim-label { position: absolute; left: 50%; top: calc(50% - 56px); transform: translateX(-50%); padding: 6px 12px; border-radius: 999px; background: var(--panel); border: 1px solid #67e8f9; font-size: 14px; white-space: nowrap; }
 .fire-btn { position: absolute; right: 24px; bottom: 130px; width: 84px; height: 84px; border-radius: 50% !important; font-weight: 700; background: rgba(34,211,238,0.25) !important; border-color: var(--accent) !important; }
 @media (pointer: coarse) { .fire-btn { display: block !important; } }
+
+/* puzzles */
+.objective { margin-top: 10px; font-size: 13px; max-width: 260px; line-height: 1.4; color: var(--text); border-left: 2px solid var(--c, #38bdf8); padding-left: 8px; }
+.rescue-timer { position: absolute; top: 68px; left: 50%; transform: translateX(-50%); padding: 8px 16px; font-size: 18px; border: 1px solid #ef4444; }
+.rescue-timer b { font-family: Orbitron, sans-serif; color: #fca5a5; }
+.rescue-timer.urgent b { color: #ef4444; }
+.reduced-motion .rescue-timer.urgent { animation: none; }
+.rescue-timer.urgent { animation: pulse-red 0.8s ease-in-out infinite alternate; }
+@keyframes pulse-red { to { box-shadow: 0 0 18px #ef4444; } }
+.puzzle .keypad { grid-template-columns: repeat(3, 1fr); }
+.puzzle .options button:disabled { opacity: 0.5; cursor: not-allowed; }
+.puzzle .close-btn { margin-top: 18px; }

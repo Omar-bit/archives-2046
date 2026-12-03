@@ -1,9 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MUSEUM, ENDINGS } from "@shared/museum.js";
 import { ROOM_COUNT } from "@shared/game.js";
 import { useStore } from "../state/store.js";
 import { input } from "../state/input.js";
-import { leave } from "../net/net.js";
+import { leave, serverTime } from "../net/net.js";
 
 const PHASE = { PAST: "Le passé", COLLAPSE: "⚠ 2033 — Effondrement", RESCUE: "Sauvetage", ENDING: "2046" };
 
@@ -26,7 +26,9 @@ export default function HUD() {
             <span key={i} className={s.game.rooms[i].restored ? "on" : ""} style={{ "--c": MUSEUM.rooms[i].color }} />
           ))}
         </div>
+        <Objective />
       </div>
+      <RescueTimer />
 
       <div className="hud-top-right panel">
         {s.mode === "online"
@@ -49,7 +51,7 @@ export default function HUD() {
 
       {t && !s.plaque && !s.game.pendingBeat && !s.endingOpen && (
         <div className="prompt" role="status">
-          <kbd>E</kbd> {t.type === "exhibit" ? `Lire : ${t.exhibit.title}` : "Restaurer le noyau de mémoire"}
+          <kbd>E</kbd> {t.type === "exhibit" ? `Lire : ${t.exhibit.title}` : t.label}
           <button className="touch-only" onClick={() => (input.interact = true)}>Interagir</button>
         </div>
       )}
@@ -76,11 +78,55 @@ export default function HUD() {
             <li><kbd>Maj</kbd> : courir · <kbd>E</kbd> / <kbd>Entrée</kbd> : interagir, lire une plaque</li>
             <li>Mobile : joystick à gauche, glisser à droite pour viser, bouton « Tirer »</li>
           </ul>
-          <p>Tirez sur les souvenirs effacés pour les raviver et revivre l'événement. Restaurez le noyau de chaque salle, puis faites un choix : il ouvre la porte suivante et façonne votre 2046.</p>
+          <p>Tirez sur les souvenirs effacés pour les raviver et revivre l'événement. Chaque noyau est verrouillé par une énigme : approchez-vous et appuyez sur <kbd>E</kbd> pour la lire au clavier. Restaurez ensuite le noyau, puis faites un choix : il ouvre la porte suivante et façonne votre 2046.</p>
         </div>
       )}
 
       <TouchControls />
+    </div>
+  );
+}
+
+// What to do next in the current room (text, not colour, carries the information)
+function objectiveFor(s) {
+  const g = s.game, i = s.currentRoom;
+  if (g.pendingBeat) return "Faites votre choix.";
+  if (i === ROOM_COUNT - 1) return g.ending ? "Découvrez votre 2046." : "Restaurez toutes les mémoires.";
+  const r = g.rooms[i], pz = r.puzzle;
+  if (r.restored) return "La porte suivante est ouverte.";
+  if (pz?.status === "active") {
+    const d = pz.data;
+    switch (pz.type) {
+      case "timeline": return `Ravivez les souvenirs dans l'ordre chronologique (${d?.placed.length ?? 0}/5).`;
+      case "decoder": return `Décodez le signal du terminal LIGO (${d?.input.length ?? 0}/4).`;
+      case "plates": return `Activez les ${d?.n ?? 2} plaques en même temps.`;
+      case "rescue": return `Abattez les drones, sauvez les éclats (${d?.collected.filter(Boolean).length ?? 0}/4).`;
+    }
+  }
+  return "Restaurez le noyau de mémoire (E).";
+}
+
+function Objective() {
+  const text = useStore(objectiveFor);
+  return <div className="objective" role="status" aria-live="polite"><span className="sr-only">Objectif : </span>{text}</div>;
+}
+
+function RescueTimer() {
+  const pz = useStore((s) => s.game.rooms[3]?.puzzle);
+  const [, tick] = useState(0);
+  const running = pz?.status === "active" && pz.data?.deadline;
+  useEffect(() => {
+    if (!running) return;
+    const id = setInterval(() => tick((x) => x + 1), 250);
+    return () => clearInterval(id);
+  }, [running]);
+  if (!running) return null;
+  const left = Math.max(0, Math.ceil((pz.data.deadline - serverTime()) / 1000));
+  const mm = Math.floor(left / 60), ss = String(left % 60).padStart(2, "0");
+  return (
+    <div className={`rescue-timer panel ${left <= 15 ? "urgent" : ""}`} role="timer" aria-label={`Sauvetage : ${left} secondes restantes`}>
+      <span className="kicker">Sauvetage</span> <b>{mm}:{ss}</b>
+      <span className="muted"> · éclats {pz.data.collected.filter(Boolean).length}/4</span>
     </div>
   );
 }
