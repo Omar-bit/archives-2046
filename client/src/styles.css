@@ -365,3 +365,20 @@ body.cine-on .hud > :not(.cine), body.cine-on .expedition-overlay, body.cine-on 
 .disc-media .disc-credit { position: absolute; right: 8px; bottom: 6px; font-size: 10.5px; color: #cbd5e1; text-shadow: 0 1px 3px #000; }
 .disc-media .disc-play { position: absolute; left: 14px; bottom: 12px; }
 @media (prefers-reduced-motion: reduce) { .kb0, .kb1, .kb2 { animation: none; } }
+
+/* ── onboarding: key legend + "Comment jouer" ── */
+.key-legend { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; gap: 14px; flex-wrap: wrap; justify-content: center;
+  font-size: 12px; color: #cbd5e1; background: rgba(5,7,13,.55); padding: 6px 12px; border-radius: 10px; pointer-events: none; }
+.key-legend kbd { margin-right: 4px; }
+@media (hover: none), (max-width: 700px) { .key-legend { display: none; } }
+.howto { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(5,7,13,.7); pointer-events: auto; z-index: 1100; }
+.howto-card { width: min(620px, 92vw); max-height: 92vh; overflow: auto; padding: 26px; }
+.howto-kicker { font-size: 12px; letter-spacing: 2px; color: #67e8f9; font-weight: 700; }
+.howto-card h2 { margin: 6px 0 6px; font-size: 28px; }
+.howto-lead { opacity: .85; margin: 0 0 14px; }
+.howto-steps { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 10px; }
+.howto-steps li { display: flex; gap: 12px; align-items: flex-start; }
+.howto-steps p { margin: 2px 0 0; opacity: .8; font-size: 15px; line-height: 1.4; }
+.howto-n { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: #0e7490; color: #fff; font-weight: 700; }
+.howto-tip { font-size: 14px; opacity: .75; }
+.howto-card button { font-size: 18px; padding: 10px 22px; }

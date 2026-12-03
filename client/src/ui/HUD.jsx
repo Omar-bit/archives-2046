@@ -97,6 +97,8 @@ export default function HUD() {
             <li>Le rayon pousse les objets : caisses, bidons et débris réagissent aux tirs et aux explosions</li>
             <li><kbd>J</kbd> : carnet d'époque (cultures, personnalités, innovations, mentalités découvertes)</li>
             <li><kbd>Maj</kbd> : courir · <kbd>E</kbd> / <kbd>Entrée</kbd> : interagir, lire une plaque</li>
+            <li><kbd>V</kbd> : Voyager, aller directement dans n'importe quel monde (époques, Tunisie, Berlin 2006)</li>
+            <li><kbd>K</kbd> : revoir « Comment jouer »</li>
             <li>Mobile : joystick à gauche, glisser à droite pour viser, bouton « Tirer »</li>
           </ul>
           <p>Tirez sur les souvenirs effacés pour les raviver et revivre l'événement. Chaque noyau est verrouillé par une énigme : approchez-vous et appuyez sur <kbd>E</kbd> pour la lire au clavier. Restaurez ensuite le noyau, puis faites un choix : il ouvre la porte suivante et façonne votre 2046.</p>
@@ -107,6 +109,8 @@ export default function HUD() {
 
       <TouchControls />
       <RunHUD />
+      <KeyLegend />
+      <HowToPlay />
       {s.escale && <TnHUD />}
       {s.showTravel && <TravelMenu />}
       <CinematicOverlay />
@@ -143,7 +147,7 @@ function objectiveFor(s) {
   if (g.pendingBeat) return "Faites votre choix.";
   if (i === ROOM_COUNT - 1) return g.ending ? "Découvrez votre 2046." : "Restaurez toutes les mémoires.";
   const r = g.rooms[i], pz = r.puzzle;
-  if (r.restored) return "La porte suivante est ouverte.";
+  if (r.restored) return "La porte suivante est ouverte : avancez vers la salle suivante.";
   if (pz?.status === "active") {
     const d = pz.data;
     switch (pz.type) {
@@ -154,8 +158,8 @@ function objectiveFor(s) {
     }
   }
   const memories = memoryProgress(g, i);
-  if (memories.found < memories.needed) return `Explorez : ravivez ${memories.needed} souvenirs au chrono-rayon (${memories.found}/${memories.needed}).`;
-  return "Restaurez le noyau de mémoire (E).";
+  if (memories.found < memories.needed) return `Visez les objets gris qui scintillent et tirez (F ou clic) pour raviver ${memories.needed} souvenirs (${memories.found}/${memories.needed}).`;
+  return "Approchez-vous du noyau lumineux au fond de la salle et appuyez sur E pour le restaurer.";
 }
 
 function Objective() {
@@ -341,6 +345,42 @@ function TravelMenu() {
       </div>
       <p style={{ fontSize: 13, opacity: 0.75, marginTop: 12 }}>Les époques pas encore débloquées dans l'histoire s'ouvrent en visite libre : découvertes et activités, sans changer votre progression.</p>
       <button onClick={close}>Fermer (Échap)</button>
+    </div>
+  </div>;
+}
+
+// Always-visible reminder of the five keys that matter (hidden on touch screens)
+function KeyLegend() {
+  const hidden = useStore((s) => !!s.cinematic || s.showHowTo);
+  if (hidden) return null;
+  return <div className="key-legend" aria-hidden>
+    <span><kbd>ZQSD</kbd> bouger</span><span><kbd>Espace</kbd> sauter</span><span><kbd>E</kbd> parler / utiliser</span>
+    <span><kbd>F</kbd> rayon</span><span><kbd>V</kbd> voyager</span><span><kbd>H</kbd> aide</span>
+  </div>;
+}
+
+// First time only (and K to see again): what the game is, and what to do, in four steps
+const HOWTO_KEY = "a2046:howto:v1";
+function HowToPlay() {
+  const s = useStore();
+  const show = s.showHowTo || (!s.cinematic && !s.reel && s.howToAuto !== false && !localStorage.getItem(HOWTO_KEY));
+  useEffect(() => { if (show) document.exitPointerLock?.(); }, [show]);
+  if (!show) return null;
+  const close = () => { try { localStorage.setItem(HOWTO_KEY, "1"); } catch { /* private mode */ } useStore.setState({ showHowTo: false, howToAuto: false }); };
+  const steps = [
+    ["1", "Suivez l'objectif", "Il est toujours écrit en haut de l'écran. Un repère lumineux montre où aller."],
+    ["2", "Approchez et appuyez sur E", "Quand « E » apparaît en bas, vous pouvez parler à quelqu'un, lire, ou lancer une activité."],
+    ["3", "Ravivez les souvenirs", "Dans le musée, visez les objets qui scintillent et tirez avec F (ou clic). Traversez les portails pour vivre chaque époque."],
+    ["4", "Jouez librement", "V ouvre le menu Voyager : sautez dans n'importe quel monde. Nager en Tunisie, tirer des penalties à Berlin..."]
+  ];
+  return <div role="dialog" aria-modal="true" aria-label="Comment jouer" className="howto">
+    <div className="panel howto-card">
+      <div className="howto-kicker">COMMENT JOUER</div>
+      <h2>Bienvenue, Archiviste !</h2>
+      <p className="howto-lead">Vos souvenirs du passé s'effacent. Revivez les grands moments de l'humanité pour les sauver.</p>
+      <ol className="howto-steps">{steps.map(([n, t, d]) => <li key={n}><span className="howto-n">{n}</span><div><strong>{t}</strong><p>{d}</p></div></li>)}</ol>
+      <p className="howto-tip">Perdu ? Appuyez sur <kbd>H</kbd> pour l'aide, ou <kbd>K</kbd> pour revoir cet écran.</p>
+      <button autoFocus onClick={close} onKeyDown={(e) => e.key === "Escape" && close()}>C'est parti !</button>
     </div>
   </div>;
 }

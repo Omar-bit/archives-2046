@@ -45,7 +45,8 @@ export default function EraActivities({ era }) {
       if (Math.hypot(p.x - hx, p.z - hz) > 2.6) return null;
       return { type: "act", id: `act-${era}`, label: ACT[era].label, act: () => start(era) };
     };
-    return () => { place.targets = null; place.gravity = null; place.drag = null; place.ceil = null; place.launch = 0; };
+    const hint = setTimeout(() => toast(`Activité bonus : cherchez l'anneau jaune « ${ACT[era].title} » et appuyez sur E.`), 16000);
+    return () => { clearTimeout(hint); place.targets = null; place.gravity = null; place.drag = null; place.ceil = null; place.launch = 0; };
   }, [era]);
 
   function start(e) {

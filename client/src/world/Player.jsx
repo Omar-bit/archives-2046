@@ -61,6 +61,7 @@ export default function Player() {
       if (e.code === "Space") input.jump = true;
       if (e.code === "KeyV" && !useStore.getState().cinematic) { document.exitPointerLock?.(); useStore.setState((s) => ({ showTravel: !s.showTravel })); }
       if (e.code === "KeyJ" && !useStore.getState().encounter) useStore.setState((s) => ({ showJournal: !s.showJournal }));
+      if (e.code === "KeyK") { document.exitPointerLock?.(); useStore.setState((s) => ({ showHowTo: !s.showHowTo })); }
       if (e.code === "KeyH") useStore.setState((s) => ({ showHelp: !s.showHelp }));
       if (e.code.startsWith("Arrow") || e.code === "Space") e.preventDefault();
     };
@@ -400,7 +401,7 @@ export default function Player() {
 }
 
 // Any modal that should freeze movement and interaction
-export const uiBlocking = (s) => !!(s.cinematic || s.reel || s.discovery || s.showJournal || s.encounter || s.plaque || s.game.pendingBeat || s.endingOpen || s.puzzlePanel != null || s.tnFact || s.showTravel);
+export const uiBlocking = (s) => !!(s.cinematic || s.reel || s.discovery || s.showJournal || s.encounter || s.plaque || s.game.pendingBeat || s.endingOpen || s.puzzlePanel != null || s.tnFact || s.showTravel || s.showHowTo || (s.howToAuto !== false && !localStorage.getItem("a2046:howto:v1")));
 
 // Ray from the camera; direct hits win, else the target closest to the crosshair within the cone.
 // The beam must also reach the target from the device without passing through a wall/prop.
