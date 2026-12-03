@@ -37,6 +37,11 @@ export default function HUD() {
           : <div>Mode solo</div>}
         <div className="hud-buttons">
           {s.game.ending && <button onClick={() => useStore.setState({ endingOpen: true })}>Votre 2046</button>}
+          {s.mode === "online" && (
+            <button onClick={() => useStore.setState((x) => ({ showDevice: !x.showDevice }))} aria-expanded={s.showDevice}>
+              Téléphone{s.phonePaired ? " (relié)" : ""}
+            </button>
+          )}
           <button onClick={() => useStore.setState((x) => ({ showHelp: !x.showHelp }))}>Aide (H)</button>
           <button onClick={() => { leave(); document.exitPointerLock?.(); useStore.setState({ screen: "lobby" }); }}>Quitter</button>
         </div>
@@ -82,8 +87,33 @@ export default function HUD() {
         </div>
       )}
 
+      {s.showDevice && s.mode === "online" && <DevicePairing code={s.roomCode} pid={s.myId} paired={s.phonePaired} />}
+
       <TouchControls />
     </div>
+  );
+}
+
+// QR code that opens /device on a phone, bound to this player's seat (optional companion)
+function DevicePairing({ code, pid, paired }) {
+  const [src, setSrc] = useState(null);
+  const url = `${window.location.origin}/device?room=${encodeURIComponent(code)}&pid=${encodeURIComponent(pid)}`;
+  useEffect(() => {
+    let live = true;
+    import("qrcode").then((QR) => QR.toDataURL(url, { margin: 1, width: 220, color: { dark: "#0b1020", light: "#e2e8f0" } }))
+      .then((d) => live && setSrc(d)).catch(() => {});
+    return () => { live = false; };
+  }, [url]);
+  return (
+    <section className="device-pairing panel" aria-labelledby="dev-title">
+      <h2 id="dev-title">Chrono-dispositif</h2>
+      <p>Scannez avec votre téléphone (même réseau) : secouez-le pendant le sauvetage pour gagner du temps. Facultatif.</p>
+      {src ? <img src={src} width="220" height="220" alt="QR code du chrono-dispositif" /> : <p>Génération du QR code…</p>}
+      <p className="muted"><a href={url} target="_blank" rel="noreferrer">{url.replace(/^https?:\/\//, "")}</a></p>
+      <p role="status">{paired ? "Téléphone relié." : "Aucun téléphone relié."}</p>
+      {window.location.hostname === "localhost" && <p className="muted">Astuce : ouvrez le jeu via l'adresse IP de l'ordinateur pour que le téléphone le trouve.</p>}
+      <button onClick={() => useStore.setState({ showDevice: false })}>Fermer</button>
+    </section>
   );
 }
 

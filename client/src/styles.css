@@ -160,3 +160,21 @@ button.link { background: none; border: none; padding: 0; color: var(--accent); 
 .puzzle .keypad { grid-template-columns: repeat(3, 1fr); }
 .puzzle .options button:disabled { opacity: 0.5; cursor: not-allowed; }
 .puzzle .close-btn { margin-top: 18px; }
+
+/* phone chrono-device */
+.device-pairing { position: absolute; top: 120px; right: 16px; width: 280px; padding: 16px; pointer-events: auto; }
+.device-pairing h2 { margin: 0 0 8px; font-size: 16px; }
+.device-pairing p { font-size: 13px; line-height: 1.4; }
+.device-pairing img { display: block; margin: 8px auto; border-radius: 6px; }
+.device-pairing a { color: var(--text); word-break: break-all; }
+.device { min-height: 100vh; padding: 24px 20px; display: grid; gap: 14px; align-content: start; max-width: 480px; margin: 0 auto; border-top: 4px solid var(--c); transition: background 0.3s; }
+.device h1 { margin: 0; font-family: Orbitron, sans-serif; font-size: 26px; color: var(--c); }
+.device button { padding: 16px; font-size: 17px; }
+.device-card { border: 1px solid rgba(255,255,255,0.15); border-radius: 12px; padding: 16px; background: rgba(15,23,42,0.7); }
+.device-card h2 { margin: 0 0 8px; font-size: 18px; }
+.device-timer { font-family: Orbitron, sans-serif; font-size: 48px; margin: 4px 0; color: #fca5a5; }
+.device-clue { margin-top: 12px; border-top: 1px solid rgba(255,255,255,0.15); padding-top: 10px; }
+.device-clue ol { font-size: 22px; font-weight: 700; }
+.device-alert { background: #450a0a; }
+.device-pulse { background: color-mix(in srgb, var(--c) 25%, #05070d); }
+.reduced-motion .device { transition: none; }

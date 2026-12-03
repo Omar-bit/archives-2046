@@ -58,6 +58,16 @@ async function solvePuzzle(i) {
     await waitFor(() => listener.state.rooms[1].puzzle.data.seq);
     assert.equal(typist.state.rooms[1].puzzle.data.seq, null, "sequence hidden from the typist");
     const seq = listener.state.rooms[1].puzzle.data.seq;
+    // phones: the listener's chrono-device shows the signal, the typist's doesn't
+    for (const [sock, wantClue] of [[listener, true], [typist, false]]) {
+      const dev = await connect();
+      let st = null; dev.on("device:state", (x) => (st = x));
+      assert.ok((await emit(dev, "device:join", { code: created.code, pid: sock === a ? ids.a : ids.b })).ok);
+      await waitFor(() => st);
+      assert.equal(!!st.clue, wantClue, "decoder clue only on the listener's phone");
+      if (wantClue) assert.equal(st.clue.length, 4);
+      dev.close();
+    }
     assert.equal((await emit(listener, "game:action", { type: "puzzle:action", roomIndex: 1, action: "press", payload: { symbol: seq[0] } })).ok, false);
     for (const s of seq) assert.ok((await emit(typist, "game:action", { type: "puzzle:action", roomIndex: 1, action: "press", payload: { symbol: s } })).ok);
   } else if (i === 2) {
@@ -70,6 +80,19 @@ async function solvePuzzle(i) {
     // rescue: a shoots the drones, b walks over the freed shards
     await moveTo(a, 3, [0, 12]);
     await waitFor(() => a.state.rooms[3].puzzle.data.deadline);
+    // a paired phone shakes: +10 s (debounced: two quick shakes count once)
+    const phone = await connect();
+    const cmds = []; phone.on("device:command", (c) => cmds.push(c));
+    assert.ok((await emit(phone, "device:join", { code: created.code, pid: ids.b })).ok);
+    const d0 = a.state.rooms[3].puzzle.data.deadline;
+    phone.emit("device:sensor", { kind: "shake" }); phone.emit("device:sensor", { kind: "shake" });
+    await waitFor(() => a.state.rooms[3].puzzle.data.extensions === 1);
+    await wait(100);
+    assert.equal(a.state.rooms[3].puzzle.data.extensions, 1);
+    assert.equal(a.state.rooms[3].puzzle.data.deadline, d0 + 10_000);
+    await waitFor(() => cmds.some((c) => c.kind === "pulse"));
+    assert.equal((await emit(phone, "device:join", { code: created.code, pid: "nobody" })).ok, false);
+    phone.close();
     for (let k = 0; k < 4; k++) {
       await moveTo(b, 3, PUZZLE_SPOTS.shards[k]); // guarded: nothing happens
       assert.equal(a.state.rooms[3].puzzle.data.collected[k], false);

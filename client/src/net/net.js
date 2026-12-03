@@ -33,7 +33,7 @@ export function startSolo(name) {
 }
 
 // Local UI flags reset at every (re)start
-const FRESH_UI = { puzzlePanel: null, wrongFlash: null, alert: 0, endingOpen: false, epiloguePlayed: false, beatEndsAt: null, plaque: null, visitedRooms: [], guideMood: "warm" };
+const FRESH_UI = { phonePaired: 0, showDevice: false, puzzlePanel: null, wrongFlash: null, alert: 0, endingOpen: false, epiloguePlayed: false, beatEndsAt: null, plaque: null, visitedRooms: [], guideMood: "warm" };
 
 export function startOnline(name, code = null) {
   leave();
@@ -66,6 +66,12 @@ export function startOnline(name, code = null) {
     });
     socket.on("game:state", (game) => useStore.setState({ game: takeState(game) }));
     socket.on("game:event", (event) => handleEvent(event));
+    socket.on("device:paired", ({ pid, count }) => {
+      const store = useStore.getState();
+      if (pid !== store.myId) return;
+      if (count > store.phonePaired) store.showToast("Chrono-dispositif relié.");
+      useStore.setState({ phonePaired: count });
+    });
     socket.on("disconnect", () => useStore.setState({ connected: false }));
   });
 }

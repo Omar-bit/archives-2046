@@ -74,6 +74,15 @@ Each memory core is locked until its room's puzzle is solved (`rooms[i].puzzle.s
 - The decoder sequence is hidden per player (`viewGame`), so online clients never receive it unless they are the listener.
 - Joins and leaves re-deal the timeline cards, resize the plates and hand the terminal to someone else (`refreshPuzzles`).
 
+## Phone chrono-device (optional)
+
+Online, the "Téléphone" button in the HUD shows a QR code for `/device?room=CODE&pid=ID`. The phone binds to that player's seat (`device:join`, checked on the server).
+
+- "Activer le chrono-dispositif" asks for motion permission (`DeviceMotionEvent.requestPermission` on iOS). A shake (over 24 m/s², 1 s debounce, also enforced on the server) sends `device:sensor`, which adds 10 s to the rescue countdown, at most 3 times. A button does the same for phones without sensors.
+- The server pushes `device:state` (phase, rescue timer, shards) and `device:command`: vibration and a red flash during the collapse, pulses when a puzzle is solved.
+- The decoder signal is shown on the listener's phone only.
+- Nothing requires a phone: every puzzle is solvable without one. Phones must reach the server, so open the game via the computer's LAN IP (not `localhost`) when testing.
+
 ## AI guide
 
 The guide's lines are written by an LLM from the game state (phase, room, recent choices, scores, player names, and the room's plaques as the only allowed facts). The AI can't block the game: every call has a timeout and falls back to scripted lines (`shared/guide.js`).
@@ -87,7 +96,6 @@ The guide's lines are written by an LLM from the game state (phase, room, recent
 
 ## Next steps
 
-1. Phone as IoT chrono-device (`/device` page, motion sensors)
-2. 2046 messages wall (persistence + moderation)
+1. 2046 messages wall (persistence + moderation)
 
 Credits: fonts Orbitron & Inter (SIL OFL) via Fontsource. All 3D artifacts are procedural.

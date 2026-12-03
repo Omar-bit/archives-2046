@@ -7,12 +7,16 @@ import Plaque from "./ui/Plaque.jsx";
 import ChoiceModal from "./ui/ChoiceModal.jsx";
 import EndingPanel from "./ui/EndingPanel.jsx";
 import PuzzlePanel from "./ui/PuzzlePanel.jsx";
+import DevicePage from "./ui/DevicePage.jsx";
+
+const IS_DEVICE = window.location.pathname.startsWith("/device");
 
 const Scene = lazy(() => import("./world/Scene.jsx")); // keep the 3D bundle out of the lobby/visit
 
 export default function App() {
   const screen = useStore((s) => s.screen);
   const reduced = useStore((s) => s.settings.reducedMotion);
+  if (IS_DEVICE) return <DevicePage />;
   return (
     <div className={reduced ? "reduced-motion" : ""}>
       {screen === "lobby" && <Lobby />}

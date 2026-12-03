@@ -10,6 +10,7 @@ import { createRoom, getRoom, addPlayer, removePlayer, publicPlayers, sweepEmpty
 import { applyAction, expireBeat, refreshPuzzles, positionActions, viewGame, roomIndexAtZ, ROOM_COUNT } from "../../shared/game.js";
 import { BEATS, ENDINGS } from "../../shared/museum.js";
 import { GUIDE_TRIGGERS } from "../../shared/guide.js";
+import { SYMBOLS } from "../../shared/puzzles/index.js";
 import { getGuide, aiStatus } from "./ai/gateway.js";
 
 // Optional server/.env (AI_PROVIDER, AI_API_KEY, …) — real env vars win.
@@ -93,7 +94,36 @@ io.on("connection", (socket) => {
     ack(await room.guideCache.get(key));
   });
 
+  // ── Phone chrono-device (optional companion, /device?room=CODE&pid=ID) ──
+  // A device is bound to one player's seat. It sends sensor events and receives commands.
+  let device = null; // { room, pid, lastShake }
+  socket.on("device:join", (data, ack) => {
+    const code = typeof data?.code === "string" ? data.code.toUpperCase().slice(0, 8) : "";
+    const pid = typeof data?.pid === "string" ? data.pid.slice(0, 64) : "";
+    const r = getRoom(code);
+    if (!r || !r.players[pid]) return ack?.({ ok: false, error: "Partie ou joueur introuvable. Scannez à nouveau le QR code." });
+    device = { room: r, pid, lastShake: 0 };
+    r.devices.set(socket.id, pid);
+    socket.join(`${r.code}:dev`);
+    ack?.({ ok: true, name: r.players[pid].name, color: r.players[pid].color });
+    io.to(r.code).emit("device:paired", { pid, count: devicesOf(r, pid) });
+    sendDeviceState(r, socket.id, pid);
+  });
+
+  socket.on("device:sensor", (data) => {
+    if (!device || data?.kind !== "shake") return;
+    const now = Date.now();
+    if (now - device.lastShake < 1000) return; // 1 s debounce
+    device.lastShake = now;
+    if (!device.room.players[device.pid]) return;
+    runAction(device.room, { type: "device:sensor", kind: "shake" }, device.pid, true);
+  });
+
   socket.on("disconnect", () => {
+    if (device) {
+      device.room.devices.delete(socket.id);
+      io.to(device.room.code).emit("device:paired", { pid: device.pid, count: devicesOf(device.room, device.pid) });
+    }
     if (!room) return;
     removePlayer(room, playerId, socket.id);
     io.to(room.code).emit("room:players", publicPlayers(room));
@@ -122,6 +152,7 @@ function broadcast(room, events = []) {
   for (const id of ids) io.to(room.players[id].socketId).emit("game:state", { ...viewGame(room.game, id, ids.length), serverNow: Date.now() });
   for (const e of events) io.to(room.code).emit("game:event", e);
   syncRescueTimer(room);
+  syncDevices(room, events);
   const pb = room.game.pendingBeat;
   if (pb?.deadline && room.beatTimer?.beatId !== pb.beatId) {
     clearTimeout(room.beatTimer?.id);
@@ -134,6 +165,41 @@ function broadcast(room, events = []) {
   } else if (!pb && room.beatTimer) {
     clearTimeout(room.beatTimer.id);
     room.beatTimer = null;
+  }
+}
+
+const devicesOf = (room, pid) => [...room.devices.values()].filter((p) => p === pid).length;
+
+// What a phone shows: phase, rescue countdown, and the decoder signal for its listener only.
+function deviceState(room, pid) {
+  const g = room.game;
+  const rescue = g.rooms[3].puzzle;
+  const dec = g.rooms[1].puzzle;
+  const clue = dec.status === "active" && dec.data && (dec.data.viewer === pid || playerIdsOf(room).length <= 1)
+    ? dec.data.seq.map((i) => SYMBOLS[i].name) : null;
+  return {
+    phase: g.phase,
+    ending: g.ending,
+    rescue: rescue.status === "active" && rescue.data?.deadline
+      ? { deadline: rescue.data.deadline, left: 3 - rescue.data.extensions, shards: rescue.data.collected.filter(Boolean).length }
+      : null,
+    clue,
+    serverNow: Date.now()
+  };
+}
+const sendDeviceState = (room, socketId, pid) => io.to(socketId).emit("device:state", deviceState(room, pid));
+
+// Push state to paired phones, plus haptic/visual commands for key moments.
+function syncDevices(room, events) {
+  if (!room.devices.size) return;
+  for (const [sid, pid] of room.devices) sendDeviceState(room, sid, pid);
+  const to = io.to(`${room.code}:dev`);
+  for (const e of events) {
+    if (e.type === "collapse") to.emit("device:command", { kind: "alert", vibrate: [400, 150, 400, 150, 800] });
+    else if (e.type === "puzzle:solved") to.emit("device:command", { kind: "pulse", vibrate: [80, 60, 80] });
+    else if (e.type === "puzzle:update" && e.result === "start") to.emit("device:command", { kind: "alert", vibrate: [300, 100, 300] });
+    else if (e.type === "puzzle:update" && e.result === "extend") to.emit("device:command", { kind: "pulse", vibrate: [120] });
+    else if (e.type === "ending:reveal") to.emit("device:command", { kind: "ending", vibrate: [100, 80, 100, 80, 300] });
   }
 }
 

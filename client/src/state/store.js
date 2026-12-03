@@ -38,6 +38,8 @@ export const useStore = create((set, get) => ({
   toast: null,
   alert: 0,                   // 0..1 collapse red-alert intensity
   showHelp: false,
+  showDevice: false,          // phone pairing panel (QR code)
+  phonePaired: 0,             // chrono-devices linked to my seat
   beatEndsAt: null,           // local timestamp when the online vote closes
   endingOpen: false,          // "Votre 2046" panel
   epiloguePlayed: false,
