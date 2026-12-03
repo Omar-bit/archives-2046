@@ -58,6 +58,25 @@ assert.equal(b.state.phase, "ENDING");
 assert.equal(b.state.ending, "ALLIANCE");
 assert.equal(b.state.choices.length, 4);
 
+// AI guide over the socket: same moment → same answer for every player (one call per room)
+const ga = await emit(a, "guide:request", { trigger: "beat", beatId: "B2", roomIndex: 1 });
+const gb = await emit(b, "guide:request", { trigger: "beat", beatId: "B2", roomIndex: 1 });
+assert.ok(Array.isArray(ga.lines) && ga.lines.length > 0, "guide lines");
+assert.ok(["ai", "script"].includes(ga.source));
+assert.deepEqual(ga, gb);
+const ge = await emit(a, "guide:request", { trigger: "ending", roomIndex: 4 });
+assert.equal(ge.speaker, "Épilogue");
+assert.equal(await emit(a, "guide:request", { trigger: "hack" }), null);
+console.log(`guide source: ${ga.source} · "${ga.lines[0]}"`);
+
+// AI guide over HTTP (solo with a server)
+const post = (body) => fetch(`${URL_}/api/guide`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+const solo = await (await post({ trigger: "collapse", roomIndex: 2, game: b.state })).json();
+assert.equal(solo.speaker, "ORACLE");
+assert.ok(solo.lines.length > 0);
+assert.equal((await post({ trigger: "beat", beatId: "B9", game: {} })).status, 400);
+assert.equal((await post({ trigger: "room", game: "<script>" })).status, 400);
+
 // Bad payloads are rejected, not crashing
 assert.equal((await emit(a, "game:action", { type: "beat:vote", beatId: "B9", optionId: "x" })).ok, false);
 assert.equal((await emit(a, "game:action", null)).ok, false);

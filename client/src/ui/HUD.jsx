@@ -50,8 +50,11 @@ export default function HUD() {
       )}
 
       {s.caption && (
-        <div className={`caption ${s.caption.speaker === "ORACLE" ? "oracle" : ""} ${s.caption.speaker === "Épilogue" ? "epilogue" : ""}`} role="status" aria-live="polite">
-          <span className="speaker">{s.caption.speaker}</span> {s.caption.text}
+        <div className={`caption mood-${s.caption.mood || "warm"} ${s.caption.speaker === "ORACLE" ? "oracle" : ""} ${s.caption.speaker === "Épilogue" ? "epilogue" : ""}`}
+          role="status" aria-live="polite">
+          <span className="speaker">{s.caption.speaker}</span>
+          {s.caption.source === "ai" && <span className="ia-badge" title="Réplique générée par une IA">IA<span className="sr-only"> (réplique générée)</span></span>}
+          {" "}{s.caption.text}
         </div>
       )}
 

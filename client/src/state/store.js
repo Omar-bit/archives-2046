@@ -2,6 +2,15 @@ import { create } from "zustand";
 import { createGameState } from "@shared/game.js";
 
 let captionTimer = null;
+let captionQueue = [];
+
+function playNext() {
+  clearTimeout(captionTimer);
+  const item = captionQueue.shift();
+  if (!item) { useStore.setState({ caption: null }); return; }
+  useStore.setState((s) => ({ caption: item, guideMood: item.mood || s.guideMood }));
+  captionTimer = setTimeout(() => { item.onDone?.(); playNext(); }, 1800 + item.text.length * 45);
+}
 
 export const useStore = create((set, get) => ({
   // navigation
@@ -20,7 +29,9 @@ export const useStore = create((set, get) => ({
   currentRoom: 0,
   nearTarget: null,           // { type: 'exhibit'|'core', roomIndex, exhibit? }
   plaque: null,               // exhibit object when the plaque is open
-  caption: null,              // { speaker, text }
+  caption: null,              // { speaker, text, source?, mood? }
+  guideMood: "warm",          // warm | uneasy | cold | hostile — drives the orb and caption border
+  visitedRooms: [],           // rooms already entered (AI flavour once per room)
   toast: null,
   alert: 0,                   // 0..1 collapse red-alert intensity
   showHelp: false,
@@ -32,17 +43,22 @@ export const useStore = create((set, get) => ({
   set: (partial) => set(partial),
   setGame: (game) => set({ game }),
 
-  // Sequential subtitles (accessibility: every spoken/AI line is captioned)
-  say(lines, speaker = "Guide", onDone = null) {
-    clearTimeout(captionTimer);
-    const queue = Array.isArray(lines) ? [...lines] : [lines];
-    const next = () => {
-      const text = queue.shift();
-      if (!text) { set({ caption: null }); onDone?.(); return; }
-      set({ caption: { speaker, text } });
-      captionTimer = setTimeout(next, 1800 + text.length * 45);
-    };
-    next();
+  // Sequential subtitles (accessibility: every spoken/AI line is captioned).
+  // Items: { text, speaker, source?: "ai"|"script", mood?, onDone? }.
+  // append: queue after what is playing instead of interrupting it.
+  sayItems(items, { append = false } = {}) {
+    items = items.filter((it) => it?.text);
+    if (!items.length) return;
+    if (append && get().caption) { captionQueue.push(...items); return; }
+    captionQueue = [...items];
+    playNext();
+  },
+
+  say(lines, speaker = "Guide", onDone = null, { append = false, ...extra } = {}) {
+    const items = (Array.isArray(lines) ? lines : [lines]).filter(Boolean).map((text) => ({ text, speaker, ...extra }));
+    if (!items.length) return onDone?.();
+    items[items.length - 1].onDone = onDone;
+    get().sayItems(items, { append });
   },
 
   showToast(text) {

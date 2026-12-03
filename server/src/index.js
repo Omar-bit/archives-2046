@@ -7,12 +7,29 @@ import { Server } from "socket.io";
 import { fileURLToPath } from "node:url";
 import { existsSync } from "node:fs";
 import { createRoom, getRoom, addPlayer, removePlayer, publicPlayers, sweepEmptyRooms } from "./rooms.js";
-import { applyAction, expireBeat } from "../../shared/game.js";
+import { applyAction, expireBeat, ROOM_COUNT } from "../../shared/game.js";
+import { BEATS, ENDINGS } from "../../shared/museum.js";
+import { GUIDE_TRIGGERS } from "../../shared/guide.js";
+import { getGuide, aiStatus } from "./ai/gateway.js";
+
+// Optional server/.env (AI_PROVIDER, AI_API_KEY, …) — real env vars win.
+try { process.loadEnvFile(fileURLToPath(new URL("../.env", import.meta.url))); } catch { /* no .env */ }
 
 const PORT = process.env.PORT || 3001;
 const app = express();
 app.use(cors());
-app.get("/api/health", (_, res) => res.json({ ok: true }));
+app.use(express.json({ limit: "32kb" }));
+app.get("/api/health", (_, res) => res.json({ ok: true, ai: aiStatus() }));
+
+// Solo players with a reachable server still get AI lines. The client sends its local game
+// state; only validated fields are used to build the prompt.
+app.post("/api/guide", async (req, res) => {
+  const reqd = parseGuideRequest(req.body);
+  const game = sanitizeGame(req.body?.game);
+  if (!reqd || !game) return res.status(400).json({ error: "bad request" });
+  const playerNames = Array.isArray(req.body.playerNames) ? req.body.playerNames.slice(0, 4).map(String) : [];
+  res.json(await getGuide(reqd.trigger, game, { ...reqd, playerNames, rateKey: `solo:${req.ip}` }));
+});
 
 const dist = fileURLToPath(new URL("../../client/dist", import.meta.url));
 if (existsSync(dist)) {
@@ -58,6 +75,20 @@ io.on("connection", (socket) => {
     if (res.ok) broadcast(room, res.events);
   });
 
+  // Guide lines for this room's game. One AI call per (trigger, room/beat) per game:
+  // every player asking for the same moment shares the same answer.
+  socket.on("guide:request", async (data, ack) => {
+    if (typeof ack !== "function") return;
+    const reqd = parseGuideRequest(data);
+    if (!room || !reqd) return ack(null);
+    const key = `${reqd.trigger}:${reqd.trigger === "beat" ? reqd.beatId : reqd.trigger === "room" ? reqd.roomIndex : ""}`;
+    if (!room.guideCache.has(key)) {
+      const playerNames = Object.values(room.players).map((p) => p.name);
+      room.guideCache.set(key, getGuide(reqd.trigger, structuredClone(room.game), { ...reqd, playerNames, rateKey: room.code }));
+    }
+    ack(await room.guideCache.get(key));
+  });
+
   socket.on("disconnect", () => {
     if (!room) return;
     removePlayer(room, playerId, socket.id);
@@ -67,6 +98,7 @@ io.on("connection", (socket) => {
 
 // Push the new state + events to a room, and keep the beat vote timer in sync.
 function broadcast(room, events = []) {
+  if (events.some((e) => e.type === "game:restart")) room.guideCache.clear();
   io.to(room.code).emit("game:state", room.game);
   for (const e of events) io.to(room.code).emit("game:event", e);
   const pb = room.game.pendingBeat;
@@ -84,6 +116,28 @@ function broadcast(room, events = []) {
   }
 }
 
+function parseGuideRequest(d) {
+  if (!d || typeof d !== "object" || !GUIDE_TRIGGERS.includes(d.trigger)) return null;
+  const roomIndex = Number.isInteger(d.roomIndex) && d.roomIndex >= 0 && d.roomIndex < ROOM_COUNT ? d.roomIndex : 0;
+  if (d.trigger === "beat" && !BEATS[d.beatId]) return null;
+  return { trigger: d.trigger, roomIndex, beatId: d.trigger === "beat" ? d.beatId : undefined };
+}
+
+// Rebuild a game object from untrusted input, keeping only known, typed fields.
+function sanitizeGame(g) {
+  if (!g || typeof g !== "object") return null;
+  const n = (v) => (Number.isFinite(v) ? v : 0);
+  const choices = (Array.isArray(g.choices) ? g.choices : []).slice(0, 10)
+    .filter((c) => BEATS[c?.beatId]?.options.some((o) => o.id === c.optionId))
+    .map((c) => ({ beatId: c.beatId, optionId: c.optionId }));
+  return {
+    phase: ["PAST", "COLLAPSE", "RESCUE", "ENDING"].includes(g.phase) ? g.phase : "PAST",
+    choices,
+    scores: { trust: n(g.scores?.trust), chaos: n(g.scores?.chaos), rescued: n(g.scores?.rescued) },
+    ending: ENDINGS[g.ending] ? g.ending : null
+  };
+}
+
 // 15 Hz movement broadcast — one packet per room per tick
 setInterval(() => {
   for (const r of io.sockets.adapter.rooms.keys()) {
@@ -93,4 +147,7 @@ setInterval(() => {
 }, 66);
 setInterval(sweepEmptyRooms, 60_000);
 
-http.listen(PORT, () => console.log(`Archives 2046 server on :${PORT}`));
+http.listen(PORT, () => {
+  const ai = aiStatus();
+  console.log(`Archives 2046 server on :${PORT} — AI guide: ${ai.provider}${ai.model ? ` (${ai.model}, ${ai.timeoutMs} ms)` : " (scripted lines only)"}`);
+});

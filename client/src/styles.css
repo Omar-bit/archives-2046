@@ -134,3 +134,10 @@ button.link { background: none; border: none; padding: 0; color: var(--accent); 
 .caption.epilogue .speaker { color: #fbbf24; }
 .visit .beat, .visit .ending-card { border-left: 3px solid var(--c, var(--accent)); padding: 4px 0 4px 16px; margin: 24px 0; }
 .visit .beat h3, .visit .ending-card h3 { margin-top: 0; }
+
+/* ── AI guide: mood + "IA" badge (mood is also in the speaker name/text, never colour only) ── */
+.caption.mood-warm { border-left-color: #22d3ee; }
+.caption.mood-uneasy { border-left-color: #fbbf24; }
+.caption.mood-cold { border-left-color: #93c5fd; }
+.caption.mood-hostile { border-left-color: var(--danger); }
+.ia-badge { display: inline-block; font-family: Orbitron, sans-serif; font-size: 10px; letter-spacing: 0.08em; padding: 1px 6px; margin-right: 6px; border-radius: 4px; border: 1px solid rgba(226,232,240,0.5); color: #e2e8f0; vertical-align: 2px; }

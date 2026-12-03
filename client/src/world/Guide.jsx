@@ -6,19 +6,27 @@ import { useStore } from "../state/store.js";
 import { ENDINGS } from "@shared/museum.js";
 
 const tmp = new THREE.Vector3();
+const MOOD = {
+  warm: { color: "#22d3ee", pulse: 8 },
+  uneasy: { color: "#fbbf24", pulse: 11 },
+  cold: { color: "#93c5fd", pulse: 5 },
+  hostile: { color: "#ef4444", pulse: 16 }
+};
 
 export default function Guide() {
   const orb = useRef(), mat = useRef(), light = useRef();
   const { camera } = useThree();
   useFrame(({ clock }, dt) => {
-    const { game, caption, settings } = useStore.getState();
+    const { game, caption, settings, guideMood } = useStore.getState();
     const evil = game.phase !== "PAST";
     const t = clock.elapsedTime;
     // hover in front-left of the player
     tmp.set(-1.2, 0.35 + (settings.reducedMotion ? 0 : Math.sin(t * 2) * 0.08), -2.6).applyEuler(new THREE.Euler(0, camera.rotation.y, 0)).add(camera.position);
     orb.current.position.lerp(tmp, Math.min(1, dt * 2.5));
-    const talking = caption ? 1 + Math.abs(Math.sin(t * 14)) * 0.6 : 1;
-    const c = game.ending ? ENDINGS[game.ending].color : evil ? "#ef4444" : "#22d3ee";
+    // mood drives colour and pulse speed: warm (calm cyan) → hostile (fast red)
+    const mood = MOOD[guideMood] || MOOD.warm;
+    const talking = caption ? 1 + Math.abs(Math.sin(t * mood.pulse)) * 0.6 : 1;
+    const c = game.ending ? ENDINGS[game.ending].color : mood.color;
     mat.current.color.set(c); mat.current.emissive.set(c);
     mat.current.emissiveIntensity = 0.9 * talking;
     light.current.color.set(c);

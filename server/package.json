@@ -13,6 +13,7 @@
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
     "archives-2046": "file:..",
     "cors": "^2.8.6",
     "express": "^4.22.3",

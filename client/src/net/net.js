@@ -3,6 +3,7 @@
 import { io } from "socket.io-client";
 import { applyAction, createGameState } from "@shared/game.js";
 import { MUSEUM, BEATS, ENDINGS } from "@shared/museum.js";
+import { scriptedGuide, defaultMood } from "@shared/guide.js";
 import { useStore } from "../state/store.js";
 import { input, remoteTransforms } from "../state/input.js";
 
@@ -26,7 +27,7 @@ export function startSolo(name) {
 }
 
 // Local UI flags reset at every (re)start
-const FRESH_UI = { alert: 0, endingOpen: false, epiloguePlayed: false, beatEndsAt: null, plaque: null };
+const FRESH_UI = { alert: 0, endingOpen: false, epiloguePlayed: false, beatEndsAt: null, plaque: null, visitedRooms: [], guideMood: "warm" };
 
 export function startOnline(name, code = null) {
   leave();
@@ -64,6 +65,7 @@ export function startOnline(name, code = null) {
 }
 
 export function leave() {
+  guideEpoch++;
   if (socket) { socket.removeAllListeners(); socket.disconnect(); socket = null; }
   remoteTransforms.clear();
 }
@@ -109,7 +111,7 @@ function handleEvent(event) {
       document.exitPointerLock?.();
       useStore.setState({ beatEndsAt: event.durationMs ? Date.now() + event.durationMs : null, plaque: null });
       const beat = BEATS[event.beatId];
-      store.say(beat.context, beat.speaker);
+      store.say(beat.context, beat.speaker, null, { mood: defaultMood("beat", game, event.roomIndex), source: "script" });
       break;
     }
     case "beat:resolved": {
@@ -119,7 +121,10 @@ function handleEvent(event) {
       store.showToast(`Choix retenu : ${opt.label}${event.timedOut ? " (temps écoulé)" : ""}`);
       if (game.phase === "COLLAPSE" && event.roomIndex === 2) break; // the collapse event speaks
       const door = game.ending ? "La porte de 2046 s'ouvre." : "La porte suivante s'ouvre. Continuez.";
-      store.say([...beat.fallback[event.optionId], door], beat.speaker);
+      requestGuide("beat", { beatId: event.beatId, roomIndex: event.roomIndex }).then((g) => {
+        if (!g) return;
+        store.sayItems([...guideItems(g), { text: door, speaker: g.speaker, source: "script", mood: g.mood }]);
+      });
       break;
     }
     case "collapse": return triggerCollapse();
@@ -128,6 +133,7 @@ function handleEvent(event) {
       if (store.currentRoom === MUSEUM.rooms.length - 1) setTimeout(() => onEnterRoom(store.currentRoom), 6000);
       break;
     case "game:restart":
+      guideEpoch++;
       input.respawn = true;
       useStore.setState({ ...FRESH_UI, currentRoom: 0 });
       store.showToast("Une nouvelle visite commence.");
@@ -137,10 +143,10 @@ function handleEvent(event) {
 
 function triggerCollapse() {
   const store = useStore.getState();
-  const last = store.game.choices.at(-1);
-  const reaction = last ? BEATS[last.beatId].fallback[last.optionId] : [];
   useStore.setState({ alert: 1 });
-  store.say([...MUSEUM.collapse, ...reaction], "ORACLE");
+  // The first line is always scripted; the AI (or the script) continues the monologue.
+  store.say(MUSEUM.collapse[0], "ORACLE", null, { mood: "hostile", source: "script" });
+  requestGuide("collapse", { roomIndex: 2 }).then((g) => g && useStore.getState().sayItems(guideItems(g), { append: true }));
   setTimeout(() => useStore.getState().alert > 0 && useStore.setState({ alert: 0.15 }), 9000);
 }
 
@@ -148,11 +154,72 @@ function triggerCollapse() {
 export function onEnterRoom(i) {
   const store = useStore.getState();
   const { game } = store;
+  const firstVisit = !store.visitedRooms.includes(i);
+  if (firstVisit) useStore.setState({ visitedRooms: [...store.visitedRooms, i] });
+
   if (i === MUSEUM.rooms.length - 1 && game.ending && !store.epiloguePlayed) {
     useStore.setState({ epiloguePlayed: true });
-    store.say(ENDINGS[game.ending].epilogue, "Épilogue", () => useStore.setState({ endingOpen: true }));
+    const openPanel = () => useStore.setState({ endingOpen: true });
+    store.say(`${ENDINGS[game.ending].title}.`, "Épilogue", null, { mood: defaultMood("ending", game), source: "script" });
+    requestGuide("ending", { roomIndex: i }).then((g) => {
+      if (!g) return;
+      const items = guideItems(g);
+      if (!items.length) return openPanel();
+      items[items.length - 1].onDone = openPanel;
+      useStore.getState().sayItems(items, { append: true });
+    });
     return;
   }
+
+  // The room intro (curated content) always plays first; the AI adds flavour on the first visit.
   const speaker = game.phase === "PAST" ? "Guide" : "Votre mémoire";
-  store.say(MUSEUM.rooms[i].intro, speaker);
+  store.say(MUSEUM.rooms[i].intro, speaker, null, { mood: defaultMood("room", game, i), source: "script" });
+  if (firstVisit) {
+    requestGuide("room", { roomIndex: i }).then((g) => {
+      if (g && useStore.getState().currentRoom === i) useStore.getState().sayItems(guideItems(g), { append: true });
+    });
+  }
 }
+
+// ── AI guide ──────────────────────────────────────────────────
+// Always resolves: AI lines from the server, or the scripted fallback. Never blocks the game.
+//   online → socket "guide:request" (one AI call per moment, shared by the whole room)
+//   solo   → POST /api/guide if a server is reachable, else the local script
+// Resolves to null if the game restarted meanwhile (stale answer).
+const GUIDE_WAIT_MS = 5500;   // server timeout (4 s) + network margin
+let guideEpoch = 0;
+let soloServer = null;        // null = unknown, false = unreachable (stop trying)
+
+export function requestGuide(trigger, params = {}) {
+  const store = useStore.getState();
+  const epoch = guideEpoch;
+  const fallback = () => scriptedGuide(trigger, useStore.getState().game, params);
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (g) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(g && Array.isArray(g.lines) ? g : fallback());
+    };
+    const timer = setTimeout(() => finish(null), GUIDE_WAIT_MS);
+
+    if (store.mode === "online") {
+      if (!socket?.connected) return finish(null);
+      socket.emit("guide:request", { trigger, ...params }, finish);
+    } else if (soloServer === false) {
+      finish(null);
+    } else {
+      fetch(`${serverUrl()}/api/guide`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ trigger, ...params, game: store.game, playerNames: [store.name] })
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((g) => { soloServer = true; finish(g); })
+        .catch(() => { soloServer = false; finish(null); });
+    }
+  }).then((g) => (epoch === guideEpoch ? g : null));
+}
+
+const guideItems = (g) => g.lines.map((text) => ({ text, speaker: g.speaker, source: g.source, mood: g.mood }));
