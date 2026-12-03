@@ -102,6 +102,21 @@ const DEFS = {
       cues: [[0, () => sfx("whoosh")], [1.2, () => sfx("impact", { vol: 0.5 })]]
     };
   },
+  // Berlin 2006: over the stadium roof, down into the bowl, onto the pitch
+  berlin() {
+    const w = (x, y, z) => v(300 + x, y, 400 + z);
+    return {
+      dur: 9,
+      shots: [
+        { t: 0, pos: w(0, 40, 80), look: w(0, 0, 0), fov: 50 },
+        { t: 3.5, pos: w(-30, 14, 20), look: w(0, 1, 0), fov: 55 },
+        { t: 6.5, pos: w(8, 4, -10), look: w(0, 1.5, 0), fov: 60 },
+        { t: 9, pos: w(0, 2.9, 41.5), look: w(0, 1.5, 30), fov: 70 }
+      ],
+      cards: cards([[0.5, "9 JUILLET 2006  |  BERLIN", "kicker"], [1.2, "FINALE DE LA COUPE DU MONDE", "title"], [4, "Italie - France à l'Olympiastadion. 69 000 spectateurs, des centaines de millions devant leur écran."], [6.8, "Revivez la 110e minute, puis tirez les penalties.", "line"]]),
+      cues: [[0, () => sfx("whoosh")], [1.2, () => sfx("impact", { vol: 0.6 })]]
+    };
+  },
   // ORACLE notices the Archivist: back to the atrium, its eye opens
   awaken() {
     return {
@@ -117,7 +132,7 @@ const DEFS = {
       eye: true
     };
   },
-  portal({ era, from, look, tn }) {
+  portal({ era, from, look, card }) {
     const e = EXPEDITIONS[era], to = look.clone();
     return {
       dur: 2.4,
@@ -126,7 +141,7 @@ const DEFS = {
         { t: 1.6, pos: to.clone().add(v(0, 0, 1.2)), look: to.clone().add(v(0, 0, -3)), fov: 110 },
         { t: 2.4, pos: to.clone().add(v(0, 0, 0.2)), look: to.clone().add(v(0, 0, -3)), fov: 120 }
       ],
-      cards: cards(tn ? [[0.5, "ESCALE", "kicker"], [0.8, "Sidi Bou Saïd, Tunisie", "title"]] : [[0.5, e.year, "kicker"], [0.8, e.title, "title"]]),
+      cards: cards(card ? [[0.5, card[0], "kicker"], [0.8, card[1], "title"]] : [[0.5, e.year, "kicker"], [0.8, e.title, "title"]]),
       cues: [[0, () => sfx("portal")]],
       flash: 1.5
     };

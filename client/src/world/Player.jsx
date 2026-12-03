@@ -59,6 +59,7 @@ export default function Player() {
       if (e.code === "KeyE" || e.code === "Enter") input.interact = true;
       if (e.code === "KeyF") { input.fire = true; input.fireFromKeys = true; }
       if (e.code === "Space") input.jump = true;
+      if (e.code === "KeyV" && !useStore.getState().cinematic) { document.exitPointerLock?.(); useStore.setState((s) => ({ showTravel: !s.showTravel })); }
       if (e.code === "KeyJ" && !useStore.getState().encounter) useStore.setState((s) => ({ showJournal: !s.showJournal }));
       if (e.code === "KeyH") useStore.setState((s) => ({ showHelp: !s.showHelp }));
       if (e.code.startsWith("Arrow") || e.code === "Space") e.preventDefault();
@@ -109,13 +110,13 @@ export default function Player() {
       lastEra.current = undefined;
     }
 
-    const where = state.escale ? "tn" : state.expedition;
+    const where = state.escale || state.expedition;
     if (lastEra.current !== where) {
       const previous = lastEra.current;
       const first = previous === undefined;
       lastEra.current = where;
       if (!(first && where == null)) {
-        const spawn = state.escale ? [0, 394] : previous === "tn" ? [-8, 12] /* back by the Tunisia arch */ : state.expedition == null ? [-3, roomCenterZ(previous ?? state.currentRoom) + 11] /* beside the portal */ : expeditionPoint(state.expedition, [0, 22]);
+        const spawn = state.escale === "berlin" ? [300, 438] : state.escale ? [0, 394] : previous === "tn" ? [-8, 12] /* back by the Tunisia arch */ : previous === "berlin" ? [-8, 18] /* back by the stadium arch */ : state.expedition == null ? [-3, roomCenterZ(previous ?? state.currentRoom) + 11] /* beside the portal */ : expeditionPoint(state.expedition, [0, 22]);
         p.x = spawn[0]; p.z = spawn[1];
       }
       m.y = 0; m.vy = 0;
@@ -200,7 +201,8 @@ export default function Player() {
     } else {
       if (m.swim && !deep) m.swim = false;
       if (m.swim && m.y > place.water - 0.5) m.swim = false;
-    m.vy -= GRAVITY * dt;
+    if (place.launch) { m.vy = place.launch; place.launch = 0; m.grounded = false; }
+    m.vy -= GRAVITY * (place.gravity ?? 1) * (m.vy < 0 && place.drag ? place.drag : 1) * dt;
     m.y += m.vy * dt;
     if (m.y <= ground) {
       if (!m.grounded && m.vy < -3) {
@@ -212,7 +214,7 @@ export default function Player() {
     } else if (m.y > ground + 0.05) m.grounded = false;
     }
     m.land = Math.max(0, m.land - dt * 4);
-    playerPos.x = p.x; playerPos.z = p.z; playerPos.y = m.y;
+    playerPos.x = p.x; playerPos.z = p.z; playerPos.y = m.y; place.yaw = yaw.current;
     setListener(p.x, p.z);
 
     // Avatar animation: walk / run cycle, air pose, recoil, landing crouch
@@ -259,7 +261,7 @@ export default function Player() {
       tmp.normalize();
       const clear = Math.max(0.35, segmentClear(head.x, head.y, head.z, tmp.x, tmp.y, tmp.z, want, list, 0.15) - 0.2);
       camera.position.copy(head).addScaledVector(tmp, Math.min(want, clear));
-      const ceil = state.escale ? 30 : state.expedition == null ? (p.z > 0 ? 11 : LAYOUT.roomH) - 0.25 : 20;
+      const ceil = place.ceil ?? (state.escale ? 30 : state.expedition == null ? (p.z > 0 ? 11 : LAYOUT.roomH) - 0.25 : 20);
       camera.position.y = Math.max(0.35, Math.min(ceil, camera.position.y));
       camTarget.copy(head).addScaledVector(dir, 12).addScaledVector(right, SHOULDER * 0.6);
       camera.lookAt(camTarget);
@@ -341,8 +343,8 @@ export default function Player() {
     }
 
     // Find what the player stands near / faces (E to interact)
-    const target = !playing ? null : state.escale ? place.targets?.(p, yaw.current) ?? null
-      : state.expedition == null ? (atriumTarget(p) || findTarget(p, yaw.current, room, state.game)) : expeditionTarget(p, state.expedition, yaw.current);
+    const target = !playing ? null : place.targets?.(p, yaw.current) || (state.escale ? null
+      : state.expedition == null ? (atriumTarget(p) || findTarget(p, yaw.current, room, state.game)) : expeditionTarget(p, state.expedition, yaw.current));
     const prev = state.nearTarget;
     const tk = (t) => (t ? `${t.type}:${t.id}` : null);
     if (tk(prev) !== tk(target)) useStore.setState({ nearTarget: target });
@@ -398,7 +400,7 @@ export default function Player() {
 }
 
 // Any modal that should freeze movement and interaction
-export const uiBlocking = (s) => !!(s.cinematic || s.reel || s.discovery || s.showJournal || s.encounter || s.plaque || s.game.pendingBeat || s.endingOpen || s.puzzlePanel != null || s.tnFact);
+export const uiBlocking = (s) => !!(s.cinematic || s.reel || s.discovery || s.showJournal || s.encounter || s.plaque || s.game.pendingBeat || s.endingOpen || s.puzzlePanel != null || s.tnFact || s.showTravel);
 
 // Ray from the camera; direct hits win, else the target closest to the crosshair within the cone.
 // The beam must also reach the target from the device without passing through a wall/prop.
@@ -462,15 +464,19 @@ function findTarget(p, yaw, room, game) {
   return best;
 }
 
-// The arch to the Tunisian seaside, in the atrium
+// The stopover arches in the atrium: Tunisian seaside and the 2006 World Cup final
+export const STOPOVERS = [
+  { id: "tn", x: -12.5, z: 12, label: "Escale en Tunisie : Sidi Bou Saïd", card: ["ESCALE", "Sidi Bou Saïd, Tunisie"], cine: "tunisia" },
+  { id: "berlin", x: -12.5, z: 20, label: "Escale : la finale de la Coupe du monde 2006", card: ["9 JUILLET 2006", "Berlin, Olympiastadion"], cine: "berlin" }
+];
 function atriumTarget(p) {
   if (p.z < 0) return null;
-  const d = Math.hypot(p.x + 12.5, p.z - 12);
-  return d < 3 ? { type: "escale", id: "escale", label: "Escale en Tunisie : Sidi Bou Saïd", act: () => {
+  const s = STOPOVERS.find((o) => Math.hypot(p.x - o.x, p.z - o.z) < 3);
+  return s ? { type: "escale", id: `escale-${s.id}`, label: s.label, act: () => {
     document.exitPointerLock?.();
-    playCinematic("portal", { era: 0, from: new THREE.Vector3(-8, 2.3, 12), look: new THREE.Vector3(-12.5, 1.7, 12), tn: true }, () => {
-      useStore.setState({ escale: true });
-      playCinematic("tunisia", {});
+    playCinematic("portal", { era: 0, from: new THREE.Vector3(s.x + 4.5, 2.3, s.z), look: new THREE.Vector3(s.x, 1.7, s.z), card: s.card }, () => {
+      useStore.setState({ escale: s.id });
+      playCinematic(s.cine, {});
     });
   } } : null;
 }

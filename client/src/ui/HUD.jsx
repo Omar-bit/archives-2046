@@ -6,6 +6,7 @@ import { input } from "../state/input.js";
 import { leave, serverTime } from "../net/net.js";
 import { RANKS, rankOf, COMBO_MS } from "../game/progress.js";
 import { ECHO_TOTAL } from "../game/echoCount.js";
+import { DESTINATIONS, travelTo } from "../world/travel.js";
 
 const PHASE = { PAST: "Le passé", COLLAPSE: "⚠ 2033 — Effondrement", RESCUE: "Sauvetage", ENDING: "2046" };
 
@@ -45,6 +46,7 @@ export default function HUD() {
             </button>
           )}
           <button onClick={() => useStore.setState({ showJournal: true })}>Carnet (J)</button>
+          <button className="travel-btn" aria-expanded={!!s.showTravel} onClick={() => { document.exitPointerLock?.(); useStore.setState((x) => ({ showTravel: !x.showTravel })); }}>Voyager (V)</button>
           <button aria-expanded={!!s.showSettings} onClick={() => useStore.setState((x) => ({ showSettings: !x.showSettings }))}>Réglages</button>
           <button onClick={() => useStore.setState((x) => ({ showHelp: !x.showHelp }))}>Aide (H)</button>
           <button onClick={() => { leave(); document.exitPointerLock?.(); useStore.setState({ screen: "lobby" }); }}>Quitter</button>
@@ -106,6 +108,7 @@ export default function HUD() {
       <TouchControls />
       <RunHUD />
       {s.escale && <TnHUD />}
+      {s.showTravel && <TravelMenu />}
       <CinematicOverlay />
     </div>
   );
@@ -304,16 +307,40 @@ function TnHUD() {
   useEffect(() => { if (!f) return; const k = (e) => { if (e.key === "Escape" || e.key === "e" || e.key === "E") close(); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [f]);
   return <>
     {obj && <div className="panel" role="status" aria-live="polite" style={{ position: "absolute", top: 16, left: 16, maxWidth: 380, borderLeft: "4px solid #e70013" }}>
-      <div style={{ fontSize: 12, letterSpacing: 2, color: "#fca5a5", fontWeight: 700 }}>ESCALE EN TUNISIE</div>
+      <div style={{ fontSize: 12, letterSpacing: 2, color: "#fca5a5", fontWeight: 700 }}>{useStore.getState().escale === "berlin" ? "BERLIN, 9 JUILLET 2006" : "ESCALE EN TUNISIE"}</div>
       <div style={{ marginTop: 4 }}>{obj}</div>
     </div>}
     {f && <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={f.title} style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", background: "rgba(5,7,13,.55)", pointerEvents: "auto" }}>
       <div className="panel" style={{ maxWidth: 520, padding: 24, borderTop: "4px solid #e70013" }}>
-        <div style={{ fontSize: 12, letterSpacing: 2, color: "#fca5a5", fontWeight: 700 }}>DÉCOUVERTE  |  TUNISIE</div>
+        <div style={{ fontSize: 12, letterSpacing: 2, color: "#fca5a5", fontWeight: 700 }}>DÉCOUVERTE</div>
         <h2 style={{ margin: "8px 0 12px" }}>{f.title}</h2>
         <p style={{ lineHeight: 1.55 }}>{f.text}</p>
         <button autoFocus onClick={close}>Continuer</button>
       </div>
     </div>}
   </>;
+}
+
+// "Voyager": jump to any world without replaying the story in order
+function TravelMenu() {
+  const s = useStore();
+  const here = s.escale ? s.escale : s.expedition != null ? `era${s.expedition}` : "museum";
+  const unlocked = (i) => i === 0 || s.game.rooms[i - 1]?.restored;
+  const close = () => useStore.setState({ showTravel: false });
+  useEffect(() => { const k = (e) => { if (e.key === "Escape") close(); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, []);
+  return <div role="dialog" aria-modal="true" aria-label="Voyager vers un monde" style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", background: "rgba(5,7,13,.6)", pointerEvents: "auto", zIndex: 1000 }} onClick={close}>
+    <div className="panel" style={{ width: "min(640px, 92vw)", padding: 22 }} onClick={(e) => e.stopPropagation()}>
+      <div style={{ fontSize: 12, letterSpacing: 2, color: "#67e8f9", fontWeight: 700 }}>VOYAGER</div>
+      <h2 style={{ margin: "6px 0 14px" }}>Où voulez-vous aller ?</h2>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 10 }}>
+        {DESTINATIONS.map((d, i) => <button key={d.id} autoFocus={i === 0} disabled={d.id === here} onClick={() => travelTo(d.id)}
+          style={{ textAlign: "left", padding: "12px 14px", lineHeight: 1.35, opacity: d.id === here ? 0.5 : 1 }}>
+          <strong>{d.label}</strong>{d.id === here ? "  (vous êtes ici)" : ""}<br />
+          <span style={{ fontSize: 13, opacity: 0.8 }}>{d.sub}{d.kind === "era" && !unlocked(d.era) ? " | visite libre" : ""}</span>
+        </button>)}
+      </div>
+      <p style={{ fontSize: 13, opacity: 0.75, marginTop: 12 }}>Les époques pas encore débloquées dans l'histoire s'ouvrent en visite libre : découvertes et activités, sans changer votre progression.</p>
+      <button onClick={close}>Fermer (Échap)</button>
+    </div>
+  </div>;
 }

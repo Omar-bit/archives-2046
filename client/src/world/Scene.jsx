@@ -15,6 +15,8 @@ import Echoes from "./Echoes.jsx";
 import { useStore } from "../state/store.js";
 import Expedition, { EraPortals } from "./Expedition.jsx";
 import Tunisia from "./Tunisia.jsx";
+import Stadium from "./Stadium.jsx";
+import EraActivities from "./EraActivities.jsx";
 import { EXPEDITIONS } from "@shared/expeditions.js";
 
 function AlertLight() {
@@ -27,7 +29,7 @@ export default function Scene() {
   const escale = useStore((s) => s.escale);
   const era = escale ? -1 : era0;
   const high = useStore((s) => s.settings.quality !== "low");
-  const sky = era == null ? "#05070d" : era < 0 ? "#bfe3f7" : EXPEDITIONS[era].sky;
+  const sky = era == null ? "#05070d" : era < 0 ? (escale === "berlin" ? "#0f1a33" : "#bfe3f7") : EXPEDITIONS[era].sky;
   return (
     <Canvas
       shadows="soft"
@@ -48,7 +50,7 @@ export default function Scene() {
       </Environment>
       <AlertLight />
       <Suspense fallback={null}>
-        {era == null ? <><Atrium /><Museum /><Props /><Puzzles /><EraPortals /><Guide /></> : era < 0 ? <Tunisia /> : <Expedition era={era} />}
+        {era == null ? <><Atrium /><Museum /><Props /><Puzzles /><EraPortals /><Guide /></> : era < 0 ? (escale === "berlin" ? <Stadium /> : <Tunisia />) : <><Expedition era={era} /><EraActivities era={era} /></>}
         <Echoes />
         <Beam />
         <RemotePlayers />
