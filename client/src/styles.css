@@ -178,3 +178,13 @@ button.link { background: none; border: none; padding: 0; color: var(--accent); 
 .device-alert { background: #450a0a; }
 .device-pulse { background: color-mix(in srgb, var(--c) 25%, #05070d); }
 .reduced-motion .device { transition: none; }
+
+/* 2046 message wall */
+.wall-form { margin: 18px 0 8px; display: grid; gap: 6px; }
+.wall-form h3 { margin: 0; font-size: 16px; }
+.wall-form textarea { width: 100%; box-sizing: border-box; resize: vertical; font: inherit; padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(15,23,42,0.8); color: var(--text); }
+.wall-form textarea:focus { outline: 2px solid var(--c); }
+.wall-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.wall-done { margin: 16px 0; padding: 10px 12px; border-left: 3px solid var(--c); background: rgba(255,255,255,0.05); }
+.wall-list { list-style: none; padding: 0; display: grid; gap: 12px; }
+.wall-list blockquote { margin: 0; font-size: 17px; }

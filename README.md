@@ -16,7 +16,7 @@ npm run dev:server
 npm run dev:client
 ```
 
-Tests: `node server/test/solo.mjs` (whole story + every puzzle through the shared reducer), `node server/test/ai.mjs` (AI gateway, no network) and, with a server running, `node server/test/mp.mjs http://localhost:3001` (two clients solve the co-op puzzles and play the whole story).
+Tests: `node server/test/solo.mjs` (whole story + every puzzle through the shared reducer), `node server/test/ai.mjs` (AI gateway, no network) and, with a server running, `node server/test/mp.mjs http://localhost:3001` (two clients solve the co-op puzzles, pair a phone, post on the wall and play the whole story; run it with `WALL_FILE` pointing to a scratch file if you don't want its test message on your wall).
 
 Single-deploy mode: `npm run build && npm start` → the server serves the built client on port 3001.
 Split deploy (Vercel + Render): set `VITE_SERVER_URL` in the client (see `client/.env.example`).
@@ -83,6 +83,15 @@ Online, the "Téléphone" button in the HUD shows a QR code for `/device?room=CO
 - The decoder signal is shown on the listener's phone only.
 - Nothing requires a phone: every puzzle is solvable without one. Phones must reach the server, so open the game via the computer's LAN IP (not `localhost`) when testing.
 
+## 2046 message wall
+
+Teams that reach 2046 can leave a message for the next visitors ("Laisser un message" in the *Votre 2046* panel). The last 12 appear on the hall's right wall; the accessible visit lists them all.
+
+- Storage: `server/data/wall.json` (last 200, atomic writes, survives restarts; path overridable with `WALL_FILE`). It sits behind a `list` / `add` repository (`server/src/wall.js`), so a database can replace it without touching the routes.
+- Moderation (`shared/moderation.js`, also run client-side for instant feedback): 3–140 characters, no links, a French/English word list with accent and l33t normalisation. Names are filtered too.
+- Online: `wall:submit` over the socket, only once the game is in `ENDING`, one message per player per game; everyone receives `wall:new`. Solo: `POST /api/wall` (rate-limited per IP), and with no server the message stays in `localStorage`.
+- `GET /api/wall?limit=40` returns the newest first.
+
 ## AI guide
 
 The guide's lines are written by an LLM from the game state (phase, room, recent choices, scores, player names, and the room's plaques as the only allowed facts). The AI can't block the game: every call has a timeout and falls back to scripted lines (`shared/guide.js`).
@@ -93,9 +102,5 @@ The guide's lines are written by an LLM from the game state (phase, room, recent
 - Online: `guide:request` over the socket, with one AI call per moment shared by the whole room. Solo: `POST /api/guide` if a server is reachable, otherwise the local script.
 - AI lines carry an "IA" badge in the captions. `mood` (warm/uneasy/cold/hostile) sets the guide orb's colour and pulse and the caption border.
 - `GET /api/health` shows which provider is active.
-
-## Next steps
-
-1. 2046 messages wall (persistence + moderation)
 
 Credits: fonts Orbitron & Inter (SIL OFL) via Fontsource. All 3D artifacts are procedural.

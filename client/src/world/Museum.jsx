@@ -262,14 +262,40 @@ function HallMonument({ color }) {
           {ENDINGS[ending].title.toUpperCase()}
         </Text>
       )}
-      {/* wall of messages — placeholder for the persistence feature */}
-      <group position={[W / 2 - T / 2 - 0.05, 2.6, 0]} rotation-y={-Math.PI / 2}>
-        <mesh><planeGeometry args={[12, 3.6]} /><meshStandardMaterial color="#111827" emissive={color} emissiveIntensity={0.05} /></mesh>
-        <Text font={FONT_TITLE} fontSize={0.3} color={color} position={[0, 1.3, 0.01]} anchorX="center">MUR DES MESSAGES AU FUTUR</Text>
-        <Text font={FONT_BODY} fontSize={0.18} color="#94a3b8" position={[0, 0.6, 0.01]} anchorX="center" maxWidth={10} textAlign="center">
-          Bientôt : chaque équipe qui atteint 2046 laisse ici un message pour les visiteurs suivants.
+      <MessageWall color={color} />
+    </group>
+  );
+}
+
+// 3D text only has latin glyphs (Orbitron/Inter subsets): anything else becomes a space
+const toGlyphs = (t) => String(t).replace(/[^\u0020-\u017f\u2019\u2026]/g, " ").replace(/\s+/g, " ").trim();
+
+// The 2046 message wall: the last 12 messages from every team (full list in the accessible visit)
+function MessageWall({ color }) {
+  const wall = useStore((s) => s.wall);
+  const shown = wall.slice(0, 12);
+  return (
+    <group position={[W / 2 - T / 2 - 0.05, 2.9, 0]} rotation-y={-Math.PI / 2}>
+      <mesh><planeGeometry args={[16, 4.6]} /><meshStandardMaterial color="#111827" emissive={color} emissiveIntensity={0.05} /></mesh>
+      <Text font={FONT_TITLE} fontSize={0.3} color={color} position={[0, 1.95, 0.01]} anchorX="center">MUR DES MESSAGES AU FUTUR</Text>
+      {shown.length === 0 && (
+        <Text font={FONT_BODY} fontSize={0.2} color="#94a3b8" position={[0, 0.6, 0.01]} anchorX="center" maxWidth={12} textAlign="center">
+          Aucun message pour l'instant. Laissez le premier depuis le panneau Votre 2046.
         </Text>
-      </group>
+      )}
+      {shown.map((m, i) => {
+        const col = i % 3, row = Math.floor(i / 3);
+        return (
+          <group key={m.id} position={[-5.2 + col * 5.2, 1.45 - row * 1.0, 0.01]}>
+            <Text font={FONT_BODY} fontSize={0.19} color="#f1f5f9" anchorX="center" anchorY="top" maxWidth={4.8} textAlign="center" lineHeight={1.2}>
+              {`« ${toGlyphs(m.text)} »`}
+            </Text>
+            <Text font={FONT_BODY} fontSize={0.14} color={color} anchorX="center" position={[0, -0.72, 0]}>
+              {toGlyphs(m.name) || "Anonyme"}
+            </Text>
+          </group>
+        );
+      })}
     </group>
   );
 }

@@ -16,7 +16,7 @@ export function createRoom() {
   const code = newCode();
   let last = "";
   const room = {
-    code, game: createGameState(), players: {}, moves: {}, emptySince: null, guideCache: new Map(), devices: new Map(),
+    code, game: createGameState(), players: {}, moves: {}, emptySince: null, guideCache: new Map(), devices: new Map(), wallPosted: new Set(),
     dirty() { const s = JSON.stringify(this.moves); const d = s !== last; last = s; return d; }
   };
   rooms.set(code, room);

@@ -4,6 +4,7 @@ import { io } from "socket.io-client";
 import { applyAction, createGameState, positionActions } from "@shared/game.js";
 import { MUSEUM, BEATS, ENDINGS } from "@shared/museum.js";
 import { scriptedGuide, defaultMood } from "@shared/guide.js";
+import { checkMessage, cleanName } from "@shared/moderation.js";
 import { useStore } from "../state/store.js";
 import { input, remoteTransforms } from "../state/input.js";
 
@@ -30,10 +31,11 @@ export function startSolo(name) {
     screen: "game", currentRoom: 0, ...FRESH_UI
   });
   onEnterRoom(0);
+  loadWall();
 }
 
 // Local UI flags reset at every (re)start
-const FRESH_UI = { phonePaired: 0, showDevice: false, puzzlePanel: null, wrongFlash: null, alert: 0, endingOpen: false, epiloguePlayed: false, beatEndsAt: null, plaque: null, visitedRooms: [], guideMood: "warm" };
+const FRESH_UI = { wallPosted: false, phonePaired: 0, showDevice: false, puzzlePanel: null, wrongFlash: null, alert: 0, endingOpen: false, epiloguePlayed: false, beatEndsAt: null, plaque: null, visitedRooms: [], guideMood: "warm" };
 
 export function startOnline(name, code = null) {
   leave();
@@ -52,6 +54,7 @@ export function startOnline(name, code = null) {
           name, game: takeState(res.state.game), players: res.state.players, screen: "game", currentRoom: 0, ...FRESH_UI
         });
         onEnterRoom(0);
+        loadWall();
         resolve(res.code);
       });
     });
@@ -66,6 +69,7 @@ export function startOnline(name, code = null) {
     });
     socket.on("game:state", (game) => useStore.setState({ game: takeState(game) }));
     socket.on("game:event", (event) => handleEvent(event));
+    socket.on("wall:new", (msg) => addWallMessage(msg));
     socket.on("device:paired", ({ pid, count }) => {
       const store = useStore.getState();
       if (pid !== store.myId) return;
@@ -183,6 +187,7 @@ function handleEvent(event) {
       break;
     case "game:restart":
       guideEpoch++;
+      useStore.setState({ wallPosted: false });
       input.respawn = true;
       useStore.setState({ ...FRESH_UI, currentRoom: 0 });
       store.showToast("Une nouvelle visite commence.");
@@ -253,6 +258,68 @@ export function onEnterRoom(i) {
       if (g && useStore.getState().currentRoom === i) useStore.getState().sayItems(guideItems(g), { append: true });
     });
   }
+}
+
+// ── 2046 message wall ─────────────────────────────────────────
+// Server first (shared by every team); offline solo keeps messages in localStorage.
+const LOCAL_WALL = "a2046:wall";
+const localWall = () => { try { return JSON.parse(localStorage.getItem(LOCAL_WALL)) || []; } catch { return []; } };
+
+function addWallMessage(msg) {
+  const wall = useStore.getState().wall;
+  if (wall.some((m) => m.id === msg.id)) return;
+  useStore.setState({ wall: [msg, ...wall].slice(0, 200) });
+}
+
+export async function loadWall() {
+  try {
+    const r = await fetch(`${serverUrl()}/api/wall?limit=60`, { signal: AbortSignal.timeout(4000) });
+    if (!r.ok) throw new Error();
+    const { messages } = await r.json();
+    // keep this device's offline messages visible too
+    const local = localWall().filter((m) => !messages.some((x) => x.id === m.id));
+    useStore.setState({ wall: [...messages, ...local].sort((a, b) => b.at - a.at) });
+  } catch {
+    useStore.setState({ wall: localWall() });
+  }
+}
+
+// → Promise<{ ok, error? }>. Only once the game reached 2046 (the server checks it online).
+export function submitWall(text) {
+  const store = useStore.getState();
+  const check = checkMessage(text);
+  if (!check.ok) return Promise.resolve(check);
+  if (store.game.phase !== "ENDING") return Promise.resolve({ ok: false, error: "Le mur s'ouvre une fois 2046 atteint." });
+  if (store.wallPosted) return Promise.resolve({ ok: false, error: "Vous avez déjà laissé un message pour cette partie." });
+  const done = (msg) => { addWallMessage(msg); useStore.setState({ wallPosted: true }); return { ok: true }; };
+
+  if (store.mode === "online" && socket?.connected) {
+    return new Promise((resolve) => {
+      const t = setTimeout(() => resolve({ ok: false, error: "Le serveur ne répond pas, réessayez." }), 5000);
+      socket.emit("wall:submit", { text: check.text }, (res) => {
+        clearTimeout(t);
+        resolve(res?.ok ? done(res.message) : { ok: false, error: res?.error || "Message refusé." });
+      });
+    });
+  }
+  return fetch(`${serverUrl()}/api/wall`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ text: check.text, name: store.name, ending: store.game.ending }),
+    signal: AbortSignal.timeout(4000)
+  })
+    .then(async (r) => {
+      const body = await r.json().catch(() => ({}));
+      if (r.ok) return done(body.message);
+      if (r.status >= 500) throw new Error();
+      return { ok: false, error: body.error || "Message refusé." };
+    })
+    .catch(() => {
+      // no server: the message stays on this device
+      const msg = { id: `local-${Date.now()}`, name: cleanName(store.name), text: check.text, ending: store.game.ending, at: Date.now(), local: true };
+      localStorage.setItem(LOCAL_WALL, JSON.stringify([msg, ...localWall()].slice(0, 50)));
+      return done(msg);
+    });
 }
 
 // ── AI guide ──────────────────────────────────────────────────

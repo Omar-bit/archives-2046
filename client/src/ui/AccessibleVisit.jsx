@@ -1,8 +1,12 @@
 // Same content as the 3D museum, as semantic HTML: screen readers, keyboard, low-end devices.
 import { MUSEUM, BEATS, ENDINGS, beatForRoom } from "@shared/museum.js";
+import { useEffect } from "react";
 import { useStore } from "../state/store.js";
+import { loadWall } from "../net/net.js";
 
 export default function AccessibleVisit() {
+  const wall = useStore((s) => s.wall);
+  useEffect(() => { loadWall(); }, []);
   return (
     <div className="visit">
       <header className="visit-header">
@@ -12,6 +16,7 @@ export default function AccessibleVisit() {
           <ul>
             {MUSEUM.rooms.map((r) => <li key={r.id}><a href={`#${r.id}`}>{r.era} · {r.name}</a></li>)}
             <li><a href="#fins">Fins possibles</a></li>
+            <li><a href="#mur">Mur des messages</a></li>
           </ul>
         </nav>
       </header>
@@ -42,6 +47,20 @@ export default function AccessibleVisit() {
               <p><strong>Exposé dans le hall : {e.exhibit.title}</strong> ({e.exhibit.by}, <em>Vision du futur</em>). {e.exhibit.text}</p>
             </article>
           ))}
+        </section>
+        <section id="mur" aria-labelledby="h-mur" style={{ "--c": "#a78bfa" }}>
+          <h2 id="h-mur"><span className="era">2046</span> Mur des messages au futur</h2>
+          <p className="intro">Chaque équipe qui atteint 2046 peut laisser un message aux visiteurs suivants.</p>
+          {wall.length ? (
+            <ul className="wall-list">
+              {wall.map((m) => (
+                <li key={m.id}>
+                  <blockquote>{m.text}</blockquote>
+                  <p className="meta">{m.name}{m.ending && ENDINGS[m.ending] ? ` · ${ENDINGS[m.ending].title}` : ""} · {new Date(m.at).toLocaleDateString("fr-FR")}</p>
+                </li>
+              ))}
+            </ul>
+          ) : <p>Aucun message pour l'instant. Soyez les premiers !</p>}
         </section>
       </main>
     </div>

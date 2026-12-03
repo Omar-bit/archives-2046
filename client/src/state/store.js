@@ -38,6 +38,8 @@ export const useStore = create((set, get) => ({
   toast: null,
   alert: 0,                   // 0..1 collapse red-alert intensity
   showHelp: false,
+  wall: [],                   // 2046 message wall, newest first: { id, name, text, ending, at, local? }
+  wallPosted: false,          // this player already left a message in this game
   showDevice: false,          // phone pairing panel (QR code)
   phonePaired: 0,             // chrono-devices linked to my seat
   beatEndsAt: null,           // local timestamp when the online vote closes

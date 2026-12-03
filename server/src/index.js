@@ -12,6 +12,8 @@ import { BEATS, ENDINGS } from "../../shared/museum.js";
 import { GUIDE_TRIGGERS } from "../../shared/guide.js";
 import { SYMBOLS } from "../../shared/puzzles/index.js";
 import { getGuide, aiStatus } from "./ai/gateway.js";
+import { createJsonWallRepo } from "./wall.js";
+import { checkMessage, cleanName } from "../../shared/moderation.js";
 
 // Optional server/.env (AI_PROVIDER, AI_API_KEY, …) — real env vars win.
 try { process.loadEnvFile(fileURLToPath(new URL("../.env", import.meta.url))); } catch { /* no .env */ }
@@ -30,6 +32,35 @@ app.post("/api/guide", async (req, res) => {
   if (!reqd || !game) return res.status(400).json({ error: "bad request" });
   const playerNames = Array.isArray(req.body.playerNames) ? req.body.playerNames.slice(0, 4).map(String) : [];
   res.json(await getGuide(reqd.trigger, game, { ...reqd, playerNames, rateKey: `solo:${req.ip}` }));
+});
+
+// ── 2046 message wall ──
+const wall = createJsonWallRepo(process.env.WALL_FILE || fileURLToPath(new URL("../data/wall.json", import.meta.url)));
+const wallRate = new Map(); // key → last post time
+const WALL_GAP_MS = 20_000;
+const rateOk = (key) => {
+  const now = Date.now();
+  if (now - (wallRate.get(key) || 0) < WALL_GAP_MS) return false;
+  wallRate.set(key, now);
+  if (wallRate.size > 5000) wallRate.clear();
+  return true;
+};
+
+app.get("/api/wall", async (req, res) => {
+  const limit = Math.max(1, Math.min(200, parseInt(req.query.limit, 10) || 40));
+  res.json({ messages: await wall.list(limit) });
+});
+
+// Solo players with a reachable server. Online games post over the socket (wall:submit),
+// where the server can also check that the game really reached 2046.
+app.post("/api/wall", async (req, res) => {
+  const check = checkMessage(req.body?.text);
+  if (!check.ok) return res.status(400).json({ error: check.error });
+  if (!rateOk(`ip:${req.ip}`)) return res.status(429).json({ error: "Un message à la fois : réessayez dans quelques secondes." });
+  const ending = ENDINGS[req.body?.ending] ? req.body.ending : null;
+  const msg = await wall.add({ name: cleanName(req.body?.name), text: check.text, ending });
+  io.emit("wall:new", msg);
+  res.json({ ok: true, message: msg });
 });
 
 const dist = fileURLToPath(new URL("../../client/dist", import.meta.url));
@@ -94,6 +125,20 @@ io.on("connection", (socket) => {
     ack(await room.guideCache.get(key));
   });
 
+  // One message per player per game, only once the game reached 2046
+  socket.on("wall:submit", async (data, ack) => {
+    if (typeof ack !== "function") return;
+    if (!room || room.game.phase !== "ENDING") return ack({ ok: false, error: "Le mur s'ouvre une fois 2046 atteint." });
+    if (room.wallPosted.has(playerId)) return ack({ ok: false, error: "Vous avez déjà laissé un message pour cette partie." });
+    const check = checkMessage(data?.text);
+    if (!check.ok) return ack(check);
+    if (!rateOk(`pid:${playerId}`)) return ack({ ok: false, error: "Un message à la fois : réessayez dans quelques secondes." });
+    room.wallPosted.add(playerId);
+    const msg = await wall.add({ name: cleanName(room.players[playerId]?.name), text: check.text, ending: room.game.ending });
+    io.emit("wall:new", msg);
+    ack({ ok: true, message: msg });
+  });
+
   // ── Phone chrono-device (optional companion, /device?room=CODE&pid=ID) ──
   // A device is bound to one player's seat. It sends sensor events and receives commands.
   let device = null; // { room, pid, lastShake }
@@ -146,7 +191,7 @@ function runAction(room, action, playerId, trusted) {
 
 // Push the new state + events to a room, and keep the beat vote timer in sync.
 function broadcast(room, events = []) {
-  if (events.some((e) => e.type === "game:restart")) room.guideCache.clear();
+  if (events.some((e) => e.type === "game:restart")) { room.guideCache.clear(); room.wallPosted.clear(); }
   // each player gets their own view (the decoder sequence is secret to its listener)
   const ids = playerIdsOf(room);
   for (const id of ids) io.to(room.players[id].socketId).emit("game:state", { ...viewGame(room.game, id, ids.length), serverNow: Date.now() });

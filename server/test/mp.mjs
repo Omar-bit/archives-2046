@@ -133,6 +133,19 @@ assert.equal(b.state.ending, "ALLIANCE");
 assert.equal(b.state.choices.length, 4);
 assert.equal(b.state.scores.rescued, 4);
 
+// 2046 message wall: one moderated message per player per game, pushed to everyone
+const wallSeen = []; b.on("wall:new", (m) => wallSeen.push(m));
+const stamp = `Merci les archivistes ${Date.now() % 100000}`;
+assert.equal((await emit(a, "wall:submit", { text: "espèce de connard" })).ok, false, "moderated");
+assert.equal((await emit(a, "wall:submit", { text: "ok" })).ok, false, "too short");
+const posted = await emit(a, "wall:submit", { text: stamp });
+assert.ok(posted.ok, posted.error);
+assert.equal(posted.message.ending, "ALLIANCE");
+assert.equal((await emit(a, "wall:submit", { text: "Encore un message" })).ok, false, "one per player per game");
+await waitFor(() => wallSeen.some((m) => m.text === stamp));
+const listed = await (await fetch(`${URL_}/api/wall?limit=5`)).json();
+assert.equal(listed.messages[0].text, stamp, "newest first");
+
 // AI guide over the socket: same moment → same answer for every player (one call per room)
 const ga = await emit(a, "guide:request", { trigger: "beat", beatId: "B2", roomIndex: 1 });
 const gb = await emit(b, "guide:request", { trigger: "beat", beatId: "B2", roomIndex: 1 });
@@ -160,6 +173,8 @@ assert.equal((await emit(a, "game:action", null)).ok, false);
 assert.ok((await emit(b, "game:action", { type: "game:restart" })).ok);
 await waitFor(() => a.state.phase === "PAST" && a.state.ending === null);
 await solvePuzzle(0);
+
+assert.equal((await emit(b, "wall:submit", { text: "Trop tôt pour écrire" })).ok, false, "wall only in ENDING");
 
 // Timeout: one vote only, the timer (20 s) picks it
 assert.ok((await emit(a, "game:action", { type: "core:restore", roomIndex: 0 })).ok);
