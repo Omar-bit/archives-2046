@@ -1,0 +1,130 @@
+// Cinematics: scripted camera moves with letterbox title cards (intro, core restored,
+// the 2033 collapse, the ending, portal jumps). The Director (in the Canvas) flies the camera;
+// the HUD overlay shows the cards. Skippable (Échap / Entrée / bouton), shortened and static
+// with reduced motion. Gameplay input is frozen while one plays.
+import * as THREE from "three";
+import { roomCenterZ, ROOM_COUNT } from "@shared/game.js";
+import { MUSEUM, ENDINGS } from "@shared/museum.js";
+import { EXPEDITIONS } from "@shared/expeditions.js";
+import { useStore } from "../state/store.js";
+import { sfx } from "../audio/sfx.js";
+import { tremor } from "./Physics.jsx";
+
+export const camFx = { shake: 0, fovKick: 0 }; // shared camera juice (hits, explosions)
+
+// active: { shots: [{ t, pos, look, fov? }], dur, t, cues: [{ at, fn, done }], onEnd }
+export const cine = { active: null };
+
+const v = (x, y, z) => new THREE.Vector3(x, y, z);
+
+function cards(list) { return list.map(([at, text, style = "line"]) => ({ at, text, style })); }
+
+const DEFS = {
+  intro() {
+    return {
+      dur: 13,
+      shots: [
+        { t: 0, pos: v(0, 10, 21), look: v(0, 3, 8), fov: 60 },
+        { t: 4, pos: v(-9, 6.5, 15), look: v(0, 3.4, 9), fov: 58 },
+        { t: 8, pos: v(6, 3.2, 6), look: v(0, 2, -6), fov: 62 },
+        { t: 13, pos: v(0.85, 2.35, 20.3), look: v(0.5, 1.8, 8), fov: 70 }
+      ],
+      cards: cards([[0.6, "2046", "kicker"], [2.2, "Le futur a oublié son passé."], [5.6, "Une IA, ORACLE, efface les mémoires de l'Humanité."], [8.6, "Vous êtes l'Archiviste.", "hero"], [10.4, "LES ARCHIVES DE 2046", "title"]]),
+      cues: [[0, () => sfx("whoosh")], [8.6, () => sfx("hit")], [10.4, () => sfx("impact")]]
+    };
+  },
+  restore({ room }) {
+    const z = roomCenterZ(room), shots = [];
+    for (let k = 0; k <= 6; k++) {
+      const a = 0.4 + (k / 6) * 2.4;
+      shots.push({ t: (k / 6) * 5, pos: v(Math.sin(a) * (5 - k * 0.3), 2.2 + k * 0.15, z + Math.cos(a) * (5 - k * 0.3)), look: v(0, 1.6, z), fov: 55 });
+    }
+    return {
+      dur: 5, shots,
+      cards: cards([[1, MUSEUM.rooms[room].era, "kicker"], [1.3, "MÉMOIRE RESTAURÉE", "title"], [2.6, MUSEUM.rooms[room].name]]),
+      cues: [[0, () => sfx("core")], [1.3, () => { camFx.shake = 0.4; }]]
+    };
+  },
+  collapse() {
+    const z = roomCenterZ(2);
+    return {
+      dur: 8.5,
+      shots: [
+        { t: 0, pos: v(0, 1.8, z + 9), look: v(0, 2, z), fov: 65 },
+        { t: 3, pos: v(0, 1.2, z + 4), look: v(0, 4.5, z), fov: 50 },
+        { t: 6, pos: v(-3, 2.5, z + 2.5), look: v(0, 4.5, z), fov: 40 },
+        { t: 8.5, pos: v(0, 3, z + 7), look: v(0, 2, z - 6), fov: 70 }
+      ],
+      cards: cards([[0.5, "ALERTE", "kicker"], [1.2, "2033", "title danger"], [3.6, "ORACLE prend le contrôle.", "danger"], [6, "Sauvez ce qui peut encore l'être.", "danger"]]),
+      cues: [[0, () => { sfx("alarm"); camFx.shake = 1; tremor(5); }], [1.2, () => { sfx("impact"); camFx.shake = 1.4; }], [3.6, () => { sfx("glitch"); tremor(8); }], [6, () => sfx("glitch")]]
+    };
+  },
+  ending({ ending }) {
+    const z = roomCenterZ(ROOM_COUNT - 1), e = ENDINGS[ending], shots = [];
+    for (let k = 0; k <= 6; k++) {
+      const a = -0.6 + (k / 6) * 1.8;
+      shots.push({ t: (k / 6) * 9, pos: v(Math.sin(a) * 7, 1.5 + k * 0.4, z + Math.cos(a) * 7), look: v(0, 2.6, z), fov: 55 });
+    }
+    return {
+      dur: 9, shots,
+      cards: cards([[1, "2046", "kicker"], [1.8, e?.title?.toUpperCase() || "", "title"], [4.5, e?.summary || ""]]),
+      cues: [[0, () => sfx("whoosh")], [1.8, () => sfx("impact")]]
+    };
+  },
+  portal({ era, from, look }) {
+    const e = EXPEDITIONS[era], to = look.clone();
+    return {
+      dur: 2.4,
+      shots: [
+        { t: 0, pos: from.clone(), look: to, fov: 70 },
+        { t: 1.6, pos: to.clone().add(v(0, 0, 1.2)), look: to.clone().add(v(0, 0, -3)), fov: 110 },
+        { t: 2.4, pos: to.clone().add(v(0, 0, 0.2)), look: to.clone().add(v(0, 0, -3)), fov: 120 }
+      ],
+      cards: cards([[0.5, e.year, "kicker"], [0.8, e.title, "title"]]),
+      cues: [[0, () => sfx("portal")]],
+      flash: 1.5
+    };
+  }
+};
+
+export function playCinematic(id, params = {}, onEnd = null) {
+  const def = DEFS[id]?.(params);
+  if (!def) { onEnd?.(); return; }
+  const reduced = useStore.getState().settings.reducedMotion;
+  if (reduced) { // no camera flight: hold the final framing, shorter
+    const last = def.shots[def.shots.length - 1];
+    def.shots = [{ ...last, t: 0 }, { ...last, t: def.dur }];
+  }
+  cine.active = {
+    id, t: 0, start: performance.now(), dur: def.dur, shots: def.shots, onEnd,
+    cues: (def.cues || []).map(([at, fn]) => ({ at, fn, done: false }))
+  };
+  useStore.setState({ cinematic: { id, cards: def.cards, dur: def.dur, start: performance.now(), flash: def.flash ?? null } });
+}
+
+export function endCinematic() {
+  const a = cine.active;
+  if (!a) return;
+  cine.active = null;
+  for (const c of a.cues) if (!c.done && c.at < 0.5) c.fn(); // never skip a story trigger
+  useStore.setState({ cinematic: null });
+  a.onEnd?.();
+}
+
+// Camera at time t: smooth (Catmull-Rom) through the keyframes
+const P = new THREE.Vector3(), L = new THREE.Vector3();
+export function sampleShot(shots, t) {
+  let i = 0;
+  while (i < shots.length - 2 && t > shots[i + 1].t) i++;
+  const a = shots[Math.max(0, i - 1)], b = shots[i], c = shots[i + 1] || b, d = shots[i + 2] || c;
+  const span = Math.max(1e-3, c.t - b.t);
+  let u = Math.min(1, Math.max(0, (t - b.t) / span));
+  u = u * u * (3 - 2 * u); // ease
+  const cr = (p0, p1, p2, p3, out) => out.set(
+    catmull(p0.x, p1.x, p2.x, p3.x, u), catmull(p0.y, p1.y, p2.y, p3.y, u), catmull(p0.z, p1.z, p2.z, p3.z, u));
+  cr(a.pos, b.pos, c.pos, d.pos, P);
+  L.copy(b.look).lerp(c.look, u);
+  const fov = (b.fov ?? 70) + ((c.fov ?? 70) - (b.fov ?? 70)) * u;
+  return { pos: P, look: L, fov };
+}
+const catmull = (p0, p1, p2, p3, t) => 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t * t * t);

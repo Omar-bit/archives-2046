@@ -6,6 +6,7 @@ import { LAYOUT, roomCenterZ } from "@shared/game.js";
 import { MUSEUM } from "@shared/museum.js";
 import { useStore } from "../state/store.js";
 import { PROPS } from "./props.js";
+import { PhysBody } from "./Physics.jsx";
 
 const metal = new THREE.MeshStandardMaterial({ color: "#1f2937", metalness: 0.7, roughness: 0.35 });
 const dark = new THREE.MeshStandardMaterial({ color: "#0f172a", metalness: 0.4, roughness: 0.6 });
@@ -15,11 +16,34 @@ const panel = new THREE.MeshStandardMaterial({ color: "#1e3a8a", metalness: 0.8,
 const glow = (c, i = 1.6) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: i, toneMapped: false });
 
 export default function Props() {
-  return PROPS.map((list, r) => (
-    <group key={r} position={[0, 0, roomCenterZ(r)]}>
-      {list.map((p, i) => <Prop key={i} p={p} color={MUSEUM.rooms[r].color} room={r} />)}
-    </group>
-  ));
+  return <>
+    {PROPS.map((list, r) => (
+      <group key={r} position={[0, 0, roomCenterZ(r)]}>
+        {list.map((p, i) => <Prop key={i} p={p} color={MUSEUM.rooms[r].color} room={r} />)}
+      </group>
+    ))}
+    <LooseObjects />
+  </>;
+}
+
+// Physical objects per era (world coordinates), tucked near the door walls away from the
+// aisle, the exhibits and the puzzle spots: the beam, the player and explosions move them.
+const LOOSE = [
+  ["crate", "canister", "server"], ["orb", "canister", "crate"], ["pot", "crate", "barrel"], ["debris", "server", "debris"], ["orb", "pot", "orb"]
+];
+function LooseObjects() {
+  const list = useMemo(() => {
+    const out = [];
+    LOOSE.forEach((types, r) => {
+      const zc = roomCenterZ(r);
+      [[-7.2, 12.4], [7.4, -12.3], [-6.8, -12.5]].forEach(([x, z], k) => {
+        out.push([r, types[k], [x, undefined, zc + z]]);
+        if (types[k] === "crate") out.push([r, "crate", [x + 0.1, 0.96, zc + z]]);
+      });
+    });
+    return out;
+  }, []);
+  return list.map(([r, type, pos], i) => <PhysBody key={i} type={type} pos={pos} color={MUSEUM.rooms[r].color} />);
 }
 
 function Prop({ p, color, room }) {

@@ -12,7 +12,10 @@ export function buildColliders(doors) {
   const list = [
     box(-W / 2, -totalD / 2, T, totalD + T),   // left wall
     box(W / 2, -totalD / 2, T, totalD + T),    // right wall
-    box(0, 0, W, T),                           // entrance wall
+    // the atrium in front of the galleries (z 0 → 22), doorway 5 m wide
+    box(-15, 11, T, 22 + T), box(15, 11, T, 22 + T), box(0, 22, 30, T),
+    box(-(15 + 2.5) / 2, 0, 15 - 2.5, T), box((15 + 2.5) / 2, 0, 15 - 2.5, T),
+    box(0, 9, 2.8, 2.8, 1),                    // chronosphere pedestal (jump onto it)
     box(0, -totalD, W, T)                      // end wall
   ];
   const segW = (W - doorW) / 2;

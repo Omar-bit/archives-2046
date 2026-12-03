@@ -8,7 +8,8 @@ export const input = {
   joyY: 0,
   interact: false, // one-shot
   fire: false,     // one-shot: chrono-beam
-  fireFromKeys: false, // keyboard/touch fire → wider aim assist
+  fireFromKeys: false,
+  jump: false,     // one-shot // keyboard/touch fire → wider aim assist
   respawn: false   // one-shot: back to the entrance (game restart)
 };
 

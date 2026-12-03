@@ -11,4 +11,4 @@ export function registerTarget(id, t) {
 export const beamFx = { active: false, from: [0, 0, 0], to: [0, 0, 0], age: 0, hit: false };
 
 // Local player position (written by the Player each frame) for proximity effects.
-export const playerPos = { x: 0, z: -4 };
+export const playerPos = { x: 0, z: 16, y: 0 };

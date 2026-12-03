@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { sfx } from "../audio/sfx.js";
 import { EXPEDITIONS } from "@shared/expeditions.js";
 import { dispatch } from "../net/net.js";
 import { useStore } from "../state/store.js";
@@ -17,7 +18,6 @@ function EncounterBody({ encounter: e }) {
   const task = def.tasks.find((t) => t.id === e.taskId);
   const npc = def.npcs[e.npc ?? 0];
   const [question, setQuestion] = useState(false);
-  const [value, setValue] = useState(0);
   const [sequence, setSequence] = useState([]);
   const [voice, setVoice] = useState(false);
   const close = () => useStore.setState({ encounter: null });
@@ -47,7 +47,7 @@ function EncounterBody({ encounter: e }) {
           : !done && def.tasks[progress.tasks.length]?.id !== task.id ? <p className="mission-notice">Prochaine étape : {def.tasks[progress.tasks.length]?.title}.</p>
           : done ? <div className="mission-success">✓ OPÉRATION VALIDÉE · votre progression est conservée</div>
           : <>
-            {task.mode === "tune" && <div className="tuning-controls"><label htmlFor="station-dial">{task.unit.toUpperCase()} <strong>{value}</strong></label><input id="station-dial" type="range" min="0" max="9" step="1" value={value} onChange={(ev) => setValue(Number(ev.target.value))} /><div className="dial-ticks">0 · 1 · 2 · 3 · 4 · 5 · 6 · 7 · 8 · 9</div><button className="mission-primary" onClick={() => send({ kind: "task", taskId: task.id, value })}>Valider le réglage</button></div>}
+            {task.mode === "tune" && <TuneGauge task={task} onLock={(value) => send({ kind: "task", taskId: task.id, value })} />}
             {task.mode === "sequence" && <><div className="sequence-slots" aria-live="polite">{[0, 1, 2].map((n) => <span key={n}>{sequence[n] == null ? `${n + 1} —` : task.symbols[sequence[n]]}</span>)}</div><div className="encounter-options">{task.symbols.map((symbol, i) => <button key={symbol} disabled={sequence.length === 3} onClick={() => setSequence([...sequence, i])}>{symbol}</button>)}</div><div className="encounter-options"><button onClick={() => setSequence([])}>Effacer la séquence</button><button className="mission-primary" disabled={sequence.length !== 3} onClick={() => send({ kind: "task", taskId: task.id, value: sequence })}>Exécuter</button></div></>}
             {task.mode === "choice" && <div className="dialogue-choices">{task.options.map((option, i) => <button key={option} onClick={() => send({ kind: "task", taskId: task.id, value: i })}><span>0{i + 1}</span>{option}</button>)}</div>}
           </>}
@@ -69,4 +69,68 @@ function EncounterBody({ encounter: e }) {
       <footer>{task ? "Les erreurs sont réversibles. Aucun objectif terminé n'est perdu." : "Personnage fictif · dialogue écrit pour cette reconstitution"}<span>ÉCHAP · FERMER</span></footer>
     </section>
   </div>;
+}
+
+// Timing gauge: the needle sweeps 0 → 9 and back; lock it on the right setting (Espace / Entrée
+// / bouton). It slows down after each miss and with reduced motion; after two misses a precise
+// dial appears so nobody gets stuck.
+function TuneGauge({ task, onLock }) {
+  const reduced = useStore((s) => s.settings.reducedMotion);
+  const [misses, setMisses] = useState(0);
+  const [needle, setNeedle] = useState(0);
+  const [dial, setDial] = useState(0);
+  const [locked, setLocked] = useState(null);
+  const val = useRef(0), last = useRef(-1);
+  useEffect(() => {
+    if (locked != null) return;
+    let raf, t0 = performance.now();
+    const speed = (reduced ? 0.25 : 0.55) / (1 + misses * 0.6); // sweeps per second
+    const loop = (now) => {
+      const ph = ((now - t0) / 1000) * speed % 2;
+      const v = (ph < 1 ? ph : 2 - ph) * 9;
+      val.current = v;
+      const step = Math.round(v);
+      if (step !== last.current) { last.current = step; sfx("tick", { vol: 0.25, pitch: 0.8 + step * 0.06 }); }
+      setNeedle(v);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [reduced, misses, locked]);
+  const lock = () => {
+    if (locked != null) return;
+    const v = Math.round(val.current);
+    setLocked(v);
+    sfx("lever");
+    if (v !== task.target) setTimeout(() => { setMisses((m) => m + 1); setLocked(null); }, 900);
+    onLock(v);
+  };
+  useEffect(() => {
+    const k = (e) => { if (e.code === "Space" || e.code === "Enter") { if (e.target?.tagName === "BUTTON" || e.target?.tagName === "INPUT") return; e.preventDefault(); lock(); } };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  });
+  const shown = locked ?? needle;
+  const angle = -90 + (shown / 9) * 180;
+  return (
+    <div className="tuning-controls gauge">
+      <svg viewBox="0 0 220 128" className="gauge-svg" aria-hidden>
+        <path d="M20 115 A90 90 0 0 1 200 115" fill="none" stroke="rgba(148,163,184,.35)" strokeWidth="10" />
+        {Array.from({ length: 10 }, (_, n) => {
+          const a = Math.PI * (1 - n / 9), x = 110 + Math.cos(a) * 90, y = 115 - Math.sin(a) * 90;
+          return <g key={n}><circle cx={x} cy={y} r={n === Math.round(shown) ? 7 : 4} fill={n === Math.round(shown) ? "var(--era-color)" : "#64748b"} />
+            <text x={110 + Math.cos(a) * 70} y={115 - Math.sin(a) * 70 + 4} fill="#cbd5e1" fontSize="11" textAnchor="middle">{n}</text></g>;
+        })}
+        <line x1="110" y1="115" x2="110" y2="35" stroke={locked == null ? "#f8fafc" : locked === task.target ? "#4ade80" : "#f87171"} strokeWidth="4" strokeLinecap="round" transform={`rotate(${angle} 110 115)`} />
+        <circle cx="110" cy="115" r="8" fill="var(--era-color)" />
+      </svg>
+      <div className="gauge-read" aria-live="polite">{task.unit.toUpperCase()} <strong>{Math.round(shown)}</strong>{locked != null && locked !== task.target && " : raté, l'aiguille ralentit"}</div>
+      <button className="mission-primary" onClick={lock} disabled={locked != null}>Verrouiller (Espace)</button>
+      {misses >= 2 && <div className="gauge-fallback">
+        <label htmlFor="station-dial">Réglage précis</label>
+        <input id="station-dial" type="range" min="0" max="9" step="1" value={dial} onChange={(ev) => setDial(Number(ev.target.value))} />
+        <button onClick={() => onLock(dial)}>Valider {dial}</button>
+      </div>}
+    </div>
+  );
 }

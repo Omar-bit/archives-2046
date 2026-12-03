@@ -27,8 +27,9 @@ export const useStore = create((set, get) => ({
 
   // local UI state
   currentRoom: 0,
-  expedition: 0,
+  expedition: null,           // index of the era being lived (outside the museum), or null
   encounter: null,
+  cinematic: null,            // { id, cards, dur, start, flash } while a cinematic plays
   aimTarget: null,            // { id, label } what the chrono-beam would hit
   puzzlePanel: null,          // roomIndex whose accessible puzzle panel is open
   wrongFlash: null,           // { id, at } exhibit that was revived out of order (red flash)
@@ -47,7 +48,7 @@ export const useStore = create((set, get) => ({
   beatEndsAt: null,           // local timestamp when the online vote closes
   endingOpen: false,          // "Votre 2046" panel
   epiloguePlayed: false,
-  settings: { reducedMotion: false },
+  settings: { reducedMotion: false, sound: true },
 
   set: (partial) => set(partial),
   setGame: (game) => set({ game }),

@@ -7,6 +7,7 @@ import { EXPEDITIONS, expeditionOrigin, expeditionPoint } from "@shared/expediti
 import { roomCenterZ } from "@shared/game.js";
 import { useStore } from "../state/store.js";
 import { playerPos } from "./targets.js";
+import { PhysBody } from "./Physics.jsx";
 
 const FONT = "/fonts/inter-400.woff";
 const TITLE = "/fonts/orbitron-700.woff";
@@ -159,8 +160,10 @@ export default function Expedition({ era }) {
   const origin = expeditionOrigin(era);
   const night = era === 1 || era === 3;
   const next = !progress.started ? def.npcs[0].pos : progress.completed ? [0, 29] : def.tasks.find((t) => !progress.tasks.includes(t.id))?.pos || def.npcs[0].pos;
-  return <group position={[origin[0], 0, origin[1]]}>
-    <Billboard position={[next[0], 4, next[1]]}><Text font={FONT} fontSize={0.65} color="#ffdc8b" outlineWidth={0.025} outlineColor="#17232d">◇</Text></Billboard>
+  return <>
+  <RoadProps era={era} origin={origin} />
+  <group position={[origin[0], 0, origin[1]]}>
+    <mesh position={[next[0], 4, next[1]]} rotation-x={Math.PI}><coneGeometry args={[0.35, 0.8, 4]} /><meshStandardMaterial color="#ffdc8b" emissive="#ffcc7e" emissiveIntensity={1.5} /></mesh>
     <hemisphereLight args={[night ? "#93add3" : "#fff4dc", "#434c43", night ? 1.3 : 2]} />
     <directionalLight position={[22, 35, 15]} intensity={night ? 1.1 : 3.2} color={night ? "#9ebce3" : "#ffe1b0"} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-45} shadow-camera-right={45} shadow-camera-top={45} shadow-camera-bottom={-45} shadow-camera-far={100} shadow-bias={-0.0005} />
     <mesh rotation-x={-Math.PI / 2} receiveShadow><planeGeometry args={[90, 90]} /><meshStandardMaterial color={def.ground} roughness={1} /></mesh>
@@ -181,11 +184,25 @@ export default function Expedition({ era }) {
     <Landmark theme={def.theme} tasks={progress.tasks.length} color={def.color} reduced={reduced} />
     {def.tasks.map((task, i) => <Station key={task.id} task={task} index={i} progress={progress} color={def.color} />)}
     {def.npcs.map((npc, i) => <Npc key={npc.name} npc={npc} color={def.color} era={era} index={i} position={[npc.pos[0], 0, npc.pos[1]]} />)}
-    <group position={[0, 0, 29]}><mesh position={[0, 1.7, 0]}><torusGeometry args={[1.5, 0.08, 12, 64]} /><meshStandardMaterial color={def.color} emissive={def.color} emissiveIntensity={2} /></mesh><Billboard position={[0, 3.6, 0]}><Text font={FONT} fontSize={0.22} color="white">RETOUR AUX ARCHIVES · E</Text></Billboard></group>
+    <group position={[0, 0, 29]}><mesh position={[0, 1.7, 0]}><torusGeometry args={[1.5, 0.08, 12, 64]} /><meshStandardMaterial color={def.color} emissive={def.color} emissiveIntensity={2} /></mesh><Billboard position={[0, 3.6, 0]}><Text font={FONT} fontSize={0.22} color="white">RETOUR AUX ARCHIVES  |  E</Text></Billboard></group>
     <Billboard position={[0, 7, -10]}><Text font={TITLE} fontSize={0.48} color={def.color} outlineWidth={0.015} outlineColor="#14212b">{def.year}</Text></Billboard>
     {era === 1 && <Stars radius={80} depth={40} count={1500} factor={3} fade speed={reduced ? 0 : 0.2} />}
     {era === 3 && <Sparkles count={80} scale={[60, 12, 60]} position={[0, 5, 0]} size={2} speed={reduced ? 0 : 0.2} color="#e7c79d" />}
-  </group>;
+  </group></>;
+}
+
+// Physical clutter along the road (world coordinates): crates, barrels, pots to kick and shoot.
+function RoadProps({ era, origin }) {
+  const list = useMemo(() => {
+    const out = [], types = ["crate", "barrel", "pot", "canister"];
+    for (let n = 0; n < 14; n++) {
+      const side = n % 2 ? -1 : 1, z = -26 + n * 4 + (n % 3);
+      out.push([types[(n + era) % 4], [origin[0] + side * (6.8 + (n % 3) * 0.5), undefined, origin[1] + z]]);
+      if (n % 4 === 0) out.push(["crate", [origin[0] + side * 7.2, 0.96, origin[1] + z]]);
+    }
+    return out;
+  }, [era, origin]);
+  return list.map(([type, pos], i) => <PhysBody key={`${era}:${i}`} type={type} pos={pos} color={EXPEDITIONS[era].color} />);
 }
 
 export function expeditionColliders(era) {

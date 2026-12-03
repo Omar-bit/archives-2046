@@ -9,6 +9,12 @@ import { useStore } from "../state/store.js";
 import { input, remoteTransforms } from "../state/input.js";
 import { EXPEDITIONS } from "@shared/expeditions.js";
 import { playerPos } from "../world/targets.js";
+import { sfx } from "../audio/sfx.js";
+
+// Cinematics live with the 3D bundle (lazy): load on demand, never block the game.
+export function cinema(id, params = {}, onEnd = null) {
+  import("../world/cinematic.js").then((m) => m.playCinematic(id, params, onEnd)).catch(() => onEnd?.());
+}
 
 let socket = null;
 let clockOffset = 0; // server clock − local clock (puzzle deadlines are in server time)
@@ -46,12 +52,13 @@ export function startSolo(name, resume = false) {
     useStore.setState({ game: saved.game, currentRoom: room, expedition: room < 4 ? room : null });
   }
   input.respawn = true;
-  onEnterRoom(saved ? reachableRoom(saved.game) : 0);
+  if (saved) onEnterRoom(reachableRoom(saved.game));
+  else cinema("intro", {}, () => onEnterRoom(0));
   loadWall();
 }
 
 // Local UI flags reset at every (re)start
-const FRESH_UI = { expedition: 0, encounter: null,  wallPosted: false, phonePaired: 0, showDevice: false, puzzlePanel: null, wrongFlash: null, alert: 0, endingOpen: false, epiloguePlayed: false, beatEndsAt: null, plaque: null, visitedRooms: [], guideMood: "warm" };
+const FRESH_UI = { expedition: null, encounter: null, cinematic: null,  wallPosted: false, phonePaired: 0, showDevice: false, puzzlePanel: null, wrongFlash: null, alert: 0, endingOpen: false, epiloguePlayed: false, beatEndsAt: null, plaque: null, visitedRooms: [], guideMood: "warm" };
 
 export function startOnline(name, code = null) {
   leave();
@@ -69,7 +76,7 @@ export function startOnline(name, code = null) {
           mode: "online", myId: res.playerId, roomCode: res.code, connected: true,
           name, game: takeState(res.state.game), players: res.state.players, screen: "game", currentRoom: 0, ...FRESH_UI
         });
-        onEnterRoom(0);
+        cinema("intro", {}, () => onEnterRoom(0));
         loadWall();
         resolve(res.code);
       });
@@ -158,6 +165,7 @@ function handleEvent(event) {
     case "expedition:update":
     case "expedition:complete": {
       store.say(event.text, event.speaker);
+      sfx(event.type === "expedition:complete" ? "core" : "success");
       store.showToast(event.type === "expedition:complete" ? "Époque vécue · mission accomplie. Retournez aux archives." : "Objectif validé · progression sauvegardée");
       break;
     }
@@ -165,11 +173,13 @@ function handleEvent(event) {
       const who = store.players[event.by]?.name;
       store.showToast(`Mémoire restaurée : ${MUSEUM.rooms[event.roomIndex].name}${who && event.by !== store.myId ? ` (par ${who})` : ""}`);
       if (game.phase === "RESCUE") useStore.setState({ alert: 0 });
+      cinema("restore", { room: event.roomIndex });
       break;
     }
     case "memory:revived": {
       const ex = MUSEUM.rooms[event.roomIndex].exhibits.find((e) => e.id === event.exhibitId);
       const who = store.players[event.by]?.name;
+      sfx("revive");
       store.showToast(`Souvenir ravivé : ${ex.title} (${ex.year})${who && event.by !== store.myId ? `, par ${who}` : ""}`);
       break;
     }
@@ -184,6 +194,7 @@ function handleEvent(event) {
       const beat = BEATS[event.beatId];
       const opt = beat.options.find((o) => o.id === event.optionId);
       useStore.setState({ beatEndsAt: null });
+      sfx("door");
       store.showToast(`Choix retenu : ${opt.label}${event.timedOut ? " (temps écoulé)" : ""}`);
       if (game.phase === "COLLAPSE" && event.roomIndex === 2) break; // the collapse event speaks
       const door = game.ending ? "La porte de 2046 s'ouvre." : "La porte suivante s'ouvre. Continuez.";
@@ -196,6 +207,7 @@ function handleEvent(event) {
     case "puzzle:update": return onPuzzleUpdate(event, store);
     case "puzzle:solved": {
       useStore.setState({ puzzlePanel: null });
+      sfx("success");
       const line = SOLVED_LINES[event.roomIndex];
       const r = game.rooms[3]?.puzzle;
       const timedOut = event.roomIndex === 3 && r?.data?.timedOut;
@@ -206,6 +218,7 @@ function handleEvent(event) {
     case "collapse": return triggerCollapse();
     case "ending:reveal":
       useStore.setState({ alert: 0 });
+      cinema("ending", { ending: event.ending });
       if (store.currentRoom === MUSEUM.rooms.length - 1) setTimeout(() => onEnterRoom(store.currentRoom), 6000);
       break;
     case "game:restart":
@@ -231,15 +244,16 @@ function onPuzzleUpdate(e, store) {
   const by = who ? ` (${who})` : "";
   switch (`${e.roomIndex}:${e.result}`) {
     case "0:wrong":
+      sfx("wrong");
       useStore.setState({ wrongFlash: { id: e.exhibitId, at: performance.now() } });
       return store.showToast(`Pas encore${by} : un souvenir plus ancien doit être ravivé d'abord.`);
-    case "1:wrong": return store.showToast(`Séquence incorrecte${by} : le décodeur se réinitialise.`);
-    case "2:plate": return store.showToast(`Plaque ${e.plate + 1} activée${by}.`);
+    case "1:wrong": sfx("wrong"); return store.showToast(`Séquence incorrecte${by} : le décodeur se réinitialise.`);
+    case "2:plate": sfx("lever"); return store.showToast(`Plaque ${e.plate + 1} activée${by}.`);
     case "3:start":
       return store.say("Intrusion détectée. Mes drones effaceront ces éclats dans 90 secondes.", "ORACLE", null, { mood: "hostile", source: "script" });
     case "3:drone": return store.showToast(`Drone d'ORACLE neutralisé${by} : l'éclat est libre.`);
-    case "1:round": return store.showToast(`Canal validé ! Nouveau signal : canal ${e.round}/3.`);
-    case "3:shard": return store.showToast(`Éclat de mémoire sauvé${by} : ${e.count} / 4`);
+    case "1:round": sfx("success"); return store.showToast(`Canal validé ! Nouveau signal : canal ${e.round}/3.`);
+    case "3:shard": sfx("pickup"); return store.showToast(`Éclat de mémoire sauvé${by} : ${e.count} / 4`);
     case "3:extend": return store.showToast(`Chrono-dispositif secoué : +10 s (encore ${e.left})`);
   }
 }
@@ -247,6 +261,7 @@ function onPuzzleUpdate(e, store) {
 function triggerCollapse() {
   const store = useStore.getState();
   useStore.setState({ alert: 1 });
+  cinema("collapse");
   // The first line is always scripted; the AI (or the script) continues the monologue.
   store.say(MUSEUM.collapse[0], "ORACLE", null, { mood: "hostile", source: "script" });
   requestGuide("collapse", { roomIndex: 2 }).then((g) => g && useStore.getState().sayItems(guideItems(g), { append: true }));

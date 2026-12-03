@@ -1,6 +1,6 @@
 // 3D side of the room puzzles (rules live in shared/puzzles/*). Everything here only shows the
 // authoritative state and turns beam hits into actions; floor checks run in net.localTick / server.
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Text, Billboard } from "@react-three/drei";
 import * as THREE from "three";
@@ -9,7 +9,10 @@ import { MUSEUM } from "@shared/museum.js";
 import { SYMBOLS, SHARD_COUNT } from "@shared/puzzles/index.js";
 import { useStore } from "../state/store.js";
 import { dispatch, serverTime } from "../net/net.js";
-import { registerTarget } from "./targets.js";
+import { registerTarget, playerPos } from "./targets.js";
+import { sfx } from "../audio/sfx.js";
+import { camFx } from "./cinematic.js";
+import { PhysBody, blast } from "./Physics.jsx";
 import { FONT_BODY, FONT_TITLE } from "./Museum.jsx";
 
 const glow = (color, intensity = 1.6) =>
@@ -232,6 +235,20 @@ function Shard({ i }) {
   const eyeMat = useMemo(() => glow("#ef4444", 3), []);
   const coneMat = useMemo(() => new THREE.MeshBasicMaterial({ color: "#ef4444", transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide }), []);
   const droneY = 2.6;
+  const bolt = useRef(), shot = useRef({ live: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, cool: 2 + i * 0.6, life: 0 });
+  const [wreck, setWreck] = useState(null);
+  const had = useRef(!!drone);
+  // the drone dies: explosion, debris flying, nearby props thrown
+  useEffect(() => {
+    if (had.current && !drone) {
+      const p = target.pos;
+      sfx("explode", { x: p.x, z: p.z });
+      blast(p.x, p.y, p.z, 6, 9);
+      camFx.shake = Math.max(camFx.shake, 0.5);
+      setWreck([p.x, p.y, p.z]);
+    }
+    had.current = !!drone;
+  }, [drone, target]);
   const target = useMemo(() => ({ pos: new THREE.Vector3(x, droneY, z) }), [x, z]);
 
   useEffect(() => registerTarget(`drone:${i}`, {
@@ -243,20 +260,51 @@ function Shard({ i }) {
     hit: () => dispatch({ type: "puzzle:action", roomIndex: 3, action: "droneHit", payload: { drone: i } })
   }), [i, target]);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, dt) => {
     const t = clock.elapsedTime;
     if (crystal.current && !reduced) crystal.current.rotation.y = t * 1.2 + i;
     if (droneRef.current) {
       const bob = reduced ? 0 : Math.sin(t * 2 + i) * 0.15;
       const sway = reduced ? 0 : Math.sin(t * 0.7 + i * 2) * 0.5;
-      droneRef.current.position.set(x + sway, droneY + bob, z);
+      // patrol a figure-eight over its shard
+      const px = reduced ? 0 : Math.sin(t * 0.5 + i) * 2.2, pz = reduced ? 0 : Math.sin(t + i) * 1.2;
+      droneRef.current.position.set(x + sway + px, droneY + bob, z + pz);
       target.pos.copy(droneRef.current.position);
+      // face the player and fire slow, dodgeable bolts when in range
+      const dx = playerPos.x - target.pos.x, dz = playerPos.z - target.pos.z, d = Math.hypot(dx, dz);
+      droneRef.current.rotation.y = Math.atan2(dx, dz);
+      const sh = shot.current, active = useStore.getState().game.rooms[3].puzzle?.status === "active";
+      if (!sh.live && active && d < 13 && !useStore.getState().cinematic && (sh.cool -= dt) <= 0) {
+        const ty = playerPos.y + 1.2, dy = ty - target.pos.y, len = Math.hypot(dx, dy, dz) || 1, v = reduced ? 6 : 9;
+        Object.assign(sh, { live: true, x: target.pos.x, y: target.pos.y, z: target.pos.z, vx: dx / len * v, vy: dy / len * v, vz: dz / len * v, life: 0, cool: 2.6 + Math.random() * 1.4 });
+        sfx("droneShot", { x: sh.x, z: sh.z });
+      }
     }
+    const sh = shot.current;
+    if (sh.live) {
+      sh.x += sh.vx * dt; sh.y += sh.vy * dt; sh.z += sh.vz * dt; sh.life += dt;
+      const hx = sh.x - playerPos.x, hz = sh.z - playerPos.z, hy = sh.y - (playerPos.y + 1.1);
+      if (hx * hx + hz * hz < 0.36 && Math.abs(hy) < 0.9) {
+        sh.live = false;
+        const n = Math.hypot(sh.vx, sh.vz) || 1;
+        camFx.kx = (sh.vx / n) * 7; camFx.kz = (sh.vz / n) * 7; camFx.shake = Math.max(camFx.shake, 0.7);
+        sfx("hurt");
+        useStore.setState({ alert: Math.max(useStore.getState().alert, 0.6) });
+        setTimeout(() => useStore.getState().alert === 0.6 && useStore.setState({ alert: 0 }), 260);
+      } else if (sh.life > 3 || sh.y < 0) { sh.live = false; sfx("impact", { x: sh.x, z: sh.z, vol: 0.3 }); }
+    }
+    if (bolt.current) { bolt.current.visible = sh.live; bolt.current.position.set(sh.x, sh.y, sh.z); }
   });
 
-  if (got) return null;
+  const debris = wreck && [0, 1, 2, 3].map((k) => (
+    <PhysBody key={`w${k}`} type={k === 0 ? "orb" : "debris"} color="#ef4444"
+      pos={[wreck[0] + (k - 1.5) * 0.2, wreck[1], wreck[2]]} vel={[(Math.random() - 0.5) * 6, 3 + Math.random() * 3, (Math.random() - 0.5) * 6]} />
+  ));
+  const boltMesh = <mesh ref={bolt} visible={false} material={eyeMat}><sphereGeometry args={[0.13, 10, 8]} /></mesh>;
+  if (got) return <group>{debris}{boltMesh}</group>;
   return (
     <group>
+      {debris}{boltMesh}
       <group position={[x, 0, z]}>
         <mesh ref={crystal} position={[0, 0.9, 0]} material={mat} scale={[0.3, 0.5, 0.3]}><octahedronGeometry args={[1, 0]} /></mesh>
         <mesh rotation-x={-Math.PI / 2} position={[0, 0.03, 0]} material={drone ? eyeMat : mat}><ringGeometry args={[0.9, 1.05, 32]} /></mesh>

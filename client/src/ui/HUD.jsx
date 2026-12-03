@@ -36,7 +36,7 @@ export default function HUD() {
               <div className="muted">{Object.values(s.players).map((p) => p.name).join(", ")}</div></>
           : <div>Mode solo</div>}
         <div className="hud-buttons">
-          <button aria-pressed={!!s.settings.sound} onClick={() => useStore.setState((x) => ({ settings: { ...x.settings, sound: !x.settings.sound } }))}>{s.settings.sound ? "Son : oui" : "Son : non"}</button>
+          <button aria-pressed={s.settings.sound !== false} onClick={() => useStore.setState((x) => ({ settings: { ...x.settings, sound: x.settings.sound === false } }))}>{s.settings.sound !== false ? "Son : oui" : "Son : non"}</button>
           {s.game.ending && <button onClick={() => useStore.setState({ endingOpen: true })}>Votre 2046</button>}
           {s.mode === "online" && (
             <button onClick={() => useStore.setState((x) => ({ showDevice: !x.showDevice }))} aria-expanded={s.showDevice}>
@@ -54,6 +54,7 @@ export default function HUD() {
       )}
       <button className="touch-only fire-btn" aria-label="Tirer le chrono-rayon"
         onClick={() => { input.fire = true; input.fireFromKeys = true; }}>Tirer</button>
+      <button className="touch-only jump-btn" aria-label="Sauter" onClick={() => (input.jump = true)}>Sauter</button>
 
       {t && !s.plaque && !s.game.pendingBeat && !s.endingOpen && (
         <div className="prompt" role="status">
@@ -80,7 +81,8 @@ export default function HUD() {
           <ul>
             <li><kbd>Z Q S D</kbd> / <kbd>W A S D</kbd> / flèches : se déplacer</li>
             <li>Souris (clic pour verrouiller) ou <kbd>←</kbd><kbd>→</kbd> <kbd>PgUp</kbd><kbd>PgDn</kbd> : viser</li>
-            <li><kbd>F</kbd> / <kbd>Espace</kbd> / clic gauche : chrono-rayon (visée assistée au clavier)</li>
+            <li><kbd>F</kbd> / clic gauche : chrono-rayon (visée assistée au clavier) · <kbd>Espace</kbd> : sauter</li>
+            <li>Le rayon pousse les objets : caisses, bidons et débris réagissent aux tirs et aux explosions</li>
             <li><kbd>Maj</kbd> : courir · <kbd>E</kbd> / <kbd>Entrée</kbd> : interagir, lire une plaque</li>
             <li>Mobile : joystick à gauche, glisser à droite pour viser, bouton « Tirer »</li>
           </ul>
@@ -91,6 +93,7 @@ export default function HUD() {
       {s.showDevice && s.mode === "online" && <DevicePairing code={s.roomCode} pid={s.myId} paired={s.phonePaired} />}
 
       <TouchControls />
+      <CinematicOverlay />
     </div>
   );
 }
@@ -212,4 +215,42 @@ function TouchControls() {
     };
   }, []);
   return <div ref={base} className="joy-base"><div ref={knob} className="joy-knob" /></div>;
+}
+
+// Letterbox + title cards while a cinematic plays. Skippable at any time.
+function CinematicOverlay() {
+  const c = useStore((x) => x.cinematic);
+  const [, tick] = useState(0);
+  useEffect(() => {
+    if (!c) return;
+    const id = setInterval(() => tick((n) => n + 1), 100);
+    const key = (e) => {
+      if (e.code === "Escape" || e.code === "Enter" || e.code === "Space") {
+        e.preventDefault();
+        import("../world/cinematic.js").then((m) => m.endCinematic());
+      }
+    };
+    window.addEventListener("keydown", key, true);
+    document.body.classList.add("cine-on");
+    return () => { clearInterval(id); window.removeEventListener("keydown", key, true); document.body.classList.remove("cine-on"); };
+  }, [c]);
+  if (!c) return null;
+  const t = (performance.now() - c.start) / 1000;
+  // failsafe: a cinematic never outlives its length (even if the 3D view stalls)
+  if (t > c.dur + 1.5) import("../world/cinematic.js").then((m) => m.endCinematic());
+  // one card per slot (kicker / headline / line), the latest one wins
+  const slot = (st) => (st === "kicker" ? 0 : st.startsWith("title") || st === "hero" ? 1 : 2);
+  const bySlot = [];
+  for (const k of c.cards) if (t >= k.at) bySlot[slot(k.style)] = k;
+  const shown = bySlot.filter(Boolean);
+  return (
+    <div className="cine" aria-live="polite">
+      <div className="cine-bar top" /><div className="cine-bar bottom" />
+      {c.flash != null && t > c.flash && <div className="cine-flash" />}
+      <div className="cine-cards">
+        {shown.map((k) => <div key={k.at + k.text} className={`cine-card ${k.style}`}>{k.text}</div>)}
+      </div>
+      <button className="cine-skip" onClick={() => import("../world/cinematic.js").then((m) => m.endCinematic())}>Passer (Échap)</button>
+    </div>
+  );
 }

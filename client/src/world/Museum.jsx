@@ -24,25 +24,12 @@ const pedestalMat = new THREE.MeshStandardMaterial({ color: "#1c2336", roughness
 export default function Museum() {
   return (
     <group>
-      <EntranceTitle />
       {MUSEUM.rooms.map((room, i) => <Room key={room.id} room={room} index={i} />)}
       {Array.from({ length: ROOM_COUNT - 1 }, (_, i) => <Door key={i} index={i} color={MUSEUM.rooms[i + 1].color} />)}
     </group>
   );
 }
 
-function EntranceTitle() {
-  return (
-    <group position={[0, 3.6, -T / 2 - 0.01]}>
-      <Text font={FONT_TITLE} fontSize={0.7} color="#e2e8f0" anchorX="center" position={[0, 0, 0.01]}>
-        LES ARCHIVES DE 2046
-      </Text>
-      <Text font={FONT_BODY} fontSize={0.22} color="#94a3b8" position={[0, -0.6, 0.01]} anchorX="center">
-        Le musée des réussites de l'Humanité  |  2006 – 2046
-      </Text>
-    </group>
-  );
-}
 
 function Room({ room, index }) {
   const zc = roomCenterZ(index);
@@ -79,7 +66,6 @@ function Room({ room, index }) {
       ))}
 
       {/* entrance wall (room 0) or far wall with doorway */}
-      {index === 0 && <mesh position={[0, RH / 2, 0]} material={wallMat}><boxGeometry args={[W, RH, T]} /></mesh>}
       {(() => {
         const z = -(index + 1) * D;
         if (isHall) return <mesh position={[0, RH / 2, z]} material={wallMat}><boxGeometry args={[W, RH, T]} /></mesh>;
