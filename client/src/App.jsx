@@ -11,6 +11,7 @@ import DevicePage from "./ui/DevicePage.jsx";
 import Encounter from "./ui/Encounter.jsx";
 import ExpeditionHUD from "./ui/ExpeditionHUD.jsx";
 import Soundscape from "./world/Soundscape.jsx";
+import { DiscoveryCard, Journal } from "./ui/Journal.jsx";
 
 const IS_DEVICE = window.location.pathname.startsWith("/device");
 
@@ -34,6 +35,8 @@ export default function App() {
           <PuzzlePanel />
           <ExpeditionHUD />
           <Encounter />
+          <DiscoveryCard />
+          <Journal />
           <Soundscape />
         </div>
       )}

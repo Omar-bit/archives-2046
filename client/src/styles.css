@@ -304,3 +304,23 @@ body.cine-on .hud > :not(.cine), body.cine-on .expedition-overlay, body.cine-on 
 @keyframes banner-in { 0% { opacity: 0; letter-spacing: .5em; filter: blur(8px); } 12% { opacity: 1; filter: none; } 80% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .run-banner, .run-pop, .run-combo { animation: none !important; } }
 @media (max-width: 1150px) { .run-hud { left: auto; right: 16px; top: 128px; transform: none; justify-items: end; } .run-pops { right: 0; } }
+
+/* ── era discoveries + journal ── */
+.discovery-card { width: min(620px, 92vw); padding: 28px 30px; border-radius: 14px; background: linear-gradient(160deg, rgba(15,23,42,.96), rgba(2,6,23,.96)); border: 1px solid var(--k); box-shadow: 0 0 60px color-mix(in srgb, var(--k) 30%, transparent); animation: cine-in .5s ease-out; }
+.disc-kicker { font-family: Orbitron, sans-serif; font-size: 12px; letter-spacing: .3em; color: var(--k); }
+.discovery-card h2 { font-family: Orbitron, sans-serif; margin: 10px 0 12px; font-size: clamp(22px, 3vw, 30px); }
+.discovery-card p { font-size: 17px; line-height: 1.6; color: #e2e8f0; }
+.disc-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 18px; color: #94a3b8; font-size: 13px; flex-wrap: wrap; }
+.journal { width: min(1000px, 94vw); max-height: 86vh; overflow: auto; padding: 24px; border-radius: 14px; background: rgba(2,6,23,.96); border: 1px solid #334155; }
+.journal-head { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+.journal-head h2 { font-family: Orbitron, sans-serif; margin: 0; flex: 1; }
+.journal-head span { color: #fde68a; }
+.journal-eras { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.journal-eras article { border-top: 3px solid var(--era); background: rgba(15,23,42,.7); border-radius: 10px; padding: 14px; }
+.journal-eras h3 { margin: 0 0 6px; font-size: 15px; color: var(--era); }
+.journal-zeit { font-size: 13px; color: #cbd5e1; font-style: italic; }
+.journal-eras ul { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+.journal-eras li { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+.journal-eras .tag { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--k); border: 1px solid var(--k); border-radius: 4px; padding: 1px 5px; flex: none; }
+.journal-eras .locked { color: #64748b; }
+.linklike { background: none !important; border: none !important; padding: 0 !important; color: #f1f5f9; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

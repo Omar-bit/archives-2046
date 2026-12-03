@@ -2,6 +2,7 @@ import { Component, Suspense, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Billboard, Sky, Sparkles, Stars, Text, useGLTF } from "@react-three/drei";
 import { surface } from "./textures.js";
+import { ERA_CULTURE, KINDS } from "../game/eraCulture.js";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import * as THREE from "three";
 import { EXPEDITIONS, expeditionOrigin, expeditionPoint } from "@shared/expeditions.js";
@@ -187,6 +188,7 @@ export default function Expedition({ era }) {
     </group>))}
     <Landmark theme={def.theme} tasks={progress.tasks.length} color={def.color} reduced={reduced} />
     {def.tasks.map((task, i) => <Station key={task.id} task={task} index={i} progress={progress} color={def.color} />)}
+    <EraLife era={era} />
     {def.npcs.map((npc, i) => <Npc key={npc.name} npc={npc} color={def.color} era={era} index={i} position={[npc.pos[0], 0, npc.pos[1]]} />)}
     <group position={[0, 0, 29]}><mesh position={[0, 1.7, 0]}><torusGeometry args={[1.5, 0.08, 12, 64]} /><meshStandardMaterial color={def.color} emissive={def.color} emissiveIntensity={2} /></mesh><Billboard position={[0, 3.6, 0]}><Text font={FONT} fontSize={0.22} color="white">RETOUR AUX ARCHIVES  |  E</Text></Billboard></group>
     <Billboard position={[0, 7, -10]}><Text font={TITLE} fontSize={0.48} color={def.color} outlineWidth={0.015} outlineColor="#14212b">{def.year}</Text></Billboard>
@@ -215,6 +217,7 @@ export function expeditionColliders(era) {
   return [box(-40, 0, 2, 80), box(40, 0, 2, 80), box(0, -40, 80, 2), box(0, 40, 80, 2),
     ...BUILDING_SLOTS.map(([bx, bz]) => box(bx, bz, 14, 12, 11)),
     ...EXPEDITIONS[era].tasks.map((t) => box(t.pos[0], t.pos[1], 1.7, 1, 1.9)),
+    ...ERA_CULTURE[era].discoveries.map((d) => box(d.pos[0], d.pos[1], 1, 1, 1)),
     box(0, -23, 7.5, 5, 8)];
 }
 
@@ -227,6 +230,78 @@ export function expeditionTarget(p, era, yaw) {
   };
   def.npcs.forEach((npc, i) => add(npc.pos, { type: "encounter", id: `npc-${era}-${i}`, era, npc: i, label: `Parler à ${npc.name}` }));
   def.tasks.forEach((t) => add(t.pos, { type: "encounter", id: t.id, era, taskId: t.id, label: t.title }));
+  eraDiscoveryTargets(era, add);
   add([0, 29], { type: "return", id: "return", era, label: "Revenir aux archives" });
   return best;
+}
+
+// ── Living the era: discoveries to inspect and passers-by with the mood of the time ──
+const DISC_PROPS = {
+  phone: ({ c }) => <group position={[0, 1.15, 0]} rotation-x={-0.3}><Box position={[0, 0, 0]} size={[0.36, 0.7, 0.05]} color="#111827" /><Box position={[0, 0, 0.03]} size={[0.32, 0.6, 0.01]} color={c} emissive={c} /></group>,
+  screen: ({ c }) => <group position={[0, 1.5, 0]}><Box size={[1.6, 0.95, 0.08]} color="#0f172a" /><Box position={[0, 0, 0.05]} size={[1.48, 0.83, 0.01]} color={c} emissive={c} /><Box position={[0, -0.75, 0]} size={[0.1, 0.6, 0.1]} color="#334155" /></group>,
+  bust: ({ c }) => <group position={[0, 1.05, 0]}><mesh position={[0, 0.45, 0]} castShadow><sphereGeometry args={[0.2, 20, 16]} /><meshStandardMaterial color="#d6d3d1" roughness={0.35} metalness={0.1} /></mesh><mesh position={[0, 0.15, 0]} castShadow><cylinderGeometry args={[0.16, 0.3, 0.35, 20]} /><meshStandardMaterial color="#d6d3d1" roughness={0.35} /></mesh><mesh position={[0, -0.04, 0]}><torusGeometry args={[0.33, 0.02, 8, 32]} /><meshStandardMaterial color={c} emissive={c} emissiveIntensity={1.5} /></mesh></group>,
+  rover: ({ c }) => <group position={[0, 1.05, 0]}><Box position={[0, 0.15, 0]} size={[0.7, 0.2, 0.5]} color="#e5e7eb" />{[-0.3, 0, 0.3].flatMap((x) => [-0.28, 0.28].map((z) => <mesh key={`${x}${z}`} position={[x, 0, z]} rotation-x={Math.PI / 2}><cylinderGeometry args={[0.08, 0.08, 0.06, 12]} /><meshStandardMaterial color="#1f2937" /></mesh>))}<Box position={[0.2, 0.45, 0]} size={[0.05, 0.4, 0.05]} color="#9ca3af" /><Box position={[0.2, 0.68, 0]} size={[0.16, 0.1, 0.1]} color={c} emissive={c} /></group>,
+  kiosk: ({ c }) => <group><Box position={[0, 1.4, 0]} size={[1.3, 2.8, 0.25]} color="#1f2937" /><Box position={[0, 1.6, 0.14]} size={[1.1, 1.7, 0.02]} color="#f5f5f4" /><Box position={[0, 2.25, 0.16]} size={[1.0, 0.3, 0.01]} color={c} emissive={c} /><Box position={[0, 1.3, 0.16]} size={[0.8, 0.9, 0.01]} color="#d6d3d1" /></group>,
+  dish: ({ c }) => <group position={[0, 1.1, 0]}><mesh rotation-x={-0.9} castShadow><sphereGeometry args={[0.55, 24, 12, 0, Math.PI * 2, 0, 0.9]} /><meshStandardMaterial color="#e5e7eb" side={THREE.DoubleSide} metalness={0.4} roughness={0.3} /></mesh><Box position={[0, 0.2, 0.2]} size={[0.04, 0.5, 0.04]} color={c} emissive={c} /></group>,
+  workbench: ({ c }) => <group><Box position={[0, 0.9, 0]} size={[1.6, 0.08, 0.8]} color="#92400e" />{[-0.7, 0.7].map((x) => <Box key={x} position={[x, 0.45, 0]} size={[0.08, 0.9, 0.7]} color="#78350f" />)}<Box position={[-0.3, 1.05, 0]} size={[0.3, 0.22, 0.25]} color="#64748b" /><mesh position={[0.35, 1.08, 0]}><torusGeometry args={[0.14, 0.03, 8, 20]} /><meshStandardMaterial color={c} emissive={c} /></mesh></group>,
+  panel: ({ c }) => <group><Box position={[0, 1.1, 0]} size={[1.5, 0.05, 1]} color="#1e3a8a" rotation-x={-0.5} /><Box position={[0, 0.55, 0.3]} size={[0.06, 1.1, 0.06]} color="#475569" /><Box position={[0, 0.25, -0.4]} size={[0.8, 0.5, 0.4]} color="#334155" /><Box position={[0, 0.3, -0.19]} size={[0.5, 0.08, 0.01]} color={c} emissive={c} /></group>,
+  pot: ({ c }) => <group>{[-0.45, 0, 0.45].map((x) => <group key={x} position={[x, 0, 0]}><mesh position={[0, 0.25, 0]}><cylinderGeometry args={[0.2, 0.15, 0.5, 12]} /><meshStandardMaterial color="#9a6b4b" /></mesh><mesh position={[0, 0.65, 0]}><icosahedronGeometry args={[0.28, 0]} /><meshStandardMaterial color="#3f6212" /></mesh><mesh position={[0.1, 0.75, 0.15]}><sphereGeometry args={[0.06, 8, 6]} /><meshStandardMaterial color="#dc2626" /></mesh></group>)}<Box position={[0, 1.4, -0.3]} size={[0.5, 0.25, 0.02]} color={c} emissive={c} /></group>,
+  radio: ({ c }) => <group position={[0, 0.9, 0]}><Box size={[0.8, 0.45, 0.4]} color="#3f3f46" /><Box position={[-0.15, 0.02, 0.21]} size={[0.35, 0.2, 0.01]} color={c} emissive={c} /><Box position={[0.3, 0.5, 0]} size={[0.02, 0.6, 0.02]} color="#a1a1aa" /></group>,
+  books: ({ c }) => <group><Box position={[0, 1, 0]} size={[1.4, 2, 0.4]} color="#57534e" />{[0.4, 0.9, 1.4].map((y) => Array.from({ length: 9 }, (_, n) => <Box key={`${y}${n}`} position={[-0.6 + n * 0.15, y + 0.1, 0.12]} size={[0.11, 0.32, 0.2]} color={["#b91c1c", "#1d4ed8", "#ca8a04", "#15803d", c][n % 5]} />))}</group>,
+  crate: ({ c }) => <group>{[[0, 0.3], [0.65, 0.3], [0.32, 0.9]].map(([x, y]) => <Box key={`${x}${y}`} position={[x - 0.3, y, 0]} size={[0.6, 0.6, 0.6]} color="#a16207" />)}<Box position={[0, 1.3, 0.31]} size={[0.5, 0.15, 0.01]} color={c} emissive={c} /></group>
+};
+
+function Discovery({ d, era, seen }) {
+  const k = KINDS[d.kind], P = DISC_PROPS[d.prop] || DISC_PROPS.kiosk;
+  const near = useStore((s) => s.nearTarget?.id === `disc-${era}-${d.id}`);
+  const ring = useRef();
+  useFrame(({ clock }) => { if (ring.current && !seen) ring.current.material.opacity = 0.35 + Math.sin(clock.elapsedTime * 3) * 0.2; });
+  return <group position={[d.pos[0], 0, d.pos[1]]} rotation-y={Math.atan2(-d.pos[0], -d.pos[1])}>
+    {d.prop !== "kiosk" && d.prop !== "books" && d.prop !== "workbench" && d.prop !== "crate" && d.prop !== "pot" && <Box position={[0, 0.5, 0]} size={[0.9, 1, 0.9]} color="#e7e5e4" />}
+    <P c={k.color} />
+    <mesh ref={ring} rotation-x={-Math.PI / 2} position={[0, 0.03, 0]}><ringGeometry args={[1.15, 1.3, 40]} /><meshBasicMaterial color={k.color} transparent opacity={seen ? 0.15 : 0.5} /></mesh>
+    {!seen && <pointLight position={[0, 2.5, 0]} color={k.color} intensity={6} distance={6} />}
+    <Billboard position={[0, 3.1, 0]}>
+      <Text font={FONT} fontSize={0.15} color={k.color} outlineWidth={0.014} outlineColor="#101a25">{k.label.toUpperCase()}{seen ? "  |  DÉCOUVERT" : ""}</Text>
+      <Text font={FONT} position={[0, -0.24, 0]} fontSize={0.19} color="white" outlineWidth={0.016} outlineColor="#101a25">{near ? `E  |  ${d.title}` : seen ? d.title : "?"}</Text>
+    </Billboard>
+  </group>;
+}
+
+const CROWD_MODELS = ["scientist", "engineer", "astronomer", "archivist"];
+function Passerby({ era, index, line, color }) {
+  const g = useRef(), said = useRef(false);
+  const reduced = useStore((s) => s.settings.reducedMotion);
+  const side = index % 2 ? -1 : 1, x = side * (9.6 + (index % 3) * 0.6), speed = 0.9 + (index % 3) * 0.25, phase = index * 1.7;
+  useFrame(({ clock }) => {
+    if (!g.current) return;
+    const t = reduced ? phase : clock.elapsedTime * speed / 26 + phase;
+    const u = (t % 2 + 2) % 2, z = -26 + (u < 1 ? u : 2 - u) * 52, dir = u < 1 ? 1 : -1;
+    g.current.position.set(x, Math.abs(Math.sin(clock.elapsedTime * speed * 5)) * (reduced ? 0 : 0.04), z);
+    const [ox, oz] = expeditionOrigin(era), dx = playerPos.x - ox - x, dz = playerPos.z - oz - z, d = Math.hypot(dx, dz);
+    g.current.rotation.y = d < 3 ? Math.atan2(dx, dz) : dir > 0 ? 0 : Math.PI;
+    if (d < 2.6 && !said.current && !useStore.getState().cinematic) {
+      said.current = true;
+      useStore.getState().say(line, `Passant·e, ${EXPEDITIONS[era].year}`, null, { append: true, mood: "warm", source: "script" });
+    }
+    if (d > 8) said.current = false;
+  });
+  return <group ref={g}>
+    <ModelBoundary fallback={<FallbackPerson color={color} />}><Suspense fallback={<FallbackPerson color={color} />}>
+      <Model name={CROWD_MODELS[(index + era) % 4]} character height={1.7 + (index % 3) * 0.08} />
+    </Suspense></ModelBoundary>
+  </group>;
+}
+
+export function EraLife({ era }) {
+  const c = ERA_CULTURE[era];
+  const seen = useStore((s) => s.career.culture || []);
+  return <>
+    {c.discoveries.map((d) => <Discovery key={d.id} d={d} era={era} seen={seen.includes(`${era}:${d.id}`)} />)}
+    {c.crowd.map((line, i) => <Passerby key={i} era={era} index={i} line={line} color={EXPEDITIONS[era].color} />)}
+  </>;
+}
+
+export function eraDiscoveryTargets(era, add) {
+  for (const d of ERA_CULTURE[era].discoveries) add(d.pos, { type: "discovery", id: `disc-${era}-${d.id}`, era, discovery: d.id, label: `Découvrir : ${d.title}` });
 }

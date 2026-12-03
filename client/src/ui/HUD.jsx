@@ -46,6 +46,7 @@ export default function HUD() {
             </button>
           )}
           <button aria-pressed={s.settings.quality !== "low"} onClick={() => useStore.setState((x) => ({ settings: { ...x.settings, quality: x.settings.quality === "low" ? "high" : "low", qualityLocked: true } }))}>{s.settings.quality === "low" ? "Graphismes : légers" : "Graphismes : réalistes"}</button>
+          <button onClick={() => useStore.setState({ showJournal: true })}>Carnet (J)</button>
           <button onClick={() => useStore.setState((x) => ({ showHelp: !x.showHelp }))}>Aide (H)</button>
           <button onClick={() => { leave(); document.exitPointerLock?.(); useStore.setState({ screen: "lobby" }); }}>Quitter</button>
         </div>
@@ -86,6 +87,7 @@ export default function HUD() {
             <li>Souris (clic pour verrouiller) ou <kbd>←</kbd><kbd>→</kbd> <kbd>PgUp</kbd><kbd>PgDn</kbd> : viser</li>
             <li><kbd>F</kbd> / clic gauche : chrono-rayon (visée assistée au clavier) · <kbd>Espace</kbd> : sauter</li>
             <li>Le rayon pousse les objets : caisses, bidons et débris réagissent aux tirs et aux explosions</li>
+            <li><kbd>J</kbd> : carnet d'époque (cultures, personnalités, innovations, mentalités découvertes)</li>
             <li><kbd>Maj</kbd> : courir · <kbd>E</kbd> / <kbd>Entrée</kbd> : interagir, lire une plaque</li>
             <li>Mobile : joystick à gauche, glisser à droite pour viser, bouton « Tirer »</li>
           </ul>

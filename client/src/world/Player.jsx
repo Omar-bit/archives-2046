@@ -13,7 +13,7 @@ import { dispatch, onEnterRoom, sendMove, localTick } from "../net/net.js";
 import { Body, MUZZLE, animateBody } from "./Body.jsx";
 import { sfx, setListener } from "../audio/sfx.js";
 import { stepPhysics, setPhysicsColliders, rayBodies, impulse } from "./Physics.jsx";
-import { award } from "../game/progress.js";
+import { award, discover } from "../game/progress.js";
 import { cine, camFx, playCinematic, endCinematic, sampleShot } from "./cinematic.js";
 import { targets, beamFx, playerPos } from "./targets.js";
 import { EXPEDITIONS, expeditionPoint } from "@shared/expeditions.js";
@@ -57,6 +57,7 @@ export default function Player() {
       if (e.code === "KeyE" || e.code === "Enter") input.interact = true;
       if (e.code === "KeyF") { input.fire = true; input.fireFromKeys = true; }
       if (e.code === "Space") input.jump = true;
+      if (e.code === "KeyJ" && !useStore.getState().encounter) useStore.setState((s) => ({ showJournal: !s.showJournal }));
       if (e.code === "KeyH") useStore.setState((s) => ({ showHelp: !s.showHelp }));
       if (e.code.startsWith("Arrow") || e.code === "Space") e.preventDefault();
     };
@@ -339,8 +340,11 @@ export default function Player() {
         const look = new THREE.Vector3(3, 1.7, roomCenterZ(era) + 8);
         playCinematic("portal", { era, from: camera.position.clone(), look }, () => {
           useStore.setState({ expedition: era });
-          useStore.getState().say(EXPEDITIONS[era].intro, "Votre mission");
+          playCinematic("arrival", { era }, () => useStore.getState().say(EXPEDITIONS[era].intro, "Votre mission"));
         });
+      } else if (target?.type === "discovery") {
+        document.exitPointerLock?.();
+        discover(target.era, target.discovery);
       } else if (target?.type === "return") {
         sfx("portal");
         useStore.setState({ expedition: null });
@@ -364,7 +368,7 @@ export default function Player() {
 }
 
 // Any modal that should freeze movement and interaction
-export const uiBlocking = (s) => !!(s.cinematic || s.encounter || s.plaque || s.game.pendingBeat || s.endingOpen || s.puzzlePanel != null);
+export const uiBlocking = (s) => !!(s.cinematic || s.discovery || s.showJournal || s.encounter || s.plaque || s.game.pendingBeat || s.endingOpen || s.puzzlePanel != null);
 
 // Ray from the camera; direct hits win, else the target closest to the crosshair within the cone.
 // The beam must also reach the target from the device without passing through a wall/prop.

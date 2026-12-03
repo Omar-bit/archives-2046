@@ -5,7 +5,8 @@
 import * as THREE from "three";
 import { roomCenterZ, ROOM_COUNT } from "@shared/game.js";
 import { MUSEUM, ENDINGS } from "@shared/museum.js";
-import { EXPEDITIONS } from "@shared/expeditions.js";
+import { EXPEDITIONS, expeditionOrigin } from "@shared/expeditions.js";
+import { ERA_CULTURE } from "../game/eraCulture.js";
 import { useStore } from "../state/store.js";
 import { sfx } from "../audio/sfx.js";
 import { tremor } from "./Physics.jsx";
@@ -69,6 +70,21 @@ const DEFS = {
       dur: 9, shots,
       cards: cards([[1, "2046", "kicker"], [1.8, e?.title?.toUpperCase() || "", "title"], [4.5, e?.summary || ""]]),
       cues: [[0, () => sfx("whoosh")], [1.8, () => sfx("impact")]]
+    };
+  },
+  // Arriving in an era: a crane shot down the street, the spirit of the time in titles
+  arrival({ era }) {
+    const e = EXPEDITIONS[era], [ox, oz] = expeditionOrigin(era), w = (x, y, z) => v(ox + x, y, oz + z);
+    return {
+      dur: 10,
+      shots: [
+        { t: 0, pos: w(0, 24, -40), look: w(0, 2, 0), fov: 50 },
+        { t: 3.5, pos: w(-16, 9, -6), look: w(0, 2, 6), fov: 55 },
+        { t: 7, pos: w(10, 4, 18), look: w(0, 1.6, 10), fov: 60 },
+        { t: 10, pos: w(0.85, 2.35, 26.3), look: w(0.5, 1.8, 14), fov: 70 }
+      ],
+      cards: cards([[0.5, `${e.year}  |  ${e.location}`, "kicker"], [1.2, e.title.toUpperCase(), "title"], [4, ERA_CULTURE[era].zeitgeist], [7.2, "Explorez. Écoutez les passants. Découvrez l'époque.", "line"]]),
+      cues: [[0, () => sfx("whoosh")], [1.2, () => sfx("impact", { vol: 0.5 })]]
     };
   },
   // ORACLE notices the Archivist: back to the atrium, its eye opens

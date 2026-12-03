@@ -18,7 +18,7 @@ export const COMBO_MS = 4500, COMBO_MAX = 8;
 export function loadCareer() {
   try {
     const c = JSON.parse(localStorage.getItem(KEY));
-    if (c && typeof c.xp === "number") return { xp: c.xp, best: c.best || 0, echoes: Array.isArray(c.echoes) ? c.echoes : [], said: c.said || [] };
+    if (c && typeof c.xp === "number") return { xp: c.xp, best: c.best || 0, echoes: Array.isArray(c.echoes) ? c.echoes : [], said: c.said || [], culture: c.culture || [] };
   } catch { /* first run */ }
   return { xp: 0, best: 0, echoes: [], said: [] };
 }
@@ -95,6 +95,18 @@ export function oracle(key, { once = true } = {}) {
 }
 
 export function resetRun() { useStore.setState({ run: { score: 0, combo: 0, comboUntil: 0 }, popups: [], banner: null }); }
+
+// A cultural discovery in an era: recorded in the career journal (kept between games)
+export function discover(era, id) {
+  const s = useStore.getState(), key = `${era}:${id}`;
+  useStore.setState({ discovery: { era, id } });
+  if ((s.career.culture || []).includes(key)) { sfx("click"); return; }
+  const career = { ...s.career, culture: [...(s.career.culture || []), key] };
+  useStore.setState({ career });
+  saveCareer(career);
+  sfx("revive");
+  award(150, "Découverte");
+}
 
 // A mistake breaks the chain
 export function breakCombo() {
