@@ -303,3 +303,4 @@ body.cine-on .hud > :not(.cine), body.cine-on .expedition-overlay, body.cine-on 
 .run-banner.combo .t { color: #a78bfa; filter: drop-shadow(0 0 18px #a78bfa); }
 @keyframes banner-in { 0% { opacity: 0; letter-spacing: .5em; filter: blur(8px); } 12% { opacity: 1; filter: none; } 80% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .run-banner, .run-pop, .run-combo { animation: none !important; } }
+@media (max-width: 1150px) { .run-hud { left: auto; right: 16px; top: 128px; transform: none; justify-items: end; } .run-pops { right: 0; } }

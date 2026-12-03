@@ -52,7 +52,7 @@ export const useStore = create((set, get) => ({
   beatEndsAt: null,           // local timestamp when the online vote closes
   endingOpen: false,          // "Votre 2046" panel
   epiloguePlayed: false,
-  settings: { reducedMotion: false, sound: true },
+  settings: { reducedMotion: false, sound: true, quality: typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches ? "low" : "high" },
 
   set: (partial) => set(partial),
   setGame: (game) => set({ game }),

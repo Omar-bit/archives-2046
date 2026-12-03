@@ -2,8 +2,8 @@
 // the 2033 collapse adds red chromatic glitching. Respects reduced-motion.
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { EffectComposer, Bloom, Vignette, HueSaturation, Noise, ChromaticAberration } from "@react-three/postprocessing";
-import { BlendFunction } from "postprocessing";
+import { EffectComposer, Bloom, Vignette, HueSaturation, Noise, ChromaticAberration, N8AO, SMAA, ToneMapping, BrightnessContrast } from "@react-three/postprocessing";
+import { BlendFunction, ToneMappingMode } from "postprocessing";
 import * as THREE from "three";
 import { ROOM_COUNT } from "@shared/game.js";
 import { MUSEUM } from "@shared/museum.js";
@@ -13,6 +13,8 @@ const offset = new THREE.Vector2(0, 0);
 
 export default function Effects() {
   const sat = useRef(), noise = useRef();
+  const high = useStore((s) => s.settings.quality !== "low");
+  const era = useStore((s) => s.expedition);
   const cur = useRef(-0.7);
   useFrame(({ clock }, dt) => {
     const { game, currentRoom, alert, settings, expedition } = useStore.getState();
@@ -20,7 +22,7 @@ export default function Effects() {
     const exhibits = MUSEUM.rooms[currentRoom]?.exhibits || [];
     const revived = exhibits.length ? exhibits.filter((e) => game.revived[e.id]).length / exhibits.length : 0;
     const lit = currentRoom === ROOM_COUNT - 1 || game.rooms[currentRoom]?.restored;
-    const target = expedition != null ? 0.06 : lit ? 0.1 : -0.55 + revived * 0.45;
+    const target = expedition != null ? 0.18 : lit ? 0.1 : -0.55 + revived * 0.45;
     cur.current += (target - cur.current) * Math.min(1, dt * 1.5);
     if (sat.current) sat.current.saturation = cur.current;
     if (noise.current) noise.current.blendMode.opacity.value = settings.reducedMotion || expedition != null ? 0 : (lit ? 0.04 : 0.22) + alert * 0.2;
@@ -28,12 +30,18 @@ export default function Effects() {
     offset.set(g, g * 0.6);
   });
   return (
-    <EffectComposer multisampling={0}>
-      <Bloom intensity={0.9} luminanceThreshold={0.55} luminanceSmoothing={0.2} mipmapBlur />
+    // Film-like pipeline: ambient occlusion (contact shadows in every corner), bloom on bright
+    // sources, AgX tone mapping (natural highlight roll-off), a light grade, SMAA edges.
+    <EffectComposer multisampling={0} key={high ? "hq" : "lq"}>
+      {high && <N8AO aoRadius={era == null ? 1.2 : 2.5} distanceFalloff={1} intensity={era == null ? 2.2 : 3} quality="performance" halfRes />}
+      <Bloom intensity={era == null ? 0.9 : 0.45} luminanceThreshold={era == null ? 0.7 : 0.9} luminanceSmoothing={0.2} mipmapBlur />
       <HueSaturation ref={sat} saturation={-0.7} />
       <ChromaticAberration offset={offset} radialModulation={false} modulationOffset={0} />
       <Noise ref={noise} premultiply blendFunction={BlendFunction.SCREEN} opacity={0.2} />
-      <Vignette eskil={false} offset={0.25} darkness={0.75} />
+      <Vignette eskil={false} offset={0.25} darkness={0.7} />
+      <ToneMapping mode={ToneMappingMode.AGX} />
+      <BrightnessContrast brightness={era == null ? 0.02 : -0.02} contrast={era == null ? 0.08 : 0.18} />
+      {high && <SMAA />}
     </EffectComposer>
   );
 }

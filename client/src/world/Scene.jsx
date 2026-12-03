@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { Canvas } from "@react-three/fiber";
-import { AdaptiveDpr } from "@react-three/drei";
+import { AdaptiveDpr, Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
+import * as THREE from "three";
 import Museum from "./Museum.jsx";
 import Player from "./Player.jsx";
 import RemotePlayers from "./RemotePlayers.jsx";
@@ -25,15 +26,22 @@ export default function Scene() {
   const sky = era == null ? "#05070d" : EXPEDITIONS[era].sky;
   return (
     <Canvas
-      shadows
+      shadows="soft"
       camera={{ fov: 70, near: 0.05, far: 160, position: [0, 2.2, -1] }}
       dpr={[1, 1.75]}
-      gl={{ antialias: false, powerPreference: "high-performance" }}
+      gl={{ antialias: false, powerPreference: "high-performance", toneMapping: THREE.NoToneMapping }}
       aria-label="Musée en 3D — utilisez la visite accessible pour une version texte"
     >
       <color attach="background" args={[sky]} />
       <fog attach="fog" args={[sky, era == null ? 22 : 55, era == null ? 60 : 115]} />
-      <hemisphereLight args={["#cbd5e1", "#1e293b", 1.1]} />
+      <hemisphereLight args={["#cbd5e1", "#1e293b", era == null ? 0.7 : 0.5]} />
+      {/* image-based lighting (procedural, no download): reflections on metal, glass, polished stone */}
+      <Environment resolution={256} frames={1} environmentIntensity={era == null ? 0.45 : 0.9}>
+        <Lightformer form="rect" intensity={era == null ? 2 : 4} color={era == null ? "#93c5fd" : "#fff4dc"} scale={[20, 6, 1]} position={[0, 8, 0]} rotation-x={Math.PI / 2} />
+        <Lightformer form="rect" intensity={1.2} color="#e2e8f0" scale={[10, 3, 1]} position={[-10, 3, 0]} rotation-y={Math.PI / 2} />
+        <Lightformer form="rect" intensity={1.2} color={era == null ? "#a78bfa" : "#fde68a"} scale={[10, 3, 1]} position={[10, 3, 0]} rotation-y={-Math.PI / 2} />
+        <Lightformer form="ring" intensity={2} color="#22d3ee" scale={4} position={[0, 4, -12]} />
+      </Environment>
       <AlertLight />
       <Suspense fallback={null}>
         {era == null ? <><Atrium /><Museum /><Props /><Puzzles /><EraPortals /><Guide /></> : <Expedition era={era} />}
@@ -44,6 +52,14 @@ export default function Scene() {
       <Player />
       <Effects />
       <AdaptiveDpr pixelated />
+      {/* a weak GPU drops to the light mode by itself (once), so the game stays playable */}
+      <PerformanceMonitor flipflops={1} onDecline={() => {
+        const st = useStore.getState();
+        if (st.settings.quality !== "low" && !st.settings.qualityLocked) {
+          useStore.setState({ settings: { ...st.settings, quality: "low" } });
+          st.showToast("Graphismes allégés automatiquement pour garder le jeu fluide.");
+        }
+      }} />
     </Canvas>
   );
 }

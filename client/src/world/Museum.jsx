@@ -2,7 +2,8 @@
 // and it appears here (and in the accessible visit) automatically.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Text, Grid } from "@react-three/drei";
+import { Text } from "@react-three/drei";
+import { surface } from "./textures.js";
 import * as THREE from "three";
 import { LAYOUT, ROOM_COUNT, exhibitPosition, roomCenterZ, scenePosition, reachableRoom } from "@shared/game.js";
 import { MUSEUM, ENDINGS } from "@shared/museum.js";
@@ -16,9 +17,9 @@ export const FONT_TITLE = "/fonts/orbitron-700.woff";
 export const FONT_BODY = "/fonts/inter-400.woff";
 const { roomW: W, roomD: D, roomH: RH, wallT: T, doorW, doorH } = LAYOUT;
 
-const wallMat = new THREE.MeshStandardMaterial({ color: "#151b2b", roughness: 0.85, metalness: 0.1 });
-const floorMat = new THREE.MeshStandardMaterial({ color: "#0a0e18", roughness: 0.45, metalness: 0.3 });
-const ceilMat = new THREE.MeshStandardMaterial({ color: "#0c101c", roughness: 1 });
+const wallMat = new THREE.MeshStandardMaterial({ ...surface("concrete", [D / 5, RH / 5]), color: "#8b93a6", roughness: 0.95, metalness: 0.05 });
+const floorMat = new THREE.MeshStandardMaterial({ ...surface("tiles", [W / 4, D / 4]), color: "#9aa3b5", roughness: 0.55, metalness: 0.25, bumpScale: 0.3 });
+const ceilMat = new THREE.MeshStandardMaterial({ ...surface("concrete", [W / 6, D / 6]), color: "#3b4252", roughness: 1 });
 const pedestalMat = new THREE.MeshStandardMaterial({ color: "#1c2336", roughness: 0.4, metalness: 0.6 });
 
 export default function Museum() {
@@ -49,8 +50,6 @@ function Room({ room, index }) {
       <mesh rotation-x={-Math.PI / 2} position={[0, 0, zc]} material={floorMat} receiveShadow>
         <planeGeometry args={[W, D]} />
       </mesh>
-      <Grid position={[0, 0.01, zc]} args={[W, D]} cellSize={1} cellThickness={0.5} cellColor="#1e293b"
-        sectionSize={4} sectionThickness={0.5} sectionColor="#343d46" fadeDistance={30} fadeStrength={1.5} infiniteGrid={false} />
       <mesh rotation-x={Math.PI / 2} position={[0, RH, zc]} material={ceilMat}><planeGeometry args={[W, D]} /></mesh>
 
       {/* side walls */}

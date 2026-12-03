@@ -1,6 +1,7 @@
 import { Component, Suspense, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Billboard, Sparkles, Stars, Text, useGLTF } from "@react-three/drei";
+import { Billboard, Sky, Sparkles, Stars, Text, useGLTF } from "@react-three/drei";
+import { surface } from "./textures.js";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import * as THREE from "three";
 import { EXPEDITIONS, expeditionOrigin, expeditionPoint } from "@shared/expeditions.js";
@@ -166,8 +167,11 @@ export default function Expedition({ era }) {
     <mesh position={[next[0], 4, next[1]]} rotation-x={Math.PI}><coneGeometry args={[0.35, 0.8, 4]} /><meshStandardMaterial color="#ffdc8b" emissive="#ffcc7e" emissiveIntensity={1.5} /></mesh>
     <hemisphereLight args={[night ? "#93add3" : "#fff4dc", "#434c43", night ? 1.3 : 2]} />
     <directionalLight position={[22, 35, 15]} intensity={night ? 1.1 : 3.2} color={night ? "#9ebce3" : "#ffe1b0"} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-45} shadow-camera-right={45} shadow-camera-top={45} shadow-camera-bottom={-45} shadow-camera-far={100} shadow-bias={-0.0005} />
-    <mesh rotation-x={-Math.PI / 2} receiveShadow><planeGeometry args={[90, 90]} /><meshStandardMaterial color={def.ground} roughness={1} /></mesh>
-    <mesh rotation-x={-Math.PI / 2} position={[0, 0.012, 0]} receiveShadow><planeGeometry args={[11, 74]} /><meshStandardMaterial color={night ? "#3c4249" : "#93978f"} roughness={0.95} /></mesh>
+    {!night && <Sky distance={4500} sunPosition={era === 2 ? [40, 9, -60] : [30, 45, 20]} turbidity={era === 2 ? 9 : 5} rayleigh={era === 2 ? 3 : 1.2} mieCoefficient={0.006} mieDirectionalG={0.85} />}
+    <mesh rotation-x={-Math.PI / 2} receiveShadow><planeGeometry args={[90, 90]} /><meshStandardMaterial {...surface(era === 3 ? "concrete" : "grass", [22, 22])} color={era === 3 ? "#9a948a" : night ? "#7f8f86" : "#c9d6bf"} roughness={1} /></mesh>
+    <mesh rotation-x={-Math.PI / 2} position={[0, 0.012, 0]} receiveShadow><planeGeometry args={[11, 74]} /><meshStandardMaterial {...surface("asphalt", [2.75, 18.5])} color={night ? "#8a9099" : "#c3c6c9"} roughness={0.9} /></mesh>
+    {[-1, 1].map((s) => <mesh key={`sw${s}`} rotation-x={-Math.PI / 2} position={[s * 7.6, 0.16, 0]} receiveShadow><planeGeometry args={[3.4, 74]} /><meshStandardMaterial {...surface("pavement", [0.85, 18.5])} roughness={0.95} /></mesh>)}
+    {Array.from({ length: 18 }, (_, n) => <mesh key={`ln${n}`} rotation-x={-Math.PI / 2} position={[0, 0.02, -34 + n * 4]}><planeGeometry args={[0.14, 2]} /><meshStandardMaterial color="#e8e2c8" roughness={0.6} /></mesh>)}
     {[-1, 1].map((s) => <Box key={s} position={[s * 5.8, 0.12, 0]} size={[0.35, 0.24, 74]} color="#bec0b6" />)}
     {BUILDING_SLOTS.map(([x, z, rot], n) => <group key={n} position={[x, 0, z]} rotation-y={rot}>
       <ModelBoundary fallback={<Box position={[0, 5, 0]} size={[12, 10, 10]} color="#919a96" />}><Suspense fallback={null}><Model name="building" height={10} /></Suspense></ModelBoundary>

@@ -45,6 +45,7 @@ export default function HUD() {
               Téléphone{s.phonePaired ? " (relié)" : ""}
             </button>
           )}
+          <button aria-pressed={s.settings.quality !== "low"} onClick={() => useStore.setState((x) => ({ settings: { ...x.settings, quality: x.settings.quality === "low" ? "high" : "low", qualityLocked: true } }))}>{s.settings.quality === "low" ? "Graphismes : légers" : "Graphismes : réalistes"}</button>
           <button onClick={() => useStore.setState((x) => ({ showHelp: !x.showHelp }))}>Aide (H)</button>
           <button onClick={() => { leave(); document.exitPointerLock?.(); useStore.setState({ screen: "lobby" }); }}>Quitter</button>
         </div>

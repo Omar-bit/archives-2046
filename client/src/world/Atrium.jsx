@@ -3,7 +3,8 @@
 // Also the place where the hero first appears (intro cinematic) and where physics props wait.
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Text } from "@react-three/drei";
+import { Text, MeshReflectorMaterial } from "@react-three/drei";
+import { surface } from "./textures.js";
 import * as THREE from "three";
 import { LAYOUT } from "@shared/game.js";
 import { MUSEUM } from "@shared/museum.js";
@@ -16,8 +17,8 @@ export const ATRIUM = { halfW: 15, depth: 22, height: 11, doorW: 5, doorH: 5 };
 const { halfW: HW, depth: AD, height: AH, doorW: DW, doorH: DH } = ATRIUM;
 const T = LAYOUT.wallT;
 
-const wall = new THREE.MeshStandardMaterial({ color: "#121827", roughness: 0.8, metalness: 0.15 });
-const floor = new THREE.MeshStandardMaterial({ color: "#0b0f1a", roughness: 0.25, metalness: 0.55 });
+const wall = new THREE.MeshStandardMaterial({ ...surface("concrete", [5, 2]), color: "#7d869a", roughness: 0.95, metalness: 0.05 });
+const floor = new THREE.MeshStandardMaterial({ ...surface("tiles", [7.5, 5.5]), color: "#8f99ad", roughness: 0.35, metalness: 0.35, bumpScale: 0.25 });
 const trim = new THREE.MeshStandardMaterial({ color: "#22d3ee", emissive: "#22d3ee", emissiveIntensity: 1.6, toneMapped: false });
 
 export default function Atrium() {
@@ -25,7 +26,7 @@ export default function Atrium() {
   return (
     <group>
       {/* floor with a glowing compass rose, ceiling */}
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0, AD / 2]} material={floor} receiveShadow><planeGeometry args={[HW * 2, AD]} /></mesh>
+      <AtriumFloor />
       <mesh rotation-x={Math.PI / 2} position={[0, AH, AD / 2]}><planeGeometry args={[HW * 2, AD]} /><meshStandardMaterial color="#080b14" /></mesh>
       {[2.6, 4.2, 5.4].map((r, i) => (
         <mesh key={r} rotation-x={-Math.PI / 2} position={[0, 0.012 + i * 0.001, 9]}>
@@ -62,6 +63,19 @@ export default function Atrium() {
       <pointLight position={[0, 4, 19]} color="#a78bfa" intensity={14} distance={16} />
       <AtriumProps />
     </group>
+  );
+}
+
+// Polished stone floor: real mirror-like reflections in high quality, plain PBR otherwise
+function AtriumFloor() {
+  const high = useStore((s) => s.settings.quality !== "low");
+  const tiles = useMemo(() => surface("tiles", [7.5, 5.5]), []);
+  return (
+    <mesh rotation-x={-Math.PI / 2} position={[0, 0, AD / 2]} receiveShadow material={high ? undefined : floor}>
+      <planeGeometry args={[HW * 2, AD]} />
+      {high && <MeshReflectorMaterial {...tiles} color="#8f99ad" blur={[400, 120]} resolution={512} mixBlur={1} mixStrength={2.2} mixContrast={1}
+        roughness={0.4} metalness={0.4} depthScale={1.1} minDepthThreshold={0.4} maxDepthThreshold={1.4} mirror={0.6} />}
+    </mesh>
   );
 }
 
@@ -140,7 +154,7 @@ function OracleEye() {
 
 // Soft volumetric shafts from the skylights
 function Shafts() {
-  const mat = useMemo(() => new THREE.MeshBasicMaterial({ color: "#bae6fd", transparent: true, opacity: 0.05, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }), []);
+  const mat = useMemo(() => new THREE.MeshBasicMaterial({ color: "#bae6fd", transparent: true, opacity: 0.035, depthWrite: false, fog: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }), []);
   return [[-7, 6], [7, 6], [-7, 16], [7, 16]].map(([x, z]) => (
     <mesh key={`${x}${z}`} position={[x, AH / 2, z]} rotation-z={x > 0 ? -0.18 : 0.18} material={mat}>
       <cylinderGeometry args={[0.9, 2.2, AH, 16, 1, true]} />
