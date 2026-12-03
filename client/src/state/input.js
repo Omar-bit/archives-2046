@@ -1,0 +1,14 @@
+// Mutable input state shared by keyboard, mouse, touch joystick and the Player.
+// Kept outside React/zustand on purpose: it changes every frame.
+export const input = {
+  keys: new Set(),
+  lookDX: 0,      // accumulated look deltas (px), consumed each frame
+  lookDY: 0,
+  joyX: 0,        // virtual joystick (-1..1)
+  joyY: 0,
+  interact: false, // one-shot
+  respawn: false   // one-shot: back to the entrance (game restart)
+};
+
+// Remote players' transforms (written by the network layer, read in useFrame)
+export const remoteTransforms = new Map(); // id -> { x, z, yaw, room }

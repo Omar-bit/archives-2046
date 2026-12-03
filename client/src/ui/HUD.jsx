@@ -1,0 +1,127 @@
+import { useEffect, useRef } from "react";
+import { MUSEUM, ENDINGS } from "@shared/museum.js";
+import { ROOM_COUNT } from "@shared/game.js";
+import { useStore } from "../state/store.js";
+import { input } from "../state/input.js";
+import { leave } from "../net/net.js";
+
+const PHASE = { PAST: "Le passé", COLLAPSE: "⚠ 2033 — Effondrement", RESCUE: "Sauvetage", ENDING: "2046" };
+
+export default function HUD() {
+  const s = useStore();
+  const room = MUSEUM.rooms[s.currentRoom];
+  const restoredCount = s.game.rooms.filter((r) => r.restored).length;
+  const t = s.nearTarget;
+
+  return (
+    <div className="hud">
+      <div className="hud-top-left panel">
+        <div className="era" style={{ color: room.color }}>{room.era}</div>
+        <div className="room-name">{room.name}</div>
+        <div className={`phase ${s.game.phase === "COLLAPSE" || s.game.phase === "RESCUE" ? "danger" : ""}`}>
+          {s.game.ending ? `2046 : ${ENDINGS[s.game.ending].title}` : PHASE[s.game.phase]}
+        </div>
+        <div className="progress" aria-label={`Mémoires restaurées : ${restoredCount} sur ${ROOM_COUNT - 1}`}>
+          {Array.from({ length: ROOM_COUNT - 1 }, (_, i) => (
+            <span key={i} className={s.game.rooms[i].restored ? "on" : ""} style={{ "--c": MUSEUM.rooms[i].color }} />
+          ))}
+        </div>
+      </div>
+
+      <div className="hud-top-right panel">
+        {s.mode === "online"
+          ? <><div>Salle <b className="code">{s.roomCode}</b>{!s.connected && <span className="danger"> · déconnecté</span>}</div>
+              <div className="muted">{Object.values(s.players).map((p) => p.name).join(", ")}</div></>
+          : <div>Mode solo</div>}
+        <div className="hud-buttons">
+          {s.game.ending && <button onClick={() => useStore.setState({ endingOpen: true })}>Votre 2046</button>}
+          <button onClick={() => useStore.setState((x) => ({ showHelp: !x.showHelp }))}>Aide (H)</button>
+          <button onClick={() => { leave(); document.exitPointerLock?.(); useStore.setState({ screen: "lobby" }); }}>Quitter</button>
+        </div>
+      </div>
+
+      <div className="crosshair" aria-hidden />
+
+      {t && !s.plaque && !s.game.pendingBeat && !s.endingOpen && (
+        <div className="prompt" role="status">
+          <kbd>E</kbd> {t.type === "exhibit" ? `Lire : ${t.exhibit.title}` : "Restaurer le noyau de mémoire"}
+          <button className="touch-only" onClick={() => (input.interact = true)}>Interagir</button>
+        </div>
+      )}
+
+      {s.caption && (
+        <div className={`caption ${s.caption.speaker === "ORACLE" ? "oracle" : ""} ${s.caption.speaker === "Épilogue" ? "epilogue" : ""}`} role="status" aria-live="polite">
+          <span className="speaker">{s.caption.speaker}</span> {s.caption.text}
+        </div>
+      )}
+
+      {s.toast && <div className="toast" role="status">{s.toast}</div>}
+      {s.alert > 0.5 && <div className="alert-overlay" aria-hidden />}
+
+      {s.showHelp && (
+        <div className="help panel">
+          <h2>Commandes</h2>
+          <ul>
+            <li><kbd>Z Q S D</kbd> / <kbd>W A S D</kbd> / flèches : se déplacer</li>
+            <li>Souris (clic pour verrouiller) ou <kbd>←</kbd><kbd>→</kbd> : regarder</li>
+            <li><kbd>Maj</kbd> : courir · <kbd>E</kbd> / <kbd>Entrée</kbd> : interagir</li>
+            <li>Mobile : joystick à gauche, glisser à droite pour regarder</li>
+          </ul>
+          <p>Restaurez le noyau de mémoire de chaque salle, puis faites un choix : il ouvre la porte suivante et façonne votre 2046.</p>
+        </div>
+      )}
+
+      <TouchControls />
+    </div>
+  );
+}
+
+function TouchControls() {
+  const base = useRef(), knob = useRef();
+  useEffect(() => {
+    let joyId = null, lookId = null, ox = 0, oy = 0, lx = 0, ly = 0;
+    const start = (e) => {
+      for (const tch of e.changedTouches) {
+        if (tch.target.closest("button, .panel, .plaque")) continue;
+        if (tch.clientX < window.innerWidth / 2 && joyId === null) {
+          joyId = tch.identifier; ox = tch.clientX; oy = tch.clientY;
+          base.current.style.cssText = `display:block;left:${ox - 50}px;top:${oy - 50}px`;
+        } else if (lookId === null) { lookId = tch.identifier; lx = tch.clientX; ly = tch.clientY; }
+      }
+    };
+    const move = (e) => {
+      for (const tch of e.changedTouches) {
+        if (tch.identifier === joyId) {
+          let dx = tch.clientX - ox, dy = tch.clientY - oy;
+          const d = Math.hypot(dx, dy), m = 45;
+          if (d > m) { dx = dx / d * m; dy = dy / d * m; }
+          input.joyX = dx / m; input.joyY = dy / m;
+          knob.current.style.transform = `translate(${dx}px, ${dy}px)`;
+        } else if (tch.identifier === lookId) {
+          input.lookDX += (tch.clientX - lx) * 1.6; input.lookDY += (tch.clientY - ly) * 1.6;
+          lx = tch.clientX; ly = tch.clientY;
+        }
+      }
+    };
+    const end = (e) => {
+      for (const tch of e.changedTouches) {
+        if (tch.identifier === joyId) {
+          joyId = null; input.joyX = input.joyY = 0;
+          base.current.style.display = "none"; knob.current.style.transform = "";
+        }
+        if (tch.identifier === lookId) lookId = null;
+      }
+    };
+    window.addEventListener("touchstart", start, { passive: true });
+    window.addEventListener("touchmove", move, { passive: true });
+    window.addEventListener("touchend", end);
+    window.addEventListener("touchcancel", end);
+    return () => {
+      window.removeEventListener("touchstart", start);
+      window.removeEventListener("touchmove", move);
+      window.removeEventListener("touchend", end);
+      window.removeEventListener("touchcancel", end);
+    };
+  }, []);
+  return <div ref={base} className="joy-base"><div ref={knob} className="joy-knob" /></div>;
+}

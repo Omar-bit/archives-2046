@@ -1,0 +1,30 @@
+import { lazy, Suspense } from "react";
+import { useStore } from "./state/store.js";
+import Lobby from "./ui/Lobby.jsx";
+import AccessibleVisit from "./ui/AccessibleVisit.jsx";
+import HUD from "./ui/HUD.jsx";
+import Plaque from "./ui/Plaque.jsx";
+import ChoiceModal from "./ui/ChoiceModal.jsx";
+import EndingPanel from "./ui/EndingPanel.jsx";
+
+const Scene = lazy(() => import("./world/Scene.jsx")); // keep the 3D bundle out of the lobby/visit
+
+export default function App() {
+  const screen = useStore((s) => s.screen);
+  const reduced = useStore((s) => s.settings.reducedMotion);
+  return (
+    <div className={reduced ? "reduced-motion" : ""}>
+      {screen === "lobby" && <Lobby />}
+      {screen === "visit" && <AccessibleVisit />}
+      {screen === "game" && (
+        <div className="game">
+          <Suspense fallback={<div className="loading">Chargement des souvenirs…</div>}><Scene /></Suspense>
+          <HUD />
+          <Plaque />
+          <ChoiceModal />
+          <EndingPanel />
+        </div>
+      )}
+    </div>
+  );
+}
