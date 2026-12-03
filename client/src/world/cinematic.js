@@ -87,6 +87,21 @@ const DEFS = {
       cues: [[0, () => sfx("whoosh")], [1.2, () => sfx("impact", { vol: 0.5 })]]
     };
   },
+  // The Tunisian stopover: from the open sea, over the beach, up to the white-and-blue village
+  tunisia() {
+    const w = (x, y, z) => v(x, y, 400 + z);
+    return {
+      dur: 10,
+      shots: [
+        { t: 0, pos: w(10, 14, 70), look: w(0, 3, 0), fov: 50 },
+        { t: 3.5, pos: w(-18, 5, 20), look: w(-26, 2, 10), fov: 55 },
+        { t: 7, pos: w(8, 6, 4), look: w(0, 3, -20), fov: 58 },
+        { t: 10, pos: w(0, 2.9, -2.5), look: w(0, 1.5, 8), fov: 70 }
+      ],
+      cards: cards([[0.5, "ESCALE EN MÉDITERRANÉE", "kicker"], [1.2, "SIDI BOU SAÏD", "title"], [4, "Ahla w sahla ! Le village blanc et bleu, la plage, la mer."], [7.2, "Ici, pas de quiz : nagez, sauvez, plongez, cueillez le jasmin.", "line"]]),
+      cues: [[0, () => sfx("whoosh")], [1.2, () => sfx("impact", { vol: 0.5 })]]
+    };
+  },
   // ORACLE notices the Archivist: back to the atrium, its eye opens
   awaken() {
     return {
@@ -102,7 +117,7 @@ const DEFS = {
       eye: true
     };
   },
-  portal({ era, from, look }) {
+  portal({ era, from, look, tn }) {
     const e = EXPEDITIONS[era], to = look.clone();
     return {
       dur: 2.4,
@@ -111,7 +126,7 @@ const DEFS = {
         { t: 1.6, pos: to.clone().add(v(0, 0, 1.2)), look: to.clone().add(v(0, 0, -3)), fov: 110 },
         { t: 2.4, pos: to.clone().add(v(0, 0, 0.2)), look: to.clone().add(v(0, 0, -3)), fov: 120 }
       ],
-      cards: cards([[0.5, e.year, "kicker"], [0.8, e.title, "title"]]),
+      cards: cards(tn ? [[0.5, "ESCALE", "kicker"], [0.8, "Sidi Bou Saïd, Tunisie", "title"]] : [[0.5, e.year, "kicker"], [0.8, e.title, "title"]]),
       cues: [[0, () => sfx("portal")]],
       flash: 1.5
     };

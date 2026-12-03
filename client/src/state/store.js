@@ -38,6 +38,8 @@ export const useStore = create((set, get) => ({
 
   // local UI state
   currentRoom: 0,
+  escale: false,              // Tunisian seaside stopover (client-only level)
+  tnObjective: null, tnFact: null,
   expedition: null,           // index of the era being lived (outside the museum), or null
   encounter: null,
   cinematic: null,            // { id, cards, dur, start, flash } while a cinematic plays

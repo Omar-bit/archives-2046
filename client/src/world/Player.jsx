@@ -15,6 +15,7 @@ import { sfx, setListener } from "../audio/sfx.js";
 import { stepPhysics, setPhysicsColliders, rayBodies, impulse } from "./Physics.jsx";
 import { award, discover } from "../game/progress.js";
 import { ERA_REELS } from "../game/footage.js";
+import { place } from "./place.js";
 import { cine, camFx, playCinematic, endCinematic, sampleShot } from "./cinematic.js";
 import { targets, beamFx, playerPos } from "./targets.js";
 import { EXPEDITIONS, expeditionPoint } from "@shared/expeditions.js";
@@ -108,12 +109,13 @@ export default function Player() {
       lastEra.current = undefined;
     }
 
-    if (lastEra.current !== state.expedition) {
+    const where = state.escale ? "tn" : state.expedition;
+    if (lastEra.current !== where) {
       const previous = lastEra.current;
       const first = previous === undefined;
-      lastEra.current = state.expedition;
-      if (!(first && state.expedition == null)) {
-        const spawn = state.expedition == null ? [-3, roomCenterZ(previous ?? state.currentRoom) + 11] /* beside the portal */ : expeditionPoint(state.expedition, [0, 22]);
+      lastEra.current = where;
+      if (!(first && where == null)) {
+        const spawn = state.escale ? [0, 394] : previous === "tn" ? [-8, 12] /* back by the Tunisia arch */ : state.expedition == null ? [-3, roomCenterZ(previous ?? state.currentRoom) + 11] /* beside the portal */ : expeditionPoint(state.expedition, [0, 22]);
         p.x = spawn[0]; p.z = spawn[1];
       }
       m.y = 0; m.vy = 0;
@@ -123,9 +125,9 @@ export default function Player() {
     }
 
     // Rebuild colliders only when doors change
-    const key = `${state.expedition}:${state.game.doors.join()}`;
+    const key = `${where}:${state.game.doors.join()}:${!!place.colliders}`;
     if (colliders.current.key !== key) {
-      colliders.current = { key, list: state.expedition == null ? buildColliders(state.game.doors) : expeditionColliders(state.expedition) };
+      colliders.current = { key, list: state.escale ? (place.colliders || []) : state.expedition == null ? buildColliders(state.game.doors) : expeditionColliders(state.expedition) };
       setPhysicsColliders(colliders.current.list);
     }
     const list = colliders.current.list;
@@ -157,11 +159,12 @@ export default function Player() {
     const len = Math.hypot(f, s);
     if (len > 1) { f /= len; s /= len; }
     const running = k.has("ShiftLeft") || k.has("ShiftRight");
-    const speed = (running ? RUN : WALK) * (m.grounded ? 1 : 0.85);
+    const swimming = m.swim;
+    const speed = swimming ? (running ? 5.2 : 3.4) : (running ? RUN : WALK) * (m.grounded ? 1 : 0.85);
     const sin = Math.sin(yaw.current), cos = Math.cos(yaw.current);
     // momentum: accelerate toward the wanted velocity (snappier on the ground than in the air)
     const wantX = (-sin * f + cos * s) * speed, wantZ = (-cos * f - sin * s) * speed;
-    const accel = m.grounded ? 14 : 4;
+    const accel = swimming ? 3 : m.grounded ? 14 : 4;
     m.vx += (wantX - m.vx) * Math.min(1, accel * dt);
     m.vz += (wantZ - m.vz) * Math.min(1, accel * dt);
     // knockback (drone hits, explosions)
@@ -177,13 +180,26 @@ export default function Player() {
     // jump + gravity + landing on furniture
     if (input.jump) {
       input.jump = false;
-      if (m.grounded && !blocked && playing) { m.vy = JUMP; m.grounded = false; sfx("jump", { vol: 0.6 }); }
+      if (m.swim && !blocked && playing) { // swimming: a strong stroke forward
+        m.vx += -sin * 4; m.vz += -cos * 4; sfx("whoosh", { vol: 0.35, pitch: 1.6 });
+      } else if (m.grounded && !blocked && playing) { m.vy = JUMP; m.grounded = false; sfx("jump", { vol: 0.6 }); }
     }
-    let ground = 0;
+    let ground = place.terrain && state.escale ? place.terrain(p.x, p.z) : 0;
     for (const c of list) {
       if (c.h > 3 || c.h > m.y + 0.45) continue;
       if (p.x > c.minX - 0.2 && p.x < c.maxX + 0.2 && p.z > c.minZ - 0.2 && p.z < c.maxZ + 0.2) ground = Math.max(ground, c.h);
     }
+    // water: deep enough → swim at the surface (buoyancy), splash on entry
+    const deep = place.water != null && state.escale && ground < place.water - 1.1;
+    if (deep && m.y <= place.water - 0.95) {
+      if (!m.swim) { m.swim = true; sfx("impact", { vol: Math.min(1, 0.3 + Math.abs(m.vy) * 0.08), pitch: 0.6 }); sfx("whoosh", { pitch: 0.5 }); if (m.vy < -7) { camFx.shake = 0.4; place.onDive?.(-m.vy); } }
+      const float = place.water - 1.15;
+      m.vy += (float - m.y) * 30 * dt; m.vy *= Math.max(0, 1 - 6 * dt);
+      m.y += m.vy * dt;
+      m.grounded = true;
+    } else {
+      if (m.swim && !deep) m.swim = false;
+      if (m.swim && m.y > place.water - 0.5) m.swim = false;
     m.vy -= GRAVITY * dt;
     m.y += m.vy * dt;
     if (m.y <= ground) {
@@ -194,6 +210,7 @@ export default function Player() {
       }
       m.y = ground; m.vy = 0; m.grounded = true;
     } else if (m.y > ground + 0.05) m.grounded = false;
+    }
     m.land = Math.max(0, m.land - dt * 4);
     playerPos.x = p.x; playerPos.z = p.z; playerPos.y = m.y;
     setListener(p.x, p.z);
@@ -212,7 +229,7 @@ export default function Player() {
     if (avatar.current) {
       avatar.current.position.set(p.x, m.y, p.z);
       avatar.current.rotation.y = yaw.current;
-      animateBody(avatar.current, { t: performance.now() / 1000, phase: walkT.current, move, run, air: !m.grounded, vy: m.vy, recoil: m.recoil, land: m.land, reduced });
+      animateBody(avatar.current, { t: performance.now() / 1000, phase: walkT.current, move, run, air: !m.grounded && !m.swim, vy: m.vy, recoil: m.recoil, land: m.land, reduced, swim: m.swim });
     }
 
     // physics props: the player shoves them, they tumble and settle
@@ -242,7 +259,7 @@ export default function Player() {
       tmp.normalize();
       const clear = Math.max(0.35, segmentClear(head.x, head.y, head.z, tmp.x, tmp.y, tmp.z, want, list, 0.15) - 0.2);
       camera.position.copy(head).addScaledVector(tmp, Math.min(want, clear));
-      const ceil = state.expedition == null ? (p.z > 0 ? 11 : LAYOUT.roomH) - 0.25 : 20;
+      const ceil = state.escale ? 30 : state.expedition == null ? (p.z > 0 ? 11 : LAYOUT.roomH) - 0.25 : 20;
       camera.position.y = Math.max(0.35, Math.min(ceil, camera.position.y));
       camTarget.copy(head).addScaledVector(dir, 12).addScaledVector(right, SHOULDER * 0.6);
       camera.lookAt(camTarget);
@@ -267,14 +284,14 @@ export default function Player() {
     }
 
     // Room tracking
-    const room = state.expedition ?? roomIndexAtZ(p.z);
+    const room = state.escale ? 0 : state.expedition ?? roomIndexAtZ(p.z);
     if (room !== roomRef.current) {
       roomRef.current = room;
       useStore.setState({ currentRoom: room });
       onEnterRoom(room);
     }
     for (const hook of frameHooks) hook(p, room, state);
-    if (state.expedition == null) localTick(p.x, p.z, room);
+    if (state.expedition == null && !state.escale) localTick(p.x, p.z, room);
 
     // What the beam would hit (crosshair ray from the camera, with aim assist)
     camera.getWorldDirection(tmp);
@@ -324,7 +341,8 @@ export default function Player() {
     }
 
     // Find what the player stands near / faces (E to interact)
-    const target = !playing ? null : state.expedition == null ? findTarget(p, yaw.current, room, state.game) : expeditionTarget(p, state.expedition, yaw.current);
+    const target = !playing ? null : state.escale ? place.targets?.(p, yaw.current) ?? null
+      : state.expedition == null ? (atriumTarget(p) || findTarget(p, yaw.current, room, state.game)) : expeditionTarget(p, state.expedition, yaw.current);
     const prev = state.nearTarget;
     const tk = (t) => (t ? `${t.type}:${t.id}` : null);
     if (tk(prev) !== tk(target)) useStore.setState({ nearTarget: target });
@@ -332,6 +350,7 @@ export default function Player() {
     if (input.interact) {
       input.interact = false;
       if (blocked || !playing) { /* a modal or a cinematic owns the keyboard */ }
+      else if (target?.act) { target.act(); }
       else if (target?.type === "encounter") {
         document.exitPointerLock?.();
         sfx("click");
@@ -379,7 +398,7 @@ export default function Player() {
 }
 
 // Any modal that should freeze movement and interaction
-export const uiBlocking = (s) => !!(s.cinematic || s.reel || s.discovery || s.showJournal || s.encounter || s.plaque || s.game.pendingBeat || s.endingOpen || s.puzzlePanel != null);
+export const uiBlocking = (s) => !!(s.cinematic || s.reel || s.discovery || s.showJournal || s.encounter || s.plaque || s.game.pendingBeat || s.endingOpen || s.puzzlePanel != null || s.tnFact);
 
 // Ray from the camera; direct hits win, else the target closest to the crosshair within the cone.
 // The beam must also reach the target from the device without passing through a wall/prop.
@@ -441,4 +460,17 @@ function findTarget(p, yaw, room, game) {
     consider(kx, kz, 3.2, { type: "panel", id: "keypad", roomIndex: room, label: "Utiliser le clavier du décodeur" });
   }
   return best;
+}
+
+// The arch to the Tunisian seaside, in the atrium
+function atriumTarget(p) {
+  if (p.z < 0) return null;
+  const d = Math.hypot(p.x + 12.5, p.z - 12);
+  return d < 3 ? { type: "escale", id: "escale", label: "Escale en Tunisie : Sidi Bou Saïd", act: () => {
+    document.exitPointerLock?.();
+    playCinematic("portal", { era: 0, from: new THREE.Vector3(-8, 2.3, 12), look: new THREE.Vector3(-12.5, 1.7, 12), tn: true }, () => {
+      useStore.setState({ escale: true });
+      playCinematic("tunisia", {});
+    });
+  } } : null;
 }

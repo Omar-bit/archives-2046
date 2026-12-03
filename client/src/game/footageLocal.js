@@ -1,0 +1,20 @@
+// Generated: archive files bundled in public/media (served locally, no network needed).
+export const LOCAL_MEDIA = new Set([
+  "Amateur_radio_field_day_station_geograph.org.uk_280287.jpg",
+  "BBH_gravitational_lensing_of_gw150914.webm",
+  "CERN_ATLAS_Detector.jpg",
+  "Entrance_to_Svalbard_Global_Seed_Vault_in_2008.jpg",
+  "Fabiola_Gianotti_Royal_Society.jpg",
+  "Francois_Englert_and_Peter_Higgs.jpg",
+  "HiRISE_image_of_MSL_during_EDL.png",
+  "Kip_Thorne_at_Caltech.jpg",
+  "LIGO_Hanford_aerial_05.jpg",
+  "MRO_sees_Curiosity_landing.jpg",
+  "Nokia_Lumia_610_01.JPG",
+  "Photo_of_the_Week_July_6_2012_7652236802_.jpg",
+  "Pluto_in_True_Color_High_Res.jpg",
+  "Repair_Cafe_by_Ilvy_Njiokiktjien.jpg",
+  "Secretary_Kerry_Joins_Plenary_Session_of_the_COP21_Climate_Change_Conference_23581886671_.jpg",
+  "The_Sound_of_Two_Black_Holes_Colliding.webm",
+  "Views_of_the_LHC_tunnel_sector_3_4_tirage_2.jpg",
+]);

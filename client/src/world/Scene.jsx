@@ -14,6 +14,7 @@ import Atrium from "./Atrium.jsx";
 import Echoes from "./Echoes.jsx";
 import { useStore } from "../state/store.js";
 import Expedition, { EraPortals } from "./Expedition.jsx";
+import Tunisia from "./Tunisia.jsx";
 import { EXPEDITIONS } from "@shared/expeditions.js";
 
 function AlertLight() {
@@ -22,9 +23,11 @@ function AlertLight() {
 }
 
 export default function Scene() {
-  const era = useStore((s) => s.expedition);
+  const era0 = useStore((s) => s.expedition);
+  const escale = useStore((s) => s.escale);
+  const era = escale ? -1 : era0;
   const high = useStore((s) => s.settings.quality !== "low");
-  const sky = era == null ? "#05070d" : EXPEDITIONS[era].sky;
+  const sky = era == null ? "#05070d" : era < 0 ? "#bfe3f7" : EXPEDITIONS[era].sky;
   return (
     <Canvas
       shadows="soft"
@@ -34,7 +37,7 @@ export default function Scene() {
       aria-label="Musée en 3D — utilisez la visite accessible pour une version texte"
     >
       <color attach="background" args={[sky]} />
-      <fog attach="fog" args={[sky, era == null ? 22 : 55, era == null ? 60 : 115]} />
+      <fog attach="fog" args={[sky, era == null ? 22 : era < 0 ? 90 : 55, era == null ? 60 : era < 0 ? 158 : 115]} />
       <hemisphereLight args={["#cbd5e1", "#1e293b", era == null ? 0.7 : 0.5]} />
       {/* image-based lighting (procedural, no download): reflections on metal, glass, polished stone */}
       <Environment resolution={256} frames={1} environmentIntensity={era == null ? 0.45 : 0.9}>
@@ -45,7 +48,7 @@ export default function Scene() {
       </Environment>
       <AlertLight />
       <Suspense fallback={null}>
-        {era == null ? <><Atrium /><Museum /><Props /><Puzzles /><EraPortals /><Guide /></> : <Expedition era={era} />}
+        {era == null ? <><Atrium /><Museum /><Props /><Puzzles /><EraPortals /><Guide /></> : era < 0 ? <Tunisia /> : <Expedition era={era} />}
         <Echoes />
         <Beam />
         <RemotePlayers />

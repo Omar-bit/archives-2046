@@ -1,13 +1,18 @@
 // Real archive footage: photos and films of the actual events, all from Wikimedia Commons
 // under public domain or Creative Commons licences (author and licence are always shown).
-// Streamed from Wikimedia at play time; if offline, the game simply skips them.
+// Bundled in public/media (falls back to streaming from Wikimedia for any missing file).
 // 2030 and 2034 are imagined eras: their images are real present-day examples of the ideas.
 
 import { FOOTAGE_URLS } from "./footageUrls.js";
+import { LOCAL_MEDIA } from "./footageLocal.js";
+
+export const localName = (f) => f.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9.]+/g, "_");
 
 const FILE = "https://commons.wikimedia.org/wiki/Special:FilePath/";
 // Direct upload.wikimedia.org URL (CORS-enabled, usable as a WebGL texture), ~960px or ~1920px
 export const mediaUrl = (file, width) => {
+  const local = localName(file);
+  if (LOCAL_MEDIA.has(local)) return `/media/${local}`; // bundled copy
   const u = FOOTAGE_URLS[file];
   if (u) return u.length === 1 ? u[0] : u[width && width > 1000 ? 1 : 0];
   return `${FILE}${encodeURIComponent(file)}${width ? `?width=${width}` : ""}`;

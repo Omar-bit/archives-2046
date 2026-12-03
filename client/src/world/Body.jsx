@@ -162,4 +162,18 @@ export function animateBody(root, s) {
     p.gunRing2.rotation.y -= 0.07 + s.recoil * 0.6;
   }
   p.muzzleGlow.scale.setScalar(1 + s.recoil * 3);
+  // swimming: body nearly flat, front-crawl arms, flutter kick (overrides the walk pose)
+  p.rig.rotation.x = THREE.MathUtils.lerp(p.rig.rotation.x, s.swim ? -1.25 : 0, 0.15);
+  if (s.swim) {
+    const st = r ? 0 : s.t * (s.move > 0.1 ? 4.2 : 1.6);
+    p.rig.position.y = 0.95 + (r ? 0 : Math.sin(st * 2) * 0.04);
+    p.armL.rotation.x = -Math.PI + ((st % (Math.PI * 2)) / (Math.PI * 2)) * Math.PI * 2;
+    p.armR.rotation.x = -Math.PI + (((st + Math.PI) % (Math.PI * 2)) / (Math.PI * 2)) * Math.PI * 2;
+    p.foreL.rotation.x = p.foreR.rotation.x = -0.2;
+    for (const [side, sign] of [["L", 1], ["R", -1]]) {
+      p[`thigh${side}`].rotation.x = sign * Math.sin(st * 3) * 0.35;
+      p[`shin${side}`].rotation.x = 0.15;
+    }
+    p.head.rotation.x = -0.9;
+  }
 }

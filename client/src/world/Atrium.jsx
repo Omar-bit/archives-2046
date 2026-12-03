@@ -12,6 +12,7 @@ import { useStore } from "../state/store.js";
 import { FONT_TITLE, FONT_BODY } from "./Museum.jsx";
 import { PhysBody } from "./Physics.jsx";
 import { playerPos } from "./targets.js";
+import { TunisianFlag } from "./Tunisia.jsx";
 
 export const ATRIUM = { halfW: 15, depth: 22, height: 11, doorW: 5, doorH: 5 };
 const { halfW: HW, depth: AD, height: AH, doorW: DW, doorH: DH } = ATRIUM;
@@ -25,6 +26,14 @@ export default function Atrium() {
   const segW = HW - DW / 2;
   return (
     <group>
+      {/* the Tunisian arch: a stopover by the sea (E to step through) */}
+      <group position={[-12.5, 0, 12]} rotation-y={Math.PI / 2}>
+        {[-1.3, 1.3].map((x) => <mesh key={x} position={[x, 1.4, 0]}><boxGeometry args={[0.5, 2.8, 0.5]} /><meshStandardMaterial color="#f8f6f1" /></mesh>)}
+        <mesh position={[0, 2.8, 0]}><torusGeometry args={[1.3, 0.25, 10, 32, Math.PI]} /><meshStandardMaterial color="#e70013" /></mesh>
+        <mesh position={[0, 1.6, -0.05]}><planeGeometry args={[2.1, 3.2]} /><meshStandardMaterial color="#38bdf8" emissive="#0ea5e9" emissiveIntensity={1.4} transparent opacity={0.6} /></mesh>
+        <Text font={FONT_TITLE} position={[0, 4.6, 0.1]} fontSize={0.3} color="#fff" outlineWidth={0.02} outlineColor="#e70013">ESCALE EN TUNISIE</Text>
+        <TunisianFlag position={[2.2, -0.2, 0]} scale={0.55} />
+      </group>
       {/* floor with a glowing compass rose, ceiling */}
       <AtriumFloor />
       <mesh rotation-x={Math.PI / 2} position={[0, AH, AD / 2]}><planeGeometry args={[HW * 2, AD]} /><meshStandardMaterial color="#080b14" /></mesh>

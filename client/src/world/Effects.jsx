@@ -14,10 +14,10 @@ const offset = new THREE.Vector2(0, 0);
 export default function Effects() {
   const sat = useRef(), noise = useRef();
   const high = useStore((s) => s.settings.quality !== "low");
-  const era = useStore((s) => s.expedition);
+  const era = useStore((s) => s.escale ? -1 : s.expedition);
   const cur = useRef(-0.7);
   useFrame(({ clock }, dt) => {
-    const { game, currentRoom, alert, settings, expedition } = useStore.getState();
+    const { game, currentRoom, alert, settings, escale } = useStore.getState(), expedition = escale ? -1 : useStore.getState().expedition;
     // colour comes back as memories are revived; fully once the core is restored
     const exhibits = MUSEUM.rooms[currentRoom]?.exhibits || [];
     const revived = exhibits.length ? exhibits.filter((e) => game.revived[e.id]).length / exhibits.length : 0;

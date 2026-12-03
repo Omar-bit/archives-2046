@@ -17,7 +17,7 @@ export default function HUD() {
 
   return (
     <div className="hud">
-      <div className="hud-top-left panel" style={s.expedition != null ? { display: "none" } : undefined}>
+      <div className="hud-top-left panel" style={s.expedition != null || s.escale ? { display: "none" } : undefined}>
         <div className="era" style={{ color: room.color }}>{room.era}</div>
         <div className="room-name">{room.name}</div>
         <div className={`phase ${s.game.phase === "COLLAPSE" || s.game.phase === "RESCUE" ? "danger" : ""}`}>
@@ -105,6 +105,7 @@ export default function HUD() {
 
       <TouchControls />
       <RunHUD />
+      {s.escale && <TnHUD />}
       <CinematicOverlay />
     </div>
   );
@@ -292,6 +293,27 @@ function RunHUD() {
     </div>
     {b && <div key={b.key} className={`run-banner ${b.style || ""}`} role="status">
       <div className="k">{b.kicker}</div><div className="t">{b.title}</div>{b.sub && <div className="s">{b.sub}</div>}
+    </div>}
+  </>;
+}
+
+// Tunisian stopover: current objective and the fact card (real facts, Esc or button to close)
+function TnHUD() {
+  const obj = useStore((s) => s.tnObjective), f = useStore((s) => s.tnFact);
+  const close = () => useStore.setState({ tnFact: null });
+  useEffect(() => { if (!f) return; const k = (e) => { if (e.key === "Escape" || e.key === "e" || e.key === "E") close(); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [f]);
+  return <>
+    {obj && <div className="panel" role="status" aria-live="polite" style={{ position: "absolute", top: 16, left: 16, maxWidth: 380, borderLeft: "4px solid #e70013" }}>
+      <div style={{ fontSize: 12, letterSpacing: 2, color: "#fca5a5", fontWeight: 700 }}>ESCALE EN TUNISIE</div>
+      <div style={{ marginTop: 4 }}>{obj}</div>
+    </div>}
+    {f && <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={f.title} style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", background: "rgba(5,7,13,.55)", pointerEvents: "auto" }}>
+      <div className="panel" style={{ maxWidth: 520, padding: 24, borderTop: "4px solid #e70013" }}>
+        <div style={{ fontSize: 12, letterSpacing: 2, color: "#fca5a5", fontWeight: 700 }}>DÉCOUVERTE  |  TUNISIE</div>
+        <h2 style={{ margin: "8px 0 12px" }}>{f.title}</h2>
+        <p style={{ lineHeight: 1.55 }}>{f.text}</p>
+        <button autoFocus onClick={close}>Continuer</button>
+      </div>
     </div>}
   </>;
 }

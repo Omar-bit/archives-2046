@@ -17,13 +17,13 @@ const TITLE = "/fonts/orbitron-700.woff";
 export const BUILDING_SLOTS = [[-27, -19, 0], [-27, 5, 0], [27, -19, Math.PI], [27, 5, Math.PI], [-13, -34, 0], [13, -34, 0]];
 
 // A failed optional model must never prevent the level or its interactions from loading.
-class ModelBoundary extends Component {
+export class ModelBoundary extends Component {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
-function Model({ name, height = 1.8, character = false, talking = false }) {
+export function Model({ name, height = 1.8, character = false, talking = false }) {
   const { scene } = useGLTF(`/models/${name}.glb`);
   const { object, scale, offset, bones } = useMemo(() => {
     const object = clone(scene);
@@ -63,7 +63,7 @@ function Model({ name, height = 1.8, character = false, talking = false }) {
   return <group position={offset} scale={scale}><primitive object={object} /></group>;
 }
 
-function FallbackPerson({ color }) {
+export function FallbackPerson({ color }) {
   return <group><mesh position={[0, 1, 0]}><capsuleGeometry args={[0.26, 1, 8, 12]} /><meshStandardMaterial color={color} /></mesh><mesh position={[0, 1.8, 0]}><sphereGeometry args={[0.22, 16, 12]} /><meshStandardMaterial color="#bd9276" /></mesh></group>;
 }
 
