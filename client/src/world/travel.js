@@ -12,6 +12,7 @@ export const DESTINATIONS = [
   { id: "era2", label: "2030 : quartier solaire", sub: "Futur imaginé : réparer, partager, produire", kind: "era", era: 2 },
   { id: "era3", label: "2034 : le refuge", sub: "Futur imaginé : après le grand blackout", kind: "era", era: 3 },
   { id: "tn", label: "Escale : Sidi Bou Saïd", sub: "Nager, sauver, plonger, le jasmin", kind: "escale", cine: "tunisia" },
+  { id: "moon", label: "Escale : la Lune, 20 juillet 1969", sub: "Apollo 11 : premier pas, drapeau, expériences, gravité lunaire", kind: "escale", cine: "moon" },
   { id: "berlin", label: "Escale : Berlin, 9 juillet 2006", sub: "La finale de la Coupe du monde, tirs au but", kind: "escale", cine: "berlin" }
 ];
 

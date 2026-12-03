@@ -117,7 +117,7 @@ export default function Player() {
       const first = previous === undefined;
       lastEra.current = where;
       if (!(first && where == null)) {
-        const spawn = state.escale === "berlin" ? [300, 438] : state.escale ? [0, 394] : previous === "tn" ? [-8, 12] /* back by the Tunisia arch */ : previous === "berlin" ? [-8, 18] /* back by the stadium arch */ : state.expedition == null ? [-3, roomCenterZ(previous ?? state.currentRoom) + 11] /* beside the portal */ : expeditionPoint(state.expedition, [0, 22]);
+        const spawn = state.escale === "moon" ? [600, 402] : previous === "moon" ? [8, 12] /* back by the Moon arch */ : state.escale === "berlin" ? [300, 438] : state.escale ? [0, 394] : previous === "tn" ? [-8, 12] /* back by the Tunisia arch */ : previous === "berlin" ? [-8, 18] /* back by the stadium arch */ : state.expedition == null ? [-3, roomCenterZ(previous ?? state.currentRoom) + 11] /* beside the portal */ : expeditionPoint(state.expedition, [0, 22]);
         p.x = spawn[0]; p.z = spawn[1];
       }
       m.y = 0; m.vy = 0;
@@ -468,6 +468,7 @@ function findTarget(p, yaw, room, game) {
 // The stopover arches in the atrium: Tunisian seaside and the 2006 World Cup final
 export const STOPOVERS = [
   { id: "tn", x: -12.5, z: 12, label: "Escale en Tunisie : Sidi Bou Saïd", card: ["ESCALE", "Sidi Bou Saïd, Tunisie"], cine: "tunisia" },
+  { id: "moon", x: 12.5, z: 12, label: "Escale : Apollo 11, les premiers pas sur la Lune", card: ["20 JUILLET 1969", "Mer de la Tranquillité, Lune"], cine: "moon" },
   { id: "berlin", x: -12.5, z: 20, label: "Escale : la finale de la Coupe du monde 2006", card: ["9 JUILLET 2006", "Berlin, Olympiastadion"], cine: "berlin" }
 ];
 function atriumTarget(p) {
@@ -475,7 +476,7 @@ function atriumTarget(p) {
   const s = STOPOVERS.find((o) => Math.hypot(p.x - o.x, p.z - o.z) < 3);
   return s ? { type: "escale", id: `escale-${s.id}`, label: s.label, act: () => {
     document.exitPointerLock?.();
-    playCinematic("portal", { era: 0, from: new THREE.Vector3(s.x + 4.5, 2.3, s.z), look: new THREE.Vector3(s.x, 1.7, s.z), card: s.card }, () => {
+    playCinematic("portal", { era: 0, from: new THREE.Vector3(s.x + (s.x < 0 ? 4.5 : -4.5), 2.3, s.z), look: new THREE.Vector3(s.x, 1.7, s.z), card: s.card }, () => {
       useStore.setState({ escale: s.id });
       playCinematic(s.cine, {});
     });

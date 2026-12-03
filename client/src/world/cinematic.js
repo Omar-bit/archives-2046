@@ -102,6 +102,21 @@ const DEFS = {
       cues: [[0, () => sfx("whoosh")], [1.2, () => sfx("impact", { vol: 0.5 })]]
     };
   },
+  // Apollo 11: from lunar orbit with the Earth behind, down to Eagle on the dust
+  moon() {
+    const w = (x, y, z) => v(600 + x, y, 400 + z);
+    return {
+      dur: 10,
+      shots: [
+        { t: 0, pos: w(-30, 45, 60), look: w(40, 55, -110), fov: 45 },
+        { t: 3.5, pos: w(-14, 12, 14), look: w(0, 2, -8), fov: 50 },
+        { t: 7, pos: w(6, 3, -1), look: w(0, 2.5, -8), fov: 58 },
+        { t: 10, pos: w(0, 2.9, 5.5), look: w(0, 1.8, -6), fov: 70 }
+      ],
+      cards: cards([[0.5, "20 JUILLET 1969", "kicker"], [1.2, "APOLLO 11", "title"], [4, "« Houston, ici la base de la Tranquillité. L'Aigle s'est posé. »"], [7.2, "Gravité six fois plus faible : sautez ! Suivez l'objectif en haut.", "line"]]),
+      cues: [[0, () => sfx("whoosh")], [4, () => sfx("impact", { vol: 0.4 })]]
+    };
+  },
   // Berlin 2006: over the stadium roof, down into the bowl, onto the pitch
   berlin() {
     const w = (x, y, z) => v(300 + x, y, 400 + z);

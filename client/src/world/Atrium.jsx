@@ -26,6 +26,13 @@ export default function Atrium() {
   const segW = HW - DW / 2;
   return (
     <group>
+      {/* the Moon arch: Apollo 11, 1969 */}
+      <group position={[12.5, 0, 12]} rotation-y={-Math.PI / 2}>
+        {[-1.3, 1.3].map((x) => <mesh key={x} position={[x, 1.4, 0]}><boxGeometry args={[0.5, 2.8, 0.5]} /><meshStandardMaterial color="#e5e7eb" metalness={0.6} /></mesh>)}
+        <mesh position={[0, 2.8, 0]}><torusGeometry args={[1.3, 0.25, 10, 32, Math.PI]} /><meshStandardMaterial color="#d4a017" metalness={0.9} roughness={0.3} /></mesh>
+        <mesh position={[0, 1.6, -0.05]}><planeGeometry args={[2.1, 3.2]} /><meshStandardMaterial color="#0b1020" emissive="#94a3b8" emissiveIntensity={0.6} transparent opacity={0.75} /></mesh>
+        <Text font={FONT_TITLE} position={[0, 4.6, 0.1]} fontSize={0.3} color="#fff" outlineWidth={0.02} outlineColor="#d4a017">APOLLO 11  |  1969</Text>
+      </group>
       {/* the stadium arch: Berlin, World Cup final 2006 */}
       <group position={[-12.5, 0, 20]} rotation-y={Math.PI / 2}>
         {[-1.3, 1.3].map((x) => <mesh key={x} position={[x, 1.4, 0]}><boxGeometry args={[0.5, 2.8, 0.5]} /><meshStandardMaterial color="#e5e7eb" /></mesh>)}
