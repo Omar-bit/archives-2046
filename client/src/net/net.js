@@ -1,12 +1,14 @@
 // Network layer. The rest of the app only calls: startSolo, startOnline, dispatch, sendMove, leave.
 // Solo mode runs the SAME shared reducer locally, so every feature works offline.
 import { io } from "socket.io-client";
-import { applyAction, createGameState, positionActions } from "@shared/game.js";
+import { applyAction, createGameState, positionActions, reachableRoom } from "@shared/game.js";
 import { MUSEUM, BEATS, ENDINGS } from "@shared/museum.js";
 import { scriptedGuide, defaultMood } from "@shared/guide.js";
 import { checkMessage, cleanName } from "@shared/moderation.js";
 import { useStore } from "../state/store.js";
 import { input, remoteTransforms } from "../state/input.js";
+import { EXPEDITIONS } from "@shared/expeditions.js";
+import { playerPos } from "../world/targets.js";
 
 let socket = null;
 let clockOffset = 0; // server clock − local clock (puzzle deadlines are in server time)
@@ -23,19 +25,33 @@ export function serverUrl() {
   return port === "5173" ? `${protocol}//${hostname}:3001` : origin;
 }
 
-export function startSolo(name) {
+const SAVE_KEY = "a2046:expedition:v1";
+export function savedCampaign() {
+  try {
+    const save = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if (save?.version === 1 && save.game?.rooms?.length === 5 && save.game?.expeditions?.length === 4 && save.game?.doors?.length === 4) return save;
+  } catch { /* unavailable storage or invalid save: new game remains available */ }
+  return null;
+}
+export function startSolo(name, resume = false) {
   leave();
   useStore.setState({
     mode: "solo", myId: "solo", roomCode: null, connected: false,
     name, game: createGameState(["solo"]), players: { solo: { name, color: "#38bdf8" } },
     screen: "game", currentRoom: 0, ...FRESH_UI
   });
-  onEnterRoom(0);
+  const saved = resume && savedCampaign();
+  if (saved) {
+    const room = reachableRoom(saved.game);
+    useStore.setState({ game: saved.game, currentRoom: room, expedition: room < 4 ? room : null });
+  }
+  input.respawn = true;
+  onEnterRoom(saved ? reachableRoom(saved.game) : 0);
   loadWall();
 }
 
 // Local UI flags reset at every (re)start
-const FRESH_UI = { wallPosted: false, phonePaired: 0, showDevice: false, puzzlePanel: null, wrongFlash: null, alert: 0, endingOpen: false, epiloguePlayed: false, beatEndsAt: null, plaque: null, visitedRooms: [], guideMood: "warm" };
+const FRESH_UI = { expedition: 0, encounter: null,  wallPosted: false, phonePaired: 0, showDevice: false, puzzlePanel: null, wrongFlash: null, alert: 0, endingOpen: false, epiloguePlayed: false, beatEndsAt: null, plaque: null, visitedRooms: [], guideMood: "warm" };
 
 export function startOnline(name, code = null) {
   leave();
@@ -100,10 +116,11 @@ export function dispatch(action, { trusted = false } = {}) {
     return;
   }
   const game = structuredClone(store.game);
-  const res = applyAction(game, action, "solo", { playerIds: ["solo"], now: Date.now(), trusted });
+  const res = applyAction(game, action, "solo", { playerIds: ["solo"], now: Date.now(), trusted, positions: { solo: [playerPos.x, playerPos.z] } });
   if (!res.ok) return trusted || store.showToast(res.error);
   if (res.quiet && !res.events.length) return;
   useStore.setState({ game });
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ version: 1, game, savedAt: Date.now() })); } catch { /* storage is optional */ }
   for (const e of res.events) handleEvent(e);
 }
 
@@ -138,6 +155,12 @@ function handleEvent(event) {
   const store = useStore.getState();
   const game = store.game;
   switch (event.type) {
+    case "expedition:update":
+    case "expedition:complete": {
+      store.say(event.text, event.speaker);
+      store.showToast(event.type === "expedition:complete" ? "Époque vécue · mission accomplie. Retournez aux archives." : "Objectif validé · progression sauvegardée");
+      break;
+    }
     case "room:restored": {
       const who = store.players[event.by]?.name;
       store.showToast(`Mémoire restaurée : ${MUSEUM.rooms[event.roomIndex].name}${who && event.by !== store.myId ? ` (par ${who})` : ""}`);
@@ -215,6 +238,7 @@ function onPuzzleUpdate(e, store) {
     case "3:start":
       return store.say("Intrusion détectée. Mes drones effaceront ces éclats dans 90 secondes.", "ORACLE", null, { mood: "hostile", source: "script" });
     case "3:drone": return store.showToast(`Drone d'ORACLE neutralisé${by} : l'éclat est libre.`);
+    case "1:round": return store.showToast(`Canal validé ! Nouveau signal : canal ${e.round}/3.`);
     case "3:shard": return store.showToast(`Éclat de mémoire sauvé${by} : ${e.count} / 4`);
     case "3:extend": return store.showToast(`Chrono-dispositif secoué : +10 s (encore ${e.left})`);
   }
@@ -233,6 +257,10 @@ function triggerCollapse() {
 export function onEnterRoom(i) {
   const store = useStore.getState();
   const { game } = store;
+  if (store.expedition != null) {
+    store.say(EXPEDITIONS[store.expedition].intro, "Votre mission");
+    return;
+  }
   const firstVisit = !store.visitedRooms.includes(i);
   if (firstVisit) useStore.setState({ visitedRooms: [...store.visitedRooms, i] });
 

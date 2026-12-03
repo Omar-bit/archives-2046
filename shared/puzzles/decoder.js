@@ -20,6 +20,8 @@ export const decoder = {
       seq: Array.from({ length: LEN }, () => Math.floor(rng() * SYMBOLS.length)),
       input: [],
       viewer: playerIds[0] || "solo",
+      round: 1,
+      rounds: 3,
       errors: 0
     };
   },
@@ -42,7 +44,12 @@ export const decoder = {
       return { ok: true, events: [{ type: "puzzle:update", roomIndex: 1, result: "wrong", by: playerId }] };
     }
     data.input.push(s);
-    return { ok: true, solved: data.input.length === LEN };
+    if (data.input.length < LEN) return { ok: true };
+    if (data.round === data.rounds) return { ok: true, solved: true };
+    data.round++;
+    data.input = [];
+    data.seq = Array.from({ length: LEN }, () => Math.floor(ctx.rng() * SYMBOLS.length));
+    return { ok: true, events: [{ type: "puzzle:update", roomIndex: 1, result: "round", round: data.round }] };
   },
 
   // Hide the sequence from everyone but the listener (online)

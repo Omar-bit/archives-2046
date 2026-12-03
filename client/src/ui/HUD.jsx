@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { MUSEUM, ENDINGS } from "@shared/museum.js";
-import { ROOM_COUNT } from "@shared/game.js";
+import { ROOM_COUNT, memoryProgress } from "@shared/game.js";
 import { useStore } from "../state/store.js";
 import { input } from "../state/input.js";
 import { leave, serverTime } from "../net/net.js";
@@ -15,7 +15,7 @@ export default function HUD() {
 
   return (
     <div className="hud">
-      <div className="hud-top-left panel">
+      <div className="hud-top-left panel" style={s.expedition != null ? { display: "none" } : undefined}>
         <div className="era" style={{ color: room.color }}>{room.era}</div>
         <div className="room-name">{room.name}</div>
         <div className={`phase ${s.game.phase === "COLLAPSE" || s.game.phase === "RESCUE" ? "danger" : ""}`}>
@@ -36,6 +36,7 @@ export default function HUD() {
               <div className="muted">{Object.values(s.players).map((p) => p.name).join(", ")}</div></>
           : <div>Mode solo</div>}
         <div className="hud-buttons">
+          <button aria-pressed={!!s.settings.sound} onClick={() => useStore.setState((x) => ({ settings: { ...x.settings, sound: !x.settings.sound } }))}>{s.settings.sound ? "Son : oui" : "Son : non"}</button>
           {s.game.ending && <button onClick={() => useStore.setState({ endingOpen: true })}>Votre 2046</button>}
           {s.mode === "online" && (
             <button onClick={() => useStore.setState((x) => ({ showDevice: !x.showDevice }))} aria-expanded={s.showDevice}>
@@ -75,7 +76,7 @@ export default function HUD() {
 
       {s.showHelp && (
         <div className="help panel">
-          <h2>Commandes</h2>
+          <h2>Commandes</h2><p>Objectif Alliance : restaurez les quatre noyaux, privilégiez la coopération (confiance ≥ 2, chaos ≤ 1). Chaque époque demande aussi trois souvenirs ravivés. Le sauvetage reste terminable si le compte à rebours expire.</p>
           <ul>
             <li><kbd>Z Q S D</kbd> / <kbd>W A S D</kbd> / flèches : se déplacer</li>
             <li>Souris (clic pour verrouiller) ou <kbd>←</kbd><kbd>→</kbd> <kbd>PgUp</kbd><kbd>PgDn</kbd> : viser</li>
@@ -128,11 +129,13 @@ function objectiveFor(s) {
     const d = pz.data;
     switch (pz.type) {
       case "timeline": return `Ravivez les souvenirs dans l'ordre chronologique (${d?.placed.length ?? 0}/5).`;
-      case "decoder": return `Décodez le signal du terminal LIGO (${d?.input.length ?? 0}/4).`;
+      case "decoder": return `Décodez le signal du terminal LIGO — canal ${d?.round ?? 1}/3 (${d?.input.length ?? 0}/4).`;
       case "plates": return `Activez les ${d?.n ?? 2} plaques en même temps.`;
       case "rescue": return `Abattez les drones, sauvez les éclats (${d?.collected.filter(Boolean).length ?? 0}/4).`;
     }
   }
+  const memories = memoryProgress(g, i);
+  if (memories.found < memories.needed) return `Explorez : ravivez ${memories.needed} souvenirs au chrono-rayon (${memories.found}/${memories.needed}).`;
   return "Restaurez le noyau de mémoire (E).";
 }
 

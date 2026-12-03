@@ -12,6 +12,8 @@ import { buildColliders, resolve, segmentClear } from "./colliders.js";
 import { dispatch, onEnterRoom, sendMove, localTick } from "../net/net.js";
 import { Body, MUZZLE } from "./Body.jsx";
 import { targets, beamFx, playerPos } from "./targets.js";
+import { EXPEDITIONS, expeditionPoint } from "@shared/expeditions.js";
+import { expeditionColliders, expeditionTarget } from "./Expedition.jsx";
 
 const WALK = 4.2, RUN = 7, TURN = 2.2, SENS = 0.0022;
 const CAM_DIST = 4.4, SHOULDER = 0.85, HEAD = 2.05;
@@ -32,6 +34,7 @@ export default function Player() {
   const roomRef = useRef(0);
   const avatar = useRef();
   const cooldown = useRef(0), lastAimKeys = useRef(false), walkT = useRef(0);
+  const lastEra = useRef(undefined);
   const color = useStore((s) => s.players[s.myId]?.color || "#38bdf8");
   if (import.meta.env.DEV || location.search.includes("debug")) window.__a2046 = { pos: pos.current, yaw, pitch, store: useStore, dispatch };
 
@@ -89,11 +92,22 @@ export default function Player() {
     if (input.respawn) {
       input.respawn = false;
       pos.current.x = 0; pos.current.z = -4; yaw.current = 0; pitch.current = -0.12;
+      lastEra.current = undefined;
+    }
+
+    if (lastEra.current !== state.expedition) {
+      const previous = lastEra.current;
+      lastEra.current = state.expedition;
+      const spawn = state.expedition == null ? [-3, roomCenterZ(previous ?? state.currentRoom) + 11] /* beside the portal, not in front of it */ : expeditionPoint(state.expedition, [0, 22]);
+      pos.current.x = spawn[0]; pos.current.z = spawn[1];
+      yaw.current = 0; pitch.current = -0.12;
+      input.keys.clear(); input.joyX = input.joyY = 0;
+      useStore.setState({ nearTarget: null, aimTarget: null });
     }
 
     // Rebuild colliders only when doors change
-    const key = state.game.doors.join();
-    if (colliders.current.key !== key) colliders.current = { key, list: buildColliders(state.game.doors) };
+    const key = `${state.expedition}:${state.game.doors.join()}`;
+    if (colliders.current.key !== key) colliders.current = { key, list: state.expedition == null ? buildColliders(state.game.doors) : expeditionColliders(state.expedition) };
     const list = colliders.current.list;
 
     // Look
@@ -146,7 +160,7 @@ export default function Player() {
     tmp.normalize();
     const clear = Math.max(0.35, segmentClear(head.x, head.y, head.z, tmp.x, tmp.y, tmp.z, want, list, 0.15) - 0.2);
     camera.position.copy(head).addScaledVector(tmp, Math.min(want, clear));
-    camera.position.y = Math.max(0.35, Math.min(LAYOUT.roomH - 0.25, camera.position.y));
+    camera.position.y = Math.max(0.35, Math.min(state.expedition == null ? LAYOUT.roomH - 0.25 : 20, camera.position.y));
     camTarget.copy(head).addScaledVector(dir, 12).addScaledVector(right, SHOULDER * 0.6);
     camera.lookAt(camTarget);
     if (avatar.current) {
@@ -156,14 +170,14 @@ export default function Player() {
     }
 
     // Room tracking
-    const room = roomIndexAtZ(p.z);
+    const room = state.expedition ?? roomIndexAtZ(p.z);
     if (room !== roomRef.current) {
       roomRef.current = room;
       useStore.setState({ currentRoom: room });
       onEnterRoom(room);
     }
     for (const hook of frameHooks) hook(p, room, state);
-    localTick(p.x, p.z, room);
+    if (state.expedition == null) localTick(p.x, p.z, room);
 
     // What the beam would hit (crosshair ray from the camera, with aim assist)
     camera.getWorldDirection(tmp);
@@ -199,7 +213,7 @@ export default function Player() {
     }
 
     // Find what the player stands near / faces (E to interact)
-    const target = findTarget(p, yaw.current, room, state.game);
+    const target = state.expedition == null ? findTarget(p, yaw.current, room, state.game) : expeditionTarget(p, state.expedition, yaw.current);
     const prev = state.nearTarget;
     const tk = (t) => (t ? `${t.type}:${t.id}` : null);
     if (tk(prev) !== tk(target)) useStore.setState({ nearTarget: target });
@@ -207,7 +221,15 @@ export default function Player() {
     if (input.interact) {
       input.interact = false;
       if (blocked) { /* a modal owns the keyboard */ }
-      else if (target?.type === "exhibit") {
+      else if (target?.type === "encounter") {
+        document.exitPointerLock?.();
+        useStore.setState({ encounter: { era: target.era, npc: target.npc, taskId: target.taskId } });
+      } else if (target?.type === "portal") {
+        useStore.setState({ expedition: target.roomIndex });
+        useStore.getState().say(EXPEDITIONS[target.roomIndex].intro, "Votre mission");
+      } else if (target?.type === "return") {
+        useStore.setState({ expedition: null });
+      } else if (target?.type === "exhibit") {
         document.exitPointerLock?.();
         useStore.setState({ plaque: target.exhibit });
       } else if (target?.type === "core") {
@@ -225,7 +247,7 @@ export default function Player() {
 }
 
 // Any modal that should freeze movement and interaction
-export const uiBlocking = (s) => !!(s.plaque || s.game.pendingBeat || s.endingOpen || s.puzzlePanel != null);
+export const uiBlocking = (s) => !!(s.encounter || s.plaque || s.game.pendingBeat || s.endingOpen || s.puzzlePanel != null);
 
 // Ray from the camera; direct hits win, else the target closest to the crosshair within the cone.
 // The beam must also reach the target from the device without passing through a wall/prop.
@@ -273,6 +295,7 @@ function findTarget(p, yaw, room, game) {
     consider(x, z, 3.4, { type: "exhibit", id: ex.id, roomIndex: room, exhibit: { ...ex, roomIndex: room } });
   }
   const pz = game.rooms[room].puzzle;
+  if (room < ROOM_COUNT - 1) consider(3, roomCenterZ(room) + 8, 3.6, { type: "portal", id: `portal-${room}`, roomIndex: room, label: "Traverser le portail · vivre cette époque" });
   if (room < ROOM_COUNT - 1 && !game.rooms[room].restored) {
     const locked = pz && pz.status !== "solved";
     consider(0, roomCenterZ(room), 3.6, locked

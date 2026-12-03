@@ -5,6 +5,8 @@ import assert from "node:assert/strict";
 import { spotWorld, PUZZLE_SPOTS } from "../../shared/game.js";
 import { MUSEUM } from "../../shared/museum.js";
 
+import { EXPEDITIONS, expeditionPoint } from "../../shared/expeditions.js";
+
 const require = createRequire(new URL("../../client/package.json", import.meta.url));
 const { io } = require("socket.io-client");
 const URL_ = process.argv[2] || "http://localhost:3001";
@@ -69,7 +71,10 @@ async function solvePuzzle(i) {
       dev.close();
     }
     assert.equal((await emit(listener, "game:action", { type: "puzzle:action", roomIndex: 1, action: "press", payload: { symbol: seq[0] } })).ok, false);
-    for (const s of seq) assert.ok((await emit(typist, "game:action", { type: "puzzle:action", roomIndex: 1, action: "press", payload: { symbol: s } })).ok);
+    for (let round = 1; round <= 3; round++) {
+      await waitFor(() => listener.state.rooms[1].puzzle.data.round === round);
+      for (const s of [...listener.state.rooms[1].puzzle.data.seq]) assert.ok((await emit(typist, "game:action", { type: "puzzle:action", roomIndex: 1, action: "press", payload: { symbol: s } })).ok);
+  }
   } else if (i === 2) {
     // plates: clients can't claim a step; both must stand on a plate at the same time
     assert.equal((await emit(a, "game:action", { type: "puzzle:action", roomIndex: 2, action: "step", payload: { plate: 0 } })).ok, false);
@@ -108,7 +113,22 @@ async function solvePuzzle(i) {
 const plan = [["B1", "open", "open"], ["B2", "human", "ai"], ["B3", "refuse", "refuse"], ["B4", "negotiate", "negotiate"]];
 for (let i = 0; i < plan.length; i++) {
   const [beatId, va, vb] = plan[i];
+  const def = EXPEDITIONS[i];
+  const missionMove = async (sock, point) => { const [x, z] = expeditionPoint(i, point); sock.emit("player:move", [x, z, 0, i]); await wait(90); };
+  const missionAction = async (sock, rest) => { const result = await emit(sock, "game:action", { type: "expedition:interact", era: i, ...rest }); assert.ok(result.ok, result.error); };
+  await missionMove(a, def.npcs[0].pos);
+  await missionAction(a, { kind: "accept", approach: "listen" });
+  for (const task of def.tasks) {
+    await missionMove(b, task.pos);
+    await missionAction(b, { kind: "task", taskId: task.id, value: task.mode === "tune" ? task.target : task.mode === "choice" ? task.correct : task.sequence });
+  }
+  await missionMove(a, def.npcs[0].pos);
+  await missionAction(a, { kind: "finish" });
+  await waitFor(() => b.state.expeditions[i].completed);
   await solvePuzzle(i);
+  if (i > 0) for (const e of MUSEUM.rooms[i].exhibits.slice(0, 3)) {
+    assert.ok((await emit(a, "game:action", { type: "memory:revive", exhibitId: e.id })).ok);
+  }
   const r = await emit(a, "game:action", { type: "core:restore", roomIndex: i });
   assert.ok(r.ok, `restore ${i}: ${r.error}`);
   await waitFor(() => b.events.some((e) => e.type === "beat:open" && e.beatId === beatId));
@@ -177,6 +197,11 @@ await solvePuzzle(0);
 assert.equal((await emit(b, "wall:submit", { text: "Trop tôt pour écrire" })).ok, false, "wall only in ENDING");
 
 // Timeout: one vote only, the timer (20 s) picks it
+const def0 = EXPEDITIONS[0];
+for (const [point, action] of [[def0.npcs[0].pos, { kind: "accept" }], ...def0.tasks.map((t) => [t.pos, { kind: "task", taskId: t.id, value: t.mode === "tune" ? t.target : t.mode === "choice" ? t.correct : t.sequence }]), [def0.npcs[0].pos, { kind: "finish" }]]) {
+  const [x, z] = expeditionPoint(0, point); a.emit("player:move", [x, z, 0, 0]); await wait(90);
+  assert.ok((await emit(a, "game:action", { type: "expedition:interact", era: 0, ...action })).ok);
+}
 assert.ok((await emit(a, "game:action", { type: "core:restore", roomIndex: 0 })).ok);
 await emit(b, "game:action", { type: "beat:vote", beatId: "B1", optionId: "protect" });
 a.events.length = 0;

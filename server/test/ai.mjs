@@ -3,12 +3,16 @@
 import assert from "node:assert/strict";
 import { applyAction, createGameState } from "../../shared/game.js";
 
+import { MUSEUM } from "../../shared/museum.js";
+
 process.env.AI_LOG = "0";
 const { getGuide } = await import("../src/ai/gateway.js");
 
 function gameAfter(picks) {
   const g = createGameState();
   picks.forEach((optionId, i) => {
+    for (const e of MUSEUM.rooms[i].exhibits) g.revived[e.id] = true;
+    g.expeditions[i].completed = true;
     g.rooms[i].puzzle.status = "solved"; // puzzles are covered by solo.mjs / mp.mjs
     applyAction(g, { type: "core:restore", roomIndex: i });
     applyAction(g, { type: "beat:vote", beatId: `B${i + 1}`, optionId });

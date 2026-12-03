@@ -57,12 +57,13 @@ function Room({ room, index }) {
 
   return (
     <group>
+      <Architecture z={zc} color={color} damaged={index === 3} />
       {/* floor, grid, ceiling */}
       <mesh rotation-x={-Math.PI / 2} position={[0, 0, zc]} material={floorMat} receiveShadow>
         <planeGeometry args={[W, D]} />
       </mesh>
       <Grid position={[0, 0.01, zc]} args={[W, D]} cellSize={1} cellThickness={0.5} cellColor="#1e293b"
-        sectionSize={4} sectionThickness={1} sectionColor={color} fadeDistance={30} fadeStrength={1.5} infiniteGrid={false} />
+        sectionSize={4} sectionThickness={0.5} sectionColor="#343d46" fadeDistance={30} fadeStrength={1.5} infiniteGrid={false} />
       <mesh rotation-x={Math.PI / 2} position={[0, RH, zc]} material={ceilMat}><planeGeometry args={[W, D]} /></mesh>
 
       {/* side walls */}
@@ -320,4 +321,28 @@ function Door({ index, color }) {
       <mesh ref={right} position={[half / 2, 0, 0]} material={mat}><boxGeometry args={[half, doorH, 0.15]} /></mesh>
     </group>
   );
+}
+
+// Architectural details stay flush to walls or overhead so every puzzle route stays clear.
+function Architecture({ z, color, damaged }) {
+  return <group position={[0, 0, z]}>
+    {[-10, -5, 0, 5, 10].map((offset) => <group key={offset} position={[0, 0, offset]}>
+      <mesh position={[0, 6.65, 0]} castShadow><boxGeometry args={[23.6, 0.3, 0.22]} /><meshStandardMaterial color="#56616b" roughness={0.65} metalness={0.55} /></mesh>
+      {[-1, 1].map((side) => <group key={side}>
+        <mesh position={[side * 11.65, 3.3, 0]}><boxGeometry args={[0.22, 6.6, 0.35]} /><meshStandardMaterial color="#525a61" roughness={0.8} /></mesh>
+        <mesh position={[side * 5, 6.42, 0]} rotation-x={Math.PI / 2}><boxGeometry args={[3.2, 0.6, 0.06]} /><meshStandardMaterial color="#f4e9d2" emissive={damaged ? "#ff8654" : "#fff1d6"} emissiveIntensity={1.2} /></mesh>
+      </group>)}
+    </group>)}
+    {[-1, 1].map((side) => <group key={side}>
+      <mesh position={[side * 11.74, 0.55, 0]}><boxGeometry args={[0.1, 1.1, 27.5]} /><meshStandardMaterial color="#393f45" roughness={0.9} /></mesh>
+      <mesh position={[side * 8, 6.1, 0]} rotation-x={Math.PI / 2}><cylinderGeometry args={[0.14, 0.14, 27, 8]} /><meshStandardMaterial color="#7b8388" metalness={0.7} roughness={0.45} /></mesh>
+      {[-12, 12].map((offset) => <group key={offset} position={[side * 11.7, 2.8, offset]} rotation-y={-side * Math.PI / 2}>
+        <mesh><boxGeometry args={[1.7, 0.65, 0.06]} /><meshStandardMaterial color="#193d32" /></mesh>
+        <Text font={FONT_BODY} fontSize={0.18} position={[0, 0, 0.04]} color="#c5ffdf">SORTIE →</Text>
+      </group>)}
+    </group>)}
+    {Array.from({ length: 13 }, (_, i) => <mesh key={i} position={[0, 0.018, -12 + i * 2]} rotation-x={-Math.PI / 2}>
+      <planeGeometry args={[0.08, 0.7]} /><meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.3} />
+    </mesh>)}
+  </group>;
 }

@@ -15,15 +15,15 @@ export default function Effects() {
   const sat = useRef(), noise = useRef();
   const cur = useRef(-0.7);
   useFrame(({ clock }, dt) => {
-    const { game, currentRoom, alert, settings } = useStore.getState();
+    const { game, currentRoom, alert, settings, expedition } = useStore.getState();
     // colour comes back as memories are revived; fully once the core is restored
     const exhibits = MUSEUM.rooms[currentRoom]?.exhibits || [];
     const revived = exhibits.length ? exhibits.filter((e) => game.revived[e.id]).length / exhibits.length : 0;
     const lit = currentRoom === ROOM_COUNT - 1 || game.rooms[currentRoom]?.restored;
-    const target = lit ? 0.1 : -0.55 + revived * 0.45;
+    const target = expedition != null ? 0.06 : lit ? 0.1 : -0.55 + revived * 0.45;
     cur.current += (target - cur.current) * Math.min(1, dt * 1.5);
     if (sat.current) sat.current.saturation = cur.current;
-    if (noise.current) noise.current.blendMode.opacity.value = settings.reducedMotion ? 0 : (lit ? 0.04 : 0.22) + alert * 0.2;
+    if (noise.current) noise.current.blendMode.opacity.value = settings.reducedMotion || expedition != null ? 0 : (lit ? 0.04 : 0.22) + alert * 0.2;
     const g = settings.reducedMotion ? 0 : alert * (0.004 + Math.max(0, Math.sin(clock.elapsedTime * 17)) * 0.008);
     offset.set(g, g * 0.6);
   });

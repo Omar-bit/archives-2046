@@ -188,3 +188,61 @@ button.link { background: none; border: none; padding: 0; color: var(--accent); 
 .wall-done { margin: 16px 0; padding: 10px 12px; border-left: 3px solid var(--c); background: rgba(255,255,255,0.05); }
 .wall-list { list-style: none; padding: 0; display: grid; gap: 12px; }
 .wall-list blockquote { margin: 0; font-size: 17px; }
+
+/* Playable eras: understated mission UI and readable cinematic conversations. */
+.expedition-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+.chapter-heading { position: absolute; top: 28px; left: 32px; max-width: 52vw; text-shadow: 0 2px 16px #000; }
+.chapter-heading > span { font-size: 10px; letter-spacing: .3em; color: var(--era-color); }
+.chapter-heading h1 { font-size: clamp(19px, 2.2vw, 32px); font-weight: 400; margin: 10px 0 7px; letter-spacing: -.03em; }
+.chapter-heading p { font-size: 12px; color: #eceded; margin: 0; }
+.mission-tracker { position: absolute; left: 28px; bottom: 100px; width: min(310px, 40vw); padding: 18px 20px; border-left: 2px solid var(--era-color); background: linear-gradient(100deg, #0b1723ed, #0b1723b8); backdrop-filter: blur(12px); pointer-events: auto; }
+.mission-tracker-label { font-size: 9px; letter-spacing: .18em; color: var(--era-color); display: flex; justify-content: space-between; margin-bottom: 10px; }
+.mission-tracker strong { font-size: 14px; font-weight: 400; line-height: 1.5; display: block; }
+.mission-tracker small { display: block; font-size: 11px; color: #becbd5; margin-top: 8px; }
+.mission-segments { display: flex; gap: 5px; margin: 14px 0; }
+.mission-segments span { height: 2px; flex: 1; background: #d2e2f22c; }
+.mission-segments .done { background: var(--era-color); }
+.mission-tracker button { font-size: 10px; padding: 6px 0; border: 0; color: #bfd0dd; background: none; }
+.mission-journal { font-size: 12px; line-height: 1.6; max-height: 30vh; overflow-y: auto; }
+.mission-journal ol { padding-left: 18px; }
+.mission-source { color: var(--era-color); font-size: 10px; }
+.expedition-controls { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); font-size: 9px; letter-spacing: .15em; white-space: nowrap; color: #e7ebef; text-shadow: 0 1px 5px #000; }
+.expedition-controls span { margin: 0 25px; }
+.encounter-backdrop { position: fixed; inset: 0; z-index: 45; display: flex; justify-content: center; align-items: flex-end; padding: 24px; background: linear-gradient(0deg, #02060bed, #02060b33 65%, #02060b00); }
+.encounter-card { width: min(850px, 100%); background: #0b1723f5; border: 1px solid #bbcad52b; border-top: 2px solid var(--era-color); padding: 24px 30px 16px; max-height: 86vh; overflow-y: auto; box-shadow: 0 20px 80px #0008; }
+.encounter-eyebrow { display: flex; justify-content: space-between; align-items: center; font-size: 10px; letter-spacing: .2em; color: var(--era-color); }
+.encounter-eyebrow button { padding: 4px 9px; border: 0; }
+.encounter-card h2 { font-size: 28px; font-weight: 400; margin: 6px 0; }
+.encounter-role { margin: 0; color: #9bb0c1; font-size: 12px; }
+.encounter-line { margin: 20px 0; font-size: 17px; line-height: 1.7; color: #f0f1eb; max-width: 760px; }
+.dialogue-choices { display: grid; gap: 8px; }
+.dialogue-choices button { text-align: left; display: flex; align-items: center; gap: 15px; border-radius: 3px; font-size: 13px; padding: 13px 16px; background: #d0dfed06; }
+.dialogue-choices button:hover { background: #bed3e514; border-color: var(--era-color); }
+.dialogue-choices button > span { color: var(--era-color); font-size: 10px; min-width: 18px; }
+.encounter-card footer { display: flex; justify-content: space-between; gap: 15px; border-top: 1px solid #a4c4d522; margin-top: 18px; padding-top: 12px; font-size: 9px; color: #8ba0b2; }
+.voice-toggle { margin-top: 12px; padding: 5px 0; border: 0; font-size: 10px; background: none; color: #b0c1cf; }
+.mission-notice { color: #d7ba86; line-height: 1.6; font-size: 12px; }
+.mission-success { border: 1px solid #86c89b55; padding: 18px; color: #a6e7b9; font-size: 12px; }
+button.mission-primary { background: var(--era-color); color: #112129; border-color: var(--era-color); }
+button.mission-primary span { color: #112129; }
+.tuning-controls { display: grid; gap: 15px; }
+.tuning-controls label { display: flex; justify-content: space-between; font-size: 12px; color: var(--era-color); }
+.tuning-controls strong { font-size: 30px; }
+.tuning-controls input { width: 100%; accent-color: var(--era-color); min-height: 30px; }
+.dial-ticks { text-align: center; color: #9bafbc; letter-spacing: .4em; font-size: 12px; }
+.sequence-slots, .encounter-options { display: flex; gap: 10px; margin: 15px 0; }
+.sequence-slots span { flex: 1; text-align: center; border: 1px solid #8fa5b33a; padding: 18px 5px; color: var(--era-color); font-size: 13px; }
+.encounter-options button { flex: 1; font-size: 12px; }
+@media (max-width: 700px) {
+ .chapter-heading { left: 15px; top: 16px; max-width: 52vw; }
+ .chapter-heading h1 { font-size: 17px; }
+ .chapter-heading p { font-size: 10px; }
+ .mission-tracker { left: 12px; bottom: 120px; width: 210px; max-width: 50vw; padding: 10px 12px; }
+ .mission-tracker strong { font-size: 11px; }
+ .expedition-controls { display: none; }
+ .encounter-backdrop { padding: 10px; }
+ .encounter-card { padding: 16px; }
+ .encounter-card h2 { font-size: 23px; }
+ .encounter-line { font-size: 14px; margin: 15px 0; }
+ .encounter-card footer span { display: none; }
+}

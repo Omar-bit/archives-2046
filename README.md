@@ -65,8 +65,8 @@ Each memory core is locked until its room's puzzle is solved (`rooms[i].puzzle.s
 | Room | Puzzle | Solo | Co-op |
 |---|---|---|---|
 | 2006–2015 | **Timeline**: revive the 5 memories with the beam, oldest first. A wrong one flashes red. | all cards | cards are dealt between players; only the holder can revive one |
-| 2015–2026 | **Decoder**: the LIGO terminal shows 4 symbols; type them on the keypad at the other end (shoot the keys). | walk and remember | only the "listener" sees the signal, only the others can type |
-| 2026–2033 | **Sync plates**: all plates active at once (a plate stays on 8 s solo, 4 s online). | 2 plates, run | one plate per player (max 3) |
+| 2015–2026 | **Decoder**: the LIGO terminal shows three successive channels of 4 symbols; type them on the keypad at the other end (shoot the keys). | walk and remember | only the "listener" sees the signal, only the others can type |
+| 2026–2033 | **Sync plates**: all plates active at once (a plate stays on 12 s solo, 4 s online). | 2 plates, run | one plate per player (max 3) |
 | 2033–2040 | **Rescue**: 90 s countdown, shoot ORACLE's drones and walk over 4 of the 6 freed shards. | same | split roles |
 
 - The rescue never hard-fails: when time runs out the core still unlocks, but chaos +1 (it can change the ending).
@@ -104,3 +104,32 @@ The guide's lines are written by an LLM from the game state (phase, room, recent
 - `GET /api/health` shows which provider is active.
 
 Credits: fonts Orbitron & Inter (SIL OFL) via Fontsource. All 3D artifacts are procedural.
+
+## Extended expedition
+
+Restoring rooms 1–3 now requires reviving three exhibits as well as solving the puzzle. The HUD tracks the next objective. The decoder has three saved stages; a wrong symbol resets only the current channel. Solo pressure plates allow 12 seconds, including when a teammate disconnects.
+
+To win the Alliance ending: complete all four cores and choose Open / Human / Refuse / Rewrite (trust 4, chaos 0). Rescue timeout still allows completion with one chaos point. The help panel explains the victory thresholds and the ending panel explicitly marks Alliance as a victory.
+
+The museum uses local procedural architecture (beams, paneling, ceiling fixtures, service pipes and wayfinding); no external map download is required.
+
+## Playable historical expeditions
+
+Start a new game to arrive directly in the 2012 research campus. Each museum era now opens a separate, walkable 80 × 80 metre location through its portal:
+
+- 2012: research campus, cryogenic tuning, beam synchronization, evidence review.
+- 2015: night observatory, noise isolation, signal comparison, open publication.
+- 2030 (fiction): solar district, battery balancing, grid sequencing, clinic power.
+- 2034 (fiction): blackout refuge, radio tuning, archive backups, seed distribution.
+
+Eight fictional witnesses have authored personalities, personal questions, mission dialogue, and era-specific clothing. Walk near an NPC or console and press **E**. Complete the three operations and report back to the mission contact; the diamond marks the current objective. Errors can always be retried. Completed stages are shared online; interactions are checked against server-held player positions. The existing movement protocol remains client-reported and is not an anti-cheat system.
+
+Finish the field mission before restoring its museum core. The journal and HUD track both. The normal Alliance choices still win after all four expeditions. Solo actions save a local checkpoint; **Reprendre mon expédition** restores it after a reload. Multiplayer remains session-based. Sound is opt-in; voice playback uses the browser's available French speech voice, with subtitles always present.
+
+### Open-source engine and assets
+
+Rendering uses Three.js, React Three Fiber, Drei and the existing postprocessing stack. Six bundled CC0 GLB assets by Quaternius provide four character outfits, buildings and trees. Characters use skeletal poses, breathing/gesture motion and proximity facing; these are not motion-captured performances. Environment models are local, with fallback meshes if an asset cannot load. Details, machinery, mission lighting and landmarks are authored in Three.js.
+
+See `client/public/models/manifest.json` for source URLs and file hashes, and `UPSTREAM-LICENSES.md` for the upstream attribution record. Original packs: [Modular Men](https://quaternius.com/packs/ultimatemodularcharacters.html), [Modular Women](https://quaternius.com/packs/ultimatemodularwomen.html), [Buildings](https://quaternius.com/packs/buildings.html), [Nature](https://quaternius.com/packs/ultimatenature.html). GLB conversions: [quaternius-showcase](https://github.com/trebeljahr/quaternius-showcase).
+
+This is a stylized browser adventure foundation, not a photorealistic console production. The field operations are simplified educational reconstructions rather than scientific instrument simulations.

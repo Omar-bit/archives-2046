@@ -1,5 +1,5 @@
 // Puzzle 3 — Sync plates (room 2). n floor plates must all be active at the same time.
-// A plate stays active for 4 s after someone stands on it (8 s in solo).
+// A plate stays active for 4 s after someone stands on it (12 s in solo).
 // n = min(players, 3) online; solo gets 2 plates (one plate alone would not be a puzzle).
 // Positions come from player movement, checked by the authority (server, or the solo client).
 export const plates = {
@@ -8,14 +8,15 @@ export const plates = {
   init(playerIds) {
     const players = playerIds.length;
     const n = players > 1 ? Math.min(players, 3) : 2;
-    return { n, windowMs: players > 1 ? 4000 : 8000, activeUntil: Array(n).fill(0) };
+    return { n, windowMs: players > 1 ? 4000 : 12000, activeUntil: Array(n).fill(0) };
   },
 
   refresh(data, playerIds) {
     const n = playerIds.length > 1 ? Math.min(playerIds.length, 3) : 2;
-    if (n === data.n) return false;
+    const windowMs = playerIds.length > 1 ? 4000 : 12000;
+    if (n === data.n && data.windowMs === windowMs) return false;
     data.n = n;
-    data.windowMs = playerIds.length > 1 ? 4000 : 8000;
+    data.windowMs = windowMs;
     data.activeUntil = Array(n).fill(0);
     return true;
   },

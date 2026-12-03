@@ -179,7 +179,7 @@ io.on("connection", (socket) => {
 const playerIdsOf = (room) => Object.keys(room.players);
 const roomCtx = (room, trusted = false) => {
   const playerIds = playerIdsOf(room);
-  return { playerIds, playerCount: playerIds.length, now: Date.now(), trusted };
+  return { playerIds, playerCount: playerIds.length, now: Date.now(), trusted, positions: room.moves };
 };
 
 // trusted = server-internal (position checks, phone sensors). Client actions are never trusted.

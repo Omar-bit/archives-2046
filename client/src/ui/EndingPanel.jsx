@@ -18,7 +18,7 @@ export default function EndingPanel() {
   return (
     <div className="modal-backdrop">
       <section ref={ref} className="ending panel" role="dialog" aria-modal="true" aria-labelledby="ending-title" style={{ "--c": ending.color }}>
-        <p className="kicker">Votre 2046</p>
+        <p className="kicker">{game.ending === "ALLIANCE" ? "VICTOIRE · ALLIANCE" : "EXPÉDITION TERMINÉE"}</p>
         <h2 id="ending-title">{ending.title}</h2>
         <p className="summary">{ending.summary}</p>
 

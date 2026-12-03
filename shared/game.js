@@ -4,6 +4,7 @@
 // ─────────────────────────────────────────────────────────────
 import { MUSEUM, BEATS, ENDINGS, beatForRoom } from "./museum.js";
 import { PUZZLE_BY_ROOM } from "./puzzles/index.js";
+import { freshExpeditions, applyExpedition, expeditionAt } from "./expeditions.js";
 
 // World layout (metres). Rooms are laid out one after another along -Z.
 export const LAYOUT = {
@@ -50,11 +51,19 @@ export const PUZZLE_SPOTS = {
 export const PLATE_R = 1.3, SHARD_R = 1.2;
 export const spotWorld = (roomIndex, [x, z]) => [x, roomCenterZ(roomIndex) + z];
 
+// Exploration progress is shared by the authority and HUD.
+export function memoryProgress(state, roomIndex) {
+  const exhibits = MUSEUM.rooms[roomIndex]?.exhibits || [];
+  return { found: exhibits.filter((e) => state.revived[e.id]).length,
+    needed: roomIndex === 0 ? exhibits.length : Math.min(3, exhibits.length) };
+}
+
 export const BEAT_VOTE_MS = 20_000; // online vote window
 
 export function createGameState(playerIds = [], rng = Math.random) {
   return {
     phase: "PAST",                 // PAST → COLLAPSE → RESCUE → ENDING
+    expeditions: freshExpeditions(),
     // puzzle: { type, status: "locked"|"active"|"solved", data } — the hall has none
     rooms: MUSEUM.rooms.map((_, i) => ({
       restored: false,
@@ -90,13 +99,18 @@ export function applyAction(state, action, playerId = "solo", ctx = {}) {
   refreshPuzzles(state, ctx);
 
   switch (action?.type) {
+    case "expedition:interact":
+      return applyExpedition(state, action, playerId, ctx, reachableRoom(state));
     case "core:restore": {
       const i = action.roomIndex;
       const next = state.rooms.findIndex((r) => !r.restored);
       if (!Number.isInteger(i) || i !== next || i >= ROOM_COUNT - 1) return fail("Cette salle n'est pas encore accessible.");
       if (state.pendingBeat) return fail("Un choix est en attente.");
+      if (!state.expeditions[i].completed) return fail("Traversez le portail de cette époque et aidez ses habitants avant de restaurer le noyau.");
       const pz = state.rooms[i].puzzle;
       if (pz && pz.status !== "solved") return fail("Le noyau est verrouillé : résolvez d'abord l'énigme de la salle.");
+      const memories = memoryProgress(state, i);
+      if (memories.found < memories.needed) return fail(`Ravivez les souvenirs de cette époque : ${memories.found}/${memories.needed}.`);
       state.rooms[i].restored = true;
       if (state.phase === "COLLAPSE") state.phase = "RESCUE";
 
@@ -228,6 +242,7 @@ function applyPuzzle(state, i, action, playerId, ctx) {
 // Used by the server (from player:move) and by the solo client (local authority).
 export function positionActions(state, roomIndex, x, z, now = Date.now()) {
   const out = [];
+  if (expeditionAt(x, z) >= 0) return out;
   const pz = state.rooms[roomIndex]?.puzzle;
   if (!pz?.data || pz.status === "locked") return out;
   const near = (spot, r) => { const [sx, sz] = spotWorld(roomIndex, spot); return Math.hypot(x - sx, z - sz) < r; };

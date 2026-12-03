@@ -1,0 +1,44 @@
+[
+  {
+    "file": "scientist.glb",
+    "author": "Quaternius",
+    "license": "CC0-1.0",
+    "source": "https://github.com/trebeljahr/quaternius-showcase/blob/main/public/glb/modular_men/Casual2.glb",
+    "sha256": "19c23a1878366238926ddb81de036a7a628c7f6840a3082f4ba5b6488d5586d4"
+  },
+  {
+    "file": "astronomer.glb",
+    "author": "Quaternius",
+    "license": "CC0-1.0",
+    "source": "https://github.com/trebeljahr/quaternius-showcase/blob/main/public/glb/modular_women/Casual.glb",
+    "sha256": "522cd442880c6769bdf079f1a2161a1aaffe78b32f1de64fb990644b2e327fea"
+  },
+  {
+    "file": "engineer.glb",
+    "author": "Quaternius",
+    "license": "CC0-1.0",
+    "source": "https://github.com/trebeljahr/quaternius-showcase/blob/main/public/glb/modular_women/Worker.glb",
+    "sha256": "00bd8f9da25b9196f61d2f4d9f21972f98632665926ed4da2652c0c020fd0bc6"
+  },
+  {
+    "file": "archivist.glb",
+    "author": "Quaternius",
+    "license": "CC0-1.0",
+    "source": "https://github.com/trebeljahr/quaternius-showcase/blob/main/public/glb/modular_men/Worker.glb",
+    "sha256": "1c07d49d6ef060fb3d69897d91334093d389f0e729a874d7647fdb6b59f92127"
+  },
+  {
+    "file": "building.glb",
+    "author": "Quaternius",
+    "license": "CC0-1.0",
+    "source": "https://github.com/trebeljahr/quaternius-showcase/blob/main/public/glb/buildings_pack_2/Building2_Small.glb",
+    "sha256": "2df4e13aee77d70d0b8520c0fe7e0afbd57f0169222a727d04e7e2e38a1b5a68"
+  },
+  {
+    "file": "tree.glb",
+    "author": "Quaternius",
+    "license": "CC0-1.0",
+    "source": "https://github.com/trebeljahr/quaternius-showcase/blob/main/public/glb/nature_pack/BirchTree_1.glb",
+    "sha256": "d96160192eca609b88890040e9e98e0d196a06e30189747f391ed639fff641c8"
+  }
+]

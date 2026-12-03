@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useStore } from "../state/store.js";
-import { startOnline, startSolo } from "../net/net.js";
+import { startOnline, startSolo, savedCampaign } from "../net/net.js";
 
 export default function Lobby() {
   const [name, setName] = useState(() => localStorage.getItem("a2046:name") || "");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const saved = savedCampaign();
   const reduced = useStore((s) => s.settings.reducedMotion);
   const finalName = () => {
     const n = name.trim().slice(0, 16) || `Nuitudiant-${Math.floor(Math.random() * 900 + 100)}`;
@@ -27,13 +28,14 @@ export default function Lobby() {
         <h1>Les Archives<br /><span>de 2046</span></h1>
         <p className="pitch">
           Vous revenez de 2046, mais vos souvenirs s'effacent. Traversez quarante ans de réussites humaines,
-          restaurez la mémoire de chaque époque… et survivez à 2033.
+          rencontrez les témoins de chaque époque, vivez leurs missions… et reconstruisez un futur commun.
         </p>
 
         <label htmlFor="name">Votre nom</label>
         <input id="name" value={name} maxLength={16} placeholder="Nuitudiant" onChange={(e) => setName(e.target.value)} />
 
         <div className="actions">
+          {saved && <button className="primary" onClick={() => startSolo(finalName(), true)}>Reprendre mon expédition</button>}
           <button className="primary" onClick={() => startSolo(finalName())}>▶ Jouer en solo</button>
           <button disabled={busy} onClick={() => online(false)}>Créer une partie</button>
         </div>

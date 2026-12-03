@@ -25,6 +25,7 @@ export default function PuzzlePanel() {
         {panel.room === 1 && <Decoder at={panel.at} />}
         {panel.room === 2 && <Plates />}
         {panel.room === 3 && <Rescue />}
+        {panel.room > 0 && <Memories roomIndex={panel.room} />}
         <button className="close-btn" onClick={close}>Fermer (Échap)</button>
       </section>
     </div>
@@ -33,6 +34,23 @@ export default function PuzzlePanel() {
 
 const usePz = (i) => useStore((s) => s.game.rooms[i].puzzle);
 const coopOf = (s) => s.mode === "online" && Object.keys(s.players).length > 1;
+
+function Memories({ roomIndex }) {
+  const revived = useStore((s) => s.game.revived);
+  const exhibits = MUSEUM.rooms[roomIndex].exhibits;
+  const count = exhibits.filter((e) => revived[e.id]).length;
+  return <>
+    <h3>Archives de cette époque · {count}/{Math.min(3, exhibits.length)}</h3>
+    <p>Ravivez au moins trois souvenirs pour alimenter le noyau. Explorez les objets au chrono-rayon, ou utilisez ces commandes accessibles.</p>
+    <ul className="options">
+      {exhibits.map((e) => <li key={e.id}><button disabled={!!revived[e.id]}
+        onClick={() => dispatch({ type: "memory:revive", exhibitId: e.id })}>
+        <span className="label">{e.year} · {e.title}</span>
+        <span className="mine">{revived[e.id] ? "Souvenir restauré" : "Raviver"}</span>
+      </button></li>)}
+    </ul>
+  </>;
+}
 
 function Status({ children }) {
   return <p className="vote-status" role="status" aria-live="polite">{children}</p>;
@@ -86,7 +104,7 @@ function Decoder({ at }) {
   return (
     <>
       <p className="context">
-        Le terminal LIGO capte une séquence de quatre symboles. Saisissez-la sur le clavier, à l'autre bout de la salle
+        Le terminal LIGO capte trois canaux de quatre symboles. Chaque canal validé est sauvegardé. Saisissez-la sur le clavier, à l'autre bout de la salle
         (tirez sur les touches ou utilisez ce panneau). Une erreur réinitialise la saisie.
         {coop && ` Seul ${d.viewer === myId ? "vous voyez" : `${players[d.viewer]?.name || "un coéquipier"} voit`} le signal, et seuls les autres peuvent taper.`}
       </p>
@@ -98,7 +116,7 @@ function Decoder({ at }) {
       {at === "terminal" && listener && coop && <p className="context">Dictez cette séquence à vos coéquipiers.</p>}
       {showKeys && (
         <>
-          <Status>Saisie : {d.input.length} / 4</Status>
+          <Status>Canal {d.round} / {d.rounds} · Saisie : {d.input.length} / 4</Status>
           <ul className="options keypad">
             {SYMBOLS.map((s, i) => (
               <li key={s.id}>

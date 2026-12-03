@@ -8,6 +8,9 @@ import ChoiceModal from "./ui/ChoiceModal.jsx";
 import EndingPanel from "./ui/EndingPanel.jsx";
 import PuzzlePanel from "./ui/PuzzlePanel.jsx";
 import DevicePage from "./ui/DevicePage.jsx";
+import Encounter from "./ui/Encounter.jsx";
+import ExpeditionHUD from "./ui/ExpeditionHUD.jsx";
+import Soundscape from "./world/Soundscape.jsx";
 
 const IS_DEVICE = window.location.pathname.startsWith("/device");
 
@@ -29,6 +32,9 @@ export default function App() {
           <ChoiceModal />
           <EndingPanel />
           <PuzzlePanel />
+          <ExpeditionHUD />
+          <Encounter />
+          <Soundscape />
         </div>
       )}
     </div>

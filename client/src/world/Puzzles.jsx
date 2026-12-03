@@ -138,7 +138,7 @@ function Decoder() {
         <group position={[0, 2.05, 0]}>
           <mesh material={darkMat}><boxGeometry args={[2.8, 1.6, 0.1]} /></mesh>
           <Text font={FONT_TITLE} fontSize={0.13} color={color} position={[0, 0.65, 0.07]} anchorX="center">
-            {solved ? "DECODEUR OUVERT" : `DECODEUR  ${d?.input.length ?? 0} / 4`}
+            {solved ? "DECODEUR OUVERT" : `CANAL ${d?.round ?? 1}/3  |  ${d?.input.length ?? 0} / 4`}
           </Text>
           {SYMBOLS.map((sym, i) => (
             <Key key={sym.id} i={i} pos={[((i % 3) - 1) * 0.8, 0.12 - Math.floor(i / 3) * 0.6, 0.07]}
