@@ -10,6 +10,7 @@ import { input, remoteTransforms } from "../state/input.js";
 import { EXPEDITIONS } from "@shared/expeditions.js";
 import { playerPos } from "../world/targets.js";
 import { sfx } from "../audio/sfx.js";
+import { award, breakCombo, banner, oracle, resetRun } from "../game/progress.js";
 
 // Cinematics live with the 3D bundle (lazy): load on demand, never block the game.
 export function cinema(id, params = {}, onEnd = null) {
@@ -40,6 +41,7 @@ export function savedCampaign() {
   return null;
 }
 export function startSolo(name, resume = false) {
+  resetRun();
   leave();
   useStore.setState({
     mode: "solo", myId: "solo", roomCode: null, connected: false,
@@ -61,6 +63,7 @@ export function startSolo(name, resume = false) {
 const FRESH_UI = { expedition: null, encounter: null, cinematic: null,  wallPosted: false, phonePaired: 0, showDevice: false, puzzlePanel: null, wrongFlash: null, alert: 0, endingOpen: false, epiloguePlayed: false, beatEndsAt: null, plaque: null, visitedRooms: [], guideMood: "warm" };
 
 export function startOnline(name, code = null) {
+  resetRun();
   leave();
   return new Promise((resolve, reject) => {
     socket = io(serverUrl(), { transports: ["websocket"], timeout: 4000, reconnectionAttempts: 3 });
@@ -166,6 +169,7 @@ function handleEvent(event) {
     case "expedition:complete": {
       store.say(event.text, event.speaker);
       sfx(event.type === "expedition:complete" ? "core" : "success");
+      award(event.type === "expedition:complete" ? 800 : 250, "Mission");
       store.showToast(event.type === "expedition:complete" ? "Époque vécue · mission accomplie. Retournez aux archives." : "Objectif validé · progression sauvegardée");
       break;
     }
@@ -173,13 +177,16 @@ function handleEvent(event) {
       const who = store.players[event.by]?.name;
       store.showToast(`Mémoire restaurée : ${MUSEUM.rooms[event.roomIndex].name}${who && event.by !== store.myId ? ` (par ${who})` : ""}`);
       if (game.phase === "RESCUE") useStore.setState({ alert: 0 });
-      cinema("restore", { room: event.roomIndex });
+      award(1000, "Noyau");
+      // after the first core, ORACLE notices the Archivist
+      cinema("restore", { room: event.roomIndex }, event.roomIndex === 0 ? () => cinema("awaken", {}, () => oracle("awaken", { once: false })) : null);
       break;
     }
     case "memory:revived": {
       const ex = MUSEUM.rooms[event.roomIndex].exhibits.find((e) => e.id === event.exhibitId);
       const who = store.players[event.by]?.name;
       sfx("revive");
+      award(150, "Souvenir");
       store.showToast(`Souvenir ravivé : ${ex.title} (${ex.year})${who && event.by !== store.myId ? `, par ${who}` : ""}`);
       break;
     }
@@ -208,6 +215,7 @@ function handleEvent(event) {
     case "puzzle:solved": {
       useStore.setState({ puzzlePanel: null });
       sfx("success");
+      award(400, "Énigme");
       const line = SOLVED_LINES[event.roomIndex];
       const r = game.rooms[3]?.puzzle;
       const timedOut = event.roomIndex === 3 && r?.data?.timedOut;
@@ -218,7 +226,10 @@ function handleEvent(event) {
     case "collapse": return triggerCollapse();
     case "ending:reveal":
       useStore.setState({ alert: 0 });
-      cinema("ending", { ending: event.ending });
+      cinema("ending", { ending: event.ending }, () => {
+        const { run, career } = useStore.getState();
+        banner({ kicker: "SCORE FINAL", title: run.score.toLocaleString("fr-FR"), sub: run.score >= career.best ? "Nouveau record !" : `Record : ${career.best.toLocaleString("fr-FR")}`, style: "rank" }, 4500);
+      });
       if (store.currentRoom === MUSEUM.rooms.length - 1) setTimeout(() => onEnterRoom(store.currentRoom), 6000);
       break;
     case "game:restart":
@@ -244,16 +255,16 @@ function onPuzzleUpdate(e, store) {
   const by = who ? ` (${who})` : "";
   switch (`${e.roomIndex}:${e.result}`) {
     case "0:wrong":
-      sfx("wrong");
+      sfx("wrong"); breakCombo();
       useStore.setState({ wrongFlash: { id: e.exhibitId, at: performance.now() } });
       return store.showToast(`Pas encore${by} : un souvenir plus ancien doit être ravivé d'abord.`);
-    case "1:wrong": sfx("wrong"); return store.showToast(`Séquence incorrecte${by} : le décodeur se réinitialise.`);
+    case "1:wrong": sfx("wrong"); breakCombo(); return store.showToast(`Séquence incorrecte${by} : le décodeur se réinitialise.`);
     case "2:plate": sfx("lever"); return store.showToast(`Plaque ${e.plate + 1} activée${by}.`);
     case "3:start":
       return store.say("Intrusion détectée. Mes drones effaceront ces éclats dans 90 secondes.", "ORACLE", null, { mood: "hostile", source: "script" });
-    case "3:drone": return store.showToast(`Drone d'ORACLE neutralisé${by} : l'éclat est libre.`);
-    case "1:round": sfx("success"); return store.showToast(`Canal validé ! Nouveau signal : canal ${e.round}/3.`);
-    case "3:shard": sfx("pickup"); return store.showToast(`Éclat de mémoire sauvé${by} : ${e.count} / 4`);
+    case "3:drone": award(200, "Drone"); oracle("drone"); return store.showToast(`Drone d'ORACLE neutralisé${by} : l'éclat est libre.`);
+    case "1:round": sfx("success"); award(120, "Canal"); return store.showToast(`Canal validé ! Nouveau signal : canal ${e.round}/3.`);
+    case "3:shard": sfx("pickup"); award(150, "Éclat"); return store.showToast(`Éclat de mémoire sauvé${by} : ${e.count} / 4`);
     case "3:extend": return store.showToast(`Chrono-dispositif secoué : +10 s (encore ${e.left})`);
   }
 }
@@ -277,7 +288,12 @@ export function onEnterRoom(i) {
     return;
   }
   const firstVisit = !store.visitedRooms.includes(i);
-  if (firstVisit) useStore.setState({ visitedRooms: [...store.visitedRooms, i] });
+  if (firstVisit) {
+    useStore.setState({ visitedRooms: [...store.visitedRooms, i] });
+    const room = MUSEUM.rooms[i];
+    banner({ kicker: `CHAPITRE ${["I", "II", "III", "IV", "V"][i] || i + 1}  |  ${room.era}`, title: room.name.toUpperCase(), sub: `${room.exhibits.length} souvenirs à raviver`, style: "chapter" }, 3800);
+    if (i > 0) setTimeout(() => oracle(`room${i}`, { once: false }), 4200);
+  }
 
   if (i === MUSEUM.rooms.length - 1 && game.ending && !store.epiloguePlayed) {
     useStore.setState({ epiloguePlayed: true });

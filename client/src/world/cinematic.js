@@ -71,6 +71,21 @@ const DEFS = {
       cues: [[0, () => sfx("whoosh")], [1.8, () => sfx("impact")]]
     };
   },
+  // ORACLE notices the Archivist: back to the atrium, its eye opens
+  awaken() {
+    return {
+      dur: 7,
+      shots: [
+        { t: 0, pos: v(0, 2, 18), look: v(0, 5, 0), fov: 65 },
+        { t: 3, pos: v(0, 6.5, 7), look: v(0, 9.2, 0), fov: 50 },
+        { t: 5.5, pos: v(0, 9.1, 3.2), look: v(0, 9.4, 0), fov: 32 },
+        { t: 7, pos: v(0, 9.3, 2.4), look: v(0, 9.4, 0), fov: 26 }
+      ],
+      cards: cards([[0.8, "QUELQUE CHOSE S'EST RÉVEILLÉ", "kicker"], [3.2, "ORACLE", "title danger"], [4.8, "« Vous fouillez dans ce que j'ai effacé. »", "danger"]]),
+      cues: [[0, () => sfx("glitch")], [3.2, () => { sfx("alarm", { vol: 0.5 }); camFx.shake = 0.6; tremor(3); }], [4.8, () => sfx("glitch")]],
+      eye: true
+    };
+  },
   portal({ era, from, look }) {
     const e = EXPEDITIONS[era], to = look.clone();
     return {

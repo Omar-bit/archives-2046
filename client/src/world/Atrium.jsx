@@ -10,6 +10,7 @@ import { MUSEUM } from "@shared/museum.js";
 import { useStore } from "../state/store.js";
 import { FONT_TITLE, FONT_BODY } from "./Museum.jsx";
 import { PhysBody } from "./Physics.jsx";
+import { playerPos } from "./targets.js";
 
 export const ATRIUM = { halfW: 15, depth: 22, height: 11, doorW: 5, doorH: 5 };
 const { halfW: HW, depth: AD, height: AH, doorW: DW, doorH: DH } = ATRIUM;
@@ -116,13 +117,16 @@ function Chronosphere() {
 function OracleEye() {
   const iris = useRef(), lid = useRef();
   const phase = useStore((s) => s.game.phase);
-  const awake = phase === "COLLAPSE" || phase === "RESCUE";
+  const watching = useStore((s) => s.game.rooms[0]?.restored);
+  const cine = useStore((s) => s.cinematic?.id);
+  const awake = phase === "COLLAPSE" || phase === "RESCUE" || cine === "awaken";
   useFrame(({ clock }) => {
     if (!iris.current) return;
     const t = clock.elapsedTime;
-    iris.current.position.x = Math.sin(t * 0.4) * 0.25;
+    // once awake, the iris follows the Archivist
+    iris.current.position.x = watching || awake ? THREE.MathUtils.clamp(playerPos.x * 0.03, -0.4, 0.4) : Math.sin(t * 0.4) * 0.25;
     iris.current.material.emissiveIntensity = awake ? 3 + Math.sin(t * 8) : 0.6 + Math.sin(t * 0.8) * 0.3;
-    lid.current.scale.y = awake ? 0.15 : 0.62;
+    lid.current.scale.y = THREE.MathUtils.lerp(lid.current.scale.y, awake ? 0.1 : watching ? 0.38 : 0.62, 0.05);
   });
   return (
     <group position={[0, 9.4, T / 2 + 0.05]}>

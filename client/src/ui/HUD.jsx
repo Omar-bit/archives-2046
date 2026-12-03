@@ -4,6 +4,8 @@ import { ROOM_COUNT, memoryProgress } from "@shared/game.js";
 import { useStore } from "../state/store.js";
 import { input } from "../state/input.js";
 import { leave, serverTime } from "../net/net.js";
+import { RANKS, rankOf, COMBO_MS } from "../game/progress.js";
+import { ECHO_TOTAL } from "../game/echoCount.js";
 
 const PHASE = { PAST: "Le passé", COLLAPSE: "⚠ 2033 — Effondrement", RESCUE: "Sauvetage", ENDING: "2046" };
 
@@ -93,6 +95,7 @@ export default function HUD() {
       {s.showDevice && s.mode === "online" && <DevicePairing code={s.roomCode} pid={s.myId} paired={s.phonePaired} />}
 
       <TouchControls />
+      <RunHUD />
       <CinematicOverlay />
     </div>
   );
@@ -253,4 +256,33 @@ function CinematicOverlay() {
       <button className="cine-skip" onClick={() => import("../world/cinematic.js").then((m) => m.endCinematic())}>Passer (Échap)</button>
     </div>
   );
+}
+
+// Score, combo chain, rank progress, echoes; floating popups and big announcements.
+function RunHUD() {
+  const run = useStore((x) => x.run);
+  const career = useStore((x) => x.career);
+  const popups = useStore((x) => x.popups);
+  const b = useStore((x) => x.banner);
+  const [, tick] = useState(0);
+  useEffect(() => {
+    if (run.combo < 1) return;
+    const id = setInterval(() => tick((n) => n + 1), 100);
+    return () => clearInterval(id);
+  }, [run.combo, run.comboUntil]);
+  const left = Math.max(0, run.comboUntil - performance.now()) / COMBO_MS;
+  const r = rankOf(career.xp), cur = RANKS[r], next = RANKS[r + 1];
+  const pct = next ? (career.xp - cur.xp) / (next.xp - cur.xp) : 1;
+  return <>
+    <div className="run-hud" aria-label={`Score ${run.score}, rang ${cur.name}`}>
+      <div className="run-score">{run.score.toLocaleString("fr-FR")}</div>
+      {left > 0 && run.combo > 1 && <div className={`run-combo c${Math.min(8, run.combo)}`}>x{run.combo}<span style={{ transform: `scaleX(${left})` }} /></div>}
+      <div className="run-rank"><span>{cur.name}</span><i><b style={{ width: `${pct * 100}%` }} /></i></div>
+      <div className="run-echo" title="Échos retrouvés (conservés entre les parties)">Échos {career.echoes.length} / {ECHO_TOTAL}</div>
+      <div className="run-pops" aria-hidden>{popups.map((p) => <div key={p.id} className="run-pop">{p.text}<small>{p.label}</small></div>)}</div>
+    </div>
+    {b && <div key={b.key} className={`run-banner ${b.style || ""}`} role="status">
+      <div className="k">{b.kicker}</div><div className="t">{b.title}</div>{b.sub && <div className="s">{b.sub}</div>}
+    </div>}
+  </>;
 }

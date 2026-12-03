@@ -37,6 +37,10 @@ export const useStore = create((set, get) => ({
   plaque: null,               // exhibit object when the plaque is open
   caption: null,              // { speaker, text, source?, mood? }
   guideMood: "warm",          // warm | uneasy | cold | hostile — drives the orb and caption border
+  run: { score: 0, combo: 0, comboUntil: 0 }, // this visit's points and combo chain
+  career: (() => { try { const c = JSON.parse(localStorage.getItem("a2046:career:v1")); if (c && typeof c.xp === "number") return { xp: c.xp, best: c.best || 0, echoes: c.echoes || [], said: c.said || [] }; } catch { /* none */ } return { xp: 0, best: 0, echoes: [], said: [] }; })(),
+  popups: [],                 // floating "+120 x3" score popups
+  banner: null,               // { kicker, title, sub, style } big centred announcement
   visitedRooms: [],           // rooms already entered (AI flavour once per room)
   toast: null,
   alert: 0,                   // 0..1 collapse red-alert intensity

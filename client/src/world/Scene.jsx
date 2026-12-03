@@ -10,6 +10,7 @@ import Props from "./Props.jsx";
 import Beam from "./Beam.jsx";
 import Puzzles from "./Puzzles.jsx";
 import Atrium from "./Atrium.jsx";
+import Echoes from "./Echoes.jsx";
 import { useStore } from "../state/store.js";
 import Expedition, { EraPortals } from "./Expedition.jsx";
 import { EXPEDITIONS } from "@shared/expeditions.js";
@@ -36,6 +37,7 @@ export default function Scene() {
       <AlertLight />
       <Suspense fallback={null}>
         {era == null ? <><Atrium /><Museum /><Props /><Puzzles /><EraPortals /><Guide /></> : <Expedition era={era} />}
+        <Echoes />
         <Beam />
         <RemotePlayers />
       </Suspense>

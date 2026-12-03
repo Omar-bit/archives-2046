@@ -13,6 +13,7 @@ import { dispatch, onEnterRoom, sendMove, localTick } from "../net/net.js";
 import { Body, MUZZLE, animateBody } from "./Body.jsx";
 import { sfx, setListener } from "../audio/sfx.js";
 import { stepPhysics, setPhysicsColliders, rayBodies, impulse } from "./Physics.jsx";
+import { award } from "../game/progress.js";
 import { cine, camFx, playCinematic, endCinematic, sampleShot } from "./cinematic.js";
 import { targets, beamFx, playerPos } from "./targets.js";
 import { EXPEDITIONS, expeditionPoint } from "@shared/expeditions.js";
@@ -221,6 +222,11 @@ export default function Player() {
     head.set(p.x, HEAD + m.y - m.land * 0.15, p.z);
     if (cine.active) {
       const a = cine.active;
+      if (!a.begun) { // start the clock on the first rendered frame (the 3D may still have been loading)
+        a.begun = true; a.start = performance.now();
+        const c = useStore.getState().cinematic;
+        if (c) useStore.setState({ cinematic: { ...c, start: a.start } });
+      }
       a.t = (performance.now() - a.start) / 1000; // wall clock: never stalls with the frame rate
       for (const c of a.cues) if (!c.done && a.t >= c.at) { c.done = true; c.fn(); }
       const shot = sampleShot(a.shots, Math.min(a.t, a.dur));
@@ -300,10 +306,12 @@ export default function Player() {
           beamFx.hit = true;
           impulse(b, tmp.x * 7, 3 + tmp.y * 4, tmp.z * 7, 9);
           sfx("thud", { x: b.x, z: b.z, force: 0.9 });
+          if (b.scoredAt == null || b.age - b.scoredAt > 6) { b.scoredAt = b.age; award(10, "Impact"); }
         } else if (shot) {
           beamFx.to = shot.t.pos.toArray();
           beamFx.hit = true;
           shot.t.hit();
+          award(40, "Tir");
           sfx("hit", { x: shot.t.pos.x, z: shot.t.pos.z, vol: 0.8 });
         } else {
           beamFx.to = camera.position.clone().addScaledVector(tmp, wall).toArray();
