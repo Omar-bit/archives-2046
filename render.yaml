@@ -1,0 +1,20 @@
+# Render blueprint: the multiplayer / AI-guide / visitor-wall server.
+# The client stays on Vercel and reaches this service through VITE_SERVER_URL.
+services:
+  - type: web
+    name: archives-2046-server
+    runtime: node
+    plan: free
+    rootDir: .
+    buildCommand: npm --prefix server install
+    startCommand: npm --prefix server start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: AI_PROVIDER
+        sync: false
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_MODEL
+        sync: false
