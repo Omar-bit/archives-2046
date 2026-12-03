@@ -274,9 +274,10 @@ function Shard({ i }) {
       const dx = playerPos.x - target.pos.x, dz = playerPos.z - target.pos.z, d = Math.hypot(dx, dz);
       droneRef.current.rotation.y = Math.atan2(dx, dz);
       const sh = shot.current, active = useStore.getState().game.rooms[3].puzzle?.status === "active";
-      if (!sh.live && active && d < 13 && !useStore.getState().cinematic && (sh.cool -= dt) <= 0) {
+      const style = useStore.getState().settings.playStyle;
+      if (!sh.live && active && style !== "calm" && d < 13 && !useStore.getState().cinematic && (sh.cool -= dt) <= 0) {
         const ty = playerPos.y + 1.2, dy = ty - target.pos.y, len = Math.hypot(dx, dy, dz) || 1, v = reduced ? 6 : 9;
-        Object.assign(sh, { live: true, x: target.pos.x, y: target.pos.y, z: target.pos.z, vx: dx / len * v, vy: dy / len * v, vz: dz / len * v, life: 0, cool: 2.6 + Math.random() * 1.4 });
+        Object.assign(sh, { live: true, x: target.pos.x, y: target.pos.y, z: target.pos.z, vx: dx / len * v, vy: dy / len * v, vz: dz / len * v, life: 0, cool: (style === "challenge" ? 1.4 : 2.6) + Math.random() * 1.4 });
         sfx("droneShot", { x: sh.x, z: sh.z });
       }
     }
@@ -308,7 +309,6 @@ function Shard({ i }) {
       <group position={[x, 0, z]}>
         <mesh ref={crystal} position={[0, 0.9, 0]} material={mat} scale={[0.3, 0.5, 0.3]}><octahedronGeometry args={[1, 0]} /></mesh>
         <mesh rotation-x={-Math.PI / 2} position={[0, 0.03, 0]} material={drone ? eyeMat : mat}><ringGeometry args={[0.9, 1.05, 32]} /></mesh>
-        {!drone && <pointLight position={[0, 1.2, 0]} color={color} intensity={4} distance={4} />}
       </group>
       {drone && (
         <group ref={droneRef} position={[x, droneY, z]}>

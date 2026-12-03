@@ -9,6 +9,9 @@ export default function Lobby() {
   const [error, setError] = useState("");
   const saved = savedCampaign();
   const reduced = useStore((s) => s.settings.reducedMotion);
+  const style = useStore((s) => s.settings.playStyle);
+  const bigText = useStore((s) => s.settings.bigText);
+  const voice = useStore((s) => s.settings.voice);
   const finalName = () => {
     const n = name.trim().slice(0, 16) || `Nuitudiant-${Math.floor(Math.random() * 900 + 100)}`;
     localStorage.setItem("a2046:name", n);
@@ -33,6 +36,23 @@ export default function Lobby() {
 
         <label htmlFor="name">Votre nom</label>
         <input id="name" value={name} maxLength={16} placeholder="Nuitudiant" onChange={(e) => setName(e.target.value)} />
+
+        <fieldset className="play-style">
+          <legend>Pour qui ? Choisissez votre façon de jouer</legend>
+          {[["calm", "Découverte", "Enfants, grands-parents, première fois : aucun danger, plus de temps, textes lus à voix haute"],
+            ["adventure", "Aventure", "L'expérience complète : énigmes, drones, chrono"],
+            ["challenge", "Défi", "Drones agressifs, combos plus courts, pour les joueurs aguerris"]].map(([id, label, desc]) => (
+            <label key={id} className={`style-card ${style === id ? "on" : ""}`}>
+              <input type="radio" name="style" value={id} checked={style === id}
+                onChange={() => useStore.setState((s) => ({ settings: { ...s.settings, playStyle: id, voice: id === "calm" ? true : s.settings.voice, bigText: id === "calm" ? true : s.settings.bigText } }))} />
+              <b>{label}</b><span>{desc}</span>
+            </label>
+          ))}
+        </fieldset>
+        <div className="lobby-options">
+          <label className="toggle"><input type="checkbox" checked={bigText} onChange={(e) => useStore.setState((s) => ({ settings: { ...s.settings, bigText: e.target.checked } }))} /> Grands textes</label>
+          <label className="toggle"><input type="checkbox" checked={voice} onChange={(e) => useStore.setState((s) => ({ settings: { ...s.settings, voice: e.target.checked } }))} /> Lire les dialogues à voix haute</label>
+        </div>
 
         <div className="actions">
           {saved && <button className="primary" onClick={() => startSolo(finalName(), true)}>Reprendre mon expédition</button>}

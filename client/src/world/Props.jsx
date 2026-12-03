@@ -223,7 +223,7 @@ function Beacons() {
   return [[-11, 3.5, -10], [11, 3.5, 10], [-11, 3.5, 10], [11, 3.5, -10]].map((p, i) => (
     <group key={i} position={p}>
       <mesh material={glow("#ef4444", 2)}><sphereGeometry args={[0.15, 10, 8]} /></mesh>
-      <pointLight ref={(el) => (lights.current[i] = el)} color="#ef4444" distance={10} decay={1.6} />
+      {i === 0 && <pointLight ref={(el) => (lights.current[i] = el)} position={[11, 0, 10]} color="#ef4444" distance={26} decay={1.4} />}
     </group>
   ));
 }

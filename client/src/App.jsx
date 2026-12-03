@@ -20,9 +20,10 @@ const Scene = lazy(() => import("./world/Scene.jsx")); // keep the 3D bundle out
 export default function App() {
   const screen = useStore((s) => s.screen);
   const reduced = useStore((s) => s.settings.reducedMotion);
+  const bigText = useStore((s) => s.settings.bigText);
   if (IS_DEVICE) return <DevicePage />;
   return (
-    <div className={reduced ? "reduced-motion" : ""}>
+    <div className={`${reduced ? "reduced-motion" : ""} ${bigText ? "big-text" : ""}`}>
       {screen === "lobby" && <Lobby />}
       {screen === "visit" && <AccessibleVisit />}
       {screen === "game" && (

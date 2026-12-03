@@ -87,8 +87,8 @@ function Room({ room, index }) {
         </Text>
       </group>
 
-      <pointLight position={[0, RH - 0.8, zc]} color={lit ? color : "#64748b"} intensity={!lit ? 30 : ending === "DOMINATION" ? 32 : ending ? 75 : 55} distance={28} decay={1.5} />
-      {[-1, 1].map((s) => <pointLight key={s} position={[s * (W / 2 - 3), RH - 1, zc]} color={lit ? color : "#94a3b8"} intensity={lit ? 22 : 14} distance={18} decay={1.5} />)}
+      <pointLight position={[0, RH - 0.8, zc]} color={lit ? color : "#64748b"} intensity={!lit ? 55 : ending === "DOMINATION" ? 55 : ending ? 120 : 95} distance={30} decay={1.3} />
+      {/* one light per gallery (fixed count: no shader recompiles); the walls glow via emissive strips */}
 
       {room.exhibits.map((ex, k) => <Exhibit key={ex.id} ex={ex} roomIndex={index} k={k} color={color} roomLit={restored} />)}
       {ending && <Exhibit key={ENDINGS[ending].exhibit.id} ex={ENDINGS[ending].exhibit} roomIndex={index} k={0} color={color} roomLit always />}
@@ -158,7 +158,6 @@ function Exhibit({ ex, roomIndex, k, color, roomLit, always = false }) {
           {!lit && <Text font={FONT_BODY} fontSize={0.12} color="#94a3b8" anchorX="center" position={[0, -0.42, 0]}>SOUVENIR EFFACE  |  TIREZ POUR RAVIVER</Text>}
           {!lit && holder && <Text font={FONT_BODY} fontSize={0.13} color={color} anchorX="center" position={[0, -0.6, 0]}>{`Carte tenue par ${holder}`}</Text>}
         </group>
-        {focused && <pointLight position={[0, 2.4, 0]} color={color} intensity={6} distance={4} />}
       </group>
       {revived && <LiveScene ex={ex} roomIndex={roomIndex} k={k} color={color} />}
     </>

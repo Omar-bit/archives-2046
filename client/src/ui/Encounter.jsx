@@ -84,7 +84,8 @@ function TuneGauge({ task, onLock }) {
   useEffect(() => {
     if (locked != null) return;
     let raf, t0 = performance.now();
-    const speed = (reduced ? 0.25 : 0.55) / (1 + misses * 0.6); // sweeps per second
+    const style = useStore.getState().settings.playStyle;
+    const speed = (reduced || style === "calm" ? 0.25 : style === "challenge" ? 0.8 : 0.55) / (1 + misses * 0.6); // sweeps per second
     const loop = (now) => {
       const ph = ((now - t0) / 1000) * speed % 2;
       const v = (ph < 1 ? ph : 2 - ph) * 9;
@@ -126,7 +127,7 @@ function TuneGauge({ task, onLock }) {
       </svg>
       <div className="gauge-read" aria-live="polite">{task.unit.toUpperCase()} <strong>{Math.round(shown)}</strong>{locked != null && locked !== task.target && " : raté, l'aiguille ralentit"}</div>
       <button className="mission-primary" onClick={lock} disabled={locked != null}>Verrouiller (Espace)</button>
-      {misses >= 2 && <div className="gauge-fallback">
+      {(misses >= 2 || useStore.getState().settings.playStyle === "calm" && misses >= 1) && <div className="gauge-fallback">
         <label htmlFor="station-dial">Réglage précis</label>
         <input id="station-dial" type="range" min="0" max="9" step="1" value={dial} onChange={(ev) => setDial(Number(ev.target.value))} />
         <button onClick={() => onLock(dial)}>Valider {dial}</button>

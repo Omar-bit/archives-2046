@@ -23,12 +23,13 @@ function AlertLight() {
 
 export default function Scene() {
   const era = useStore((s) => s.expedition);
+  const high = useStore((s) => s.settings.quality !== "low");
   const sky = era == null ? "#05070d" : EXPEDITIONS[era].sky;
   return (
     <Canvas
       shadows="soft"
       camera={{ fov: 70, near: 0.05, far: 160, position: [0, 2.2, -1] }}
-      dpr={[1, 1.75]}
+      dpr={[0.75, high ? 1.5 : 1]}
       gl={{ antialias: false, powerPreference: "high-performance", toneMapping: THREE.NoToneMapping }}
       aria-label="Musée en 3D — utilisez la visite accessible pour une version texte"
     >

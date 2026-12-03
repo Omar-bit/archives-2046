@@ -31,6 +31,7 @@ let popupId = 0;
 export function award(points, label) {
   const s = useStore.getState(), now = performance.now();
   const run = s.run;
+  const window_ = s.settings.playStyle === "challenge" ? 3000 : s.settings.playStyle === "calm" ? 8000 : COMBO_MS;
   const combo = now < run.comboUntil ? Math.min(COMBO_MAX, run.combo + 1) : 1;
   const gain = Math.round(points * combo);
   const career = { ...s.career, xp: s.career.xp + gain };
@@ -38,7 +39,7 @@ export function award(points, label) {
   const score = run.score + gain;
   if (score > career.best) career.best = score;
   const popups = [...s.popups.slice(-4), { id: ++popupId, text: `+${gain}${combo > 1 ? `  x${combo}` : ""}`, label }];
-  useStore.setState({ run: { score, combo, comboUntil: now + COMBO_MS }, career, popups });
+  useStore.setState({ run: { score, combo, comboUntil: now + window_ }, career, popups });
   saveCareer(career);
   const id = popupId;
   setTimeout(() => useStore.setState((x) => ({ popups: x.popups.filter((p) => p.id !== id) })), 1600);
@@ -86,6 +87,7 @@ const LINES = {
 };
 export function oracle(key, { once = true } = {}) {
   const s = useStore.getState();
+  if (s.settings.playStyle === "calm" && (key === "combo" || key === "drone")) return; // no taunting little ones
   if (once && s.career.said.includes(key)) return;
   const pool = LINES[key];
   if (!pool) return;

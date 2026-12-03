@@ -324,3 +324,16 @@ body.cine-on .hud > :not(.cine), body.cine-on .expedition-overlay, body.cine-on 
 .journal-eras .tag { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--k); border: 1px solid var(--k); border-radius: 4px; padding: 1px 5px; flex: none; }
 .journal-eras .locked { color: #64748b; }
 .linklike { background: none !important; border: none !important; padding: 0 !important; color: #f1f5f9; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* ── all ages: play style, big text ── */
+.play-style { border: 1px solid #334155; border-radius: 10px; padding: 10px 12px; margin: 14px 0 6px; display: grid; gap: 8px; }
+.play-style legend { color: #cbd5e1; font-size: 13px; padding: 0 6px; }
+.style-card { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: center; padding: 8px 10px; border-radius: 8px; border: 1px solid #1e293b; cursor: pointer; }
+.style-card.on { border-color: var(--accent, #22d3ee); background: rgba(34,211,238,.08); }
+.style-card input { grid-row: span 2; }
+.style-card span { grid-column: 2; font-size: 12.5px; color: #94a3b8; }
+.lobby-options { display: flex; gap: 16px; flex-wrap: wrap; margin: 6px 0 10px; font-size: 14px; }
+.big-text .hud, .big-text .encounter-backdrop, .big-text .mission-tracker, .big-text .expedition-overlay, .big-text .lobby { zoom: 1.22; }
+.big-text .caption { font-size: 22px; line-height: 1.5; }
+.settings-pop { position: absolute; top: 96px; right: 16px; display: grid; gap: 6px; padding: 10px; z-index: 5; }
+.big-text .settings-pop { top: 80px; }

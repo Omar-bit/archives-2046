@@ -38,19 +38,25 @@ export default function HUD() {
               <div className="muted">{Object.values(s.players).map((p) => p.name).join(", ")}</div></>
           : <div>Mode solo</div>}
         <div className="hud-buttons">
-          <button aria-pressed={s.settings.sound !== false} onClick={() => useStore.setState((x) => ({ settings: { ...x.settings, sound: x.settings.sound === false } }))}>{s.settings.sound !== false ? "Son : oui" : "Son : non"}</button>
           {s.game.ending && <button onClick={() => useStore.setState({ endingOpen: true })}>Votre 2046</button>}
           {s.mode === "online" && (
             <button onClick={() => useStore.setState((x) => ({ showDevice: !x.showDevice }))} aria-expanded={s.showDevice}>
               Téléphone{s.phonePaired ? " (relié)" : ""}
             </button>
           )}
-          <button aria-pressed={s.settings.quality !== "low"} onClick={() => useStore.setState((x) => ({ settings: { ...x.settings, quality: x.settings.quality === "low" ? "high" : "low", qualityLocked: true } }))}>{s.settings.quality === "low" ? "Graphismes : légers" : "Graphismes : réalistes"}</button>
           <button onClick={() => useStore.setState({ showJournal: true })}>Carnet (J)</button>
+          <button aria-expanded={!!s.showSettings} onClick={() => useStore.setState((x) => ({ showSettings: !x.showSettings }))}>Réglages</button>
           <button onClick={() => useStore.setState((x) => ({ showHelp: !x.showHelp }))}>Aide (H)</button>
           <button onClick={() => { leave(); document.exitPointerLock?.(); useStore.setState({ screen: "lobby" }); }}>Quitter</button>
         </div>
       </div>
+
+      {s.showSettings && <div className="settings-pop panel" role="group" aria-label="Réglages">
+          <button aria-pressed={s.settings.sound !== false} onClick={() => useStore.setState((x) => ({ settings: { ...x.settings, sound: x.settings.sound === false } }))}>{s.settings.sound !== false ? "Son : oui" : "Son : non"}</button>
+          <button aria-pressed={s.settings.quality !== "low"} onClick={() => useStore.setState((x) => ({ settings: { ...x.settings, quality: x.settings.quality === "low" ? "high" : "low", qualityLocked: true } }))}>{s.settings.quality === "low" ? "Graphismes : légers" : "Graphismes : réalistes"}</button>
+          <button aria-pressed={!!s.settings.voice} onClick={() => { if (s.settings.voice) window.speechSynthesis?.cancel(); useStore.setState((x) => ({ settings: { ...x.settings, voice: !x.settings.voice } })); }}>{s.settings.voice ? "Voix : oui" : "Voix : non"}</button>
+          <button aria-pressed={!!s.settings.bigText} onClick={() => useStore.setState((x) => ({ settings: { ...x.settings, bigText: !x.settings.bigText } }))}>Texte {s.settings.bigText ? "A+" : "A"}</button>
+      </div>}
 
       <div className={`crosshair ${s.aimTarget ? "locked" : ""}`} aria-hidden />
       {s.aimTarget && !s.plaque && (

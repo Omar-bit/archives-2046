@@ -1,4 +1,4 @@
-import { Component, Suspense, useMemo, useRef } from "react";
+import { Component, Suspense, useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Billboard, Sky, Sparkles, Stars, Text, useGLTF } from "@react-three/drei";
 import { surface } from "./textures.js";
@@ -115,7 +115,7 @@ function Station({ task, index, progress, color }) {
     <mesh position={[0, 1.45, -0.15]} rotation-x={-0.3}><boxGeometry args={[1.65, 0.9, 0.12]} /><meshStandardMaterial color="#172731" /></mesh>
     <mesh position={[0, 1.48, -0.06]} rotation-x={-0.3}><planeGeometry args={[1.4, 0.65]} /><meshStandardMaterial color={tint} emissive={tint} emissiveIntensity={0.55} /></mesh>
     <Billboard position={[0, 2.4, 0]}><Text font={FONT} fontSize={0.18} maxWidth={4} textAlign="center" color={tint} outlineWidth={0.012} outlineColor="#101820">{done ? "✓ " : `${index + 1}. `}{task.title}</Text></Billboard>
-    {active && <><mesh rotation-x={-Math.PI / 2} position={[0, 0.02, 0]}><ringGeometry args={[1.5, 1.6, 48]} /><meshBasicMaterial color={color} /></mesh><pointLight color={color} position={[0, 2, 0]} intensity={9} distance={7} /></>}
+    {active && <><mesh rotation-x={-Math.PI / 2} position={[0, 0.02, 0]}><ringGeometry args={[1.5, 1.6, 48]} /><meshBasicMaterial color={color} /></mesh></>}
   </group>;
 }
 
@@ -161,13 +161,14 @@ export default function Expedition({ era }) {
   const reduced = useStore((s) => s.settings.reducedMotion);
   const origin = expeditionOrigin(era);
   const night = era === 1 || era === 3;
+  const high = useStore((s) => s.settings.quality !== "low");
   const next = !progress.started ? def.npcs[0].pos : progress.completed ? [0, 29] : def.tasks.find((t) => !progress.tasks.includes(t.id))?.pos || def.npcs[0].pos;
   return <>
   <RoadProps era={era} origin={origin} />
   <group position={[origin[0], 0, origin[1]]}>
     <mesh position={[next[0], 4, next[1]]} rotation-x={Math.PI}><coneGeometry args={[0.35, 0.8, 4]} /><meshStandardMaterial color="#ffdc8b" emissive="#ffcc7e" emissiveIntensity={1.5} /></mesh>
     <hemisphereLight args={[night ? "#93add3" : "#fff4dc", "#434c43", night ? 1.3 : 2]} />
-    <directionalLight position={[22, 35, 15]} intensity={night ? 1.1 : 3.2} color={night ? "#9ebce3" : "#ffe1b0"} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-45} shadow-camera-right={45} shadow-camera-top={45} shadow-camera-bottom={-45} shadow-camera-far={100} shadow-bias={-0.0005} />
+    <directionalLight position={[22, 35, 15]} intensity={night ? 1.1 : 3.2} color={night ? "#9ebce3" : "#ffe1b0"} castShadow={high} shadow-mapSize={[1536, 1536]} shadow-camera-left={-45} shadow-camera-right={45} shadow-camera-top={45} shadow-camera-bottom={-45} shadow-camera-far={100} shadow-bias={-0.0005} />
     {!night && <Sky distance={4500} sunPosition={era === 2 ? [40, 9, -60] : [30, 45, 20]} turbidity={era === 2 ? 9 : 5} rayleigh={era === 2 ? 3 : 1.2} mieCoefficient={0.006} mieDirectionalG={0.85} />}
     <mesh rotation-x={-Math.PI / 2} receiveShadow><planeGeometry args={[90, 90]} /><meshStandardMaterial {...surface(era === 3 ? "concrete" : "grass", [22, 22])} color={era === 3 ? "#9a948a" : night ? "#7f8f86" : "#c9d6bf"} roughness={1} /></mesh>
     <mesh rotation-x={-Math.PI / 2} position={[0, 0.012, 0]} receiveShadow><planeGeometry args={[11, 74]} /><meshStandardMaterial {...surface("asphalt", [2.75, 18.5])} color={night ? "#8a9099" : "#c3c6c9"} roughness={0.9} /></mesh>
@@ -189,6 +190,7 @@ export default function Expedition({ era }) {
     <Landmark theme={def.theme} tasks={progress.tasks.length} color={def.color} reduced={reduced} />
     {def.tasks.map((task, i) => <Station key={task.id} task={task} index={i} progress={progress} color={def.color} />)}
     <EraLife era={era} />
+    <EraStreet era={era} />
     {def.npcs.map((npc, i) => <Npc key={npc.name} npc={npc} color={def.color} era={era} index={i} position={[npc.pos[0], 0, npc.pos[1]]} />)}
     <group position={[0, 0, 29]}><mesh position={[0, 1.7, 0]}><torusGeometry args={[1.5, 0.08, 12, 64]} /><meshStandardMaterial color={def.color} emissive={def.color} emissiveIntensity={2} /></mesh><Billboard position={[0, 3.6, 0]}><Text font={FONT} fontSize={0.22} color="white">RETOUR AUX ARCHIVES  |  E</Text></Billboard></group>
     <Billboard position={[0, 7, -10]}><Text font={TITLE} fontSize={0.48} color={def.color} outlineWidth={0.015} outlineColor="#14212b">{def.year}</Text></Billboard>
@@ -218,6 +220,7 @@ export function expeditionColliders(era) {
     ...BUILDING_SLOTS.map(([bx, bz]) => box(bx, bz, 14, 12, 11)),
     ...EXPEDITIONS[era].tasks.map((t) => box(t.pos[0], t.pos[1], 1.7, 1, 1.9)),
     ...ERA_CULTURE[era].discoveries.map((d) => box(d.pos[0], d.pos[1], 1, 1, 1)),
+    ...carSpots().map(([cx, cz]) => box(cx, cz, 1.9, 4.3, 1.5)),
     box(0, -23, 7.5, 5, 8)];
 }
 
@@ -260,7 +263,6 @@ function Discovery({ d, era, seen }) {
     {d.prop !== "kiosk" && d.prop !== "books" && d.prop !== "workbench" && d.prop !== "crate" && d.prop !== "pot" && <Box position={[0, 0.5, 0]} size={[0.9, 1, 0.9]} color="#e7e5e4" />}
     <P c={k.color} />
     <mesh ref={ring} rotation-x={-Math.PI / 2} position={[0, 0.03, 0]}><ringGeometry args={[1.15, 1.3, 40]} /><meshBasicMaterial color={k.color} transparent opacity={seen ? 0.15 : 0.5} /></mesh>
-    {!seen && <pointLight position={[0, 2.5, 0]} color={k.color} intensity={6} distance={6} />}
     <Billboard position={[0, 3.1, 0]}>
       <Text font={FONT} fontSize={0.15} color={k.color} outlineWidth={0.014} outlineColor="#101a25">{k.label.toUpperCase()}{seen ? "  |  DÉCOUVERT" : ""}</Text>
       <Text font={FONT} position={[0, -0.24, 0]} fontSize={0.19} color="white" outlineWidth={0.016} outlineColor="#101a25">{near ? `E  |  ${d.title}` : seen ? d.title : "?"}</Text>
@@ -304,4 +306,79 @@ export function EraLife({ era }) {
 
 export function eraDiscoveryTargets(era, add) {
   for (const d of ERA_CULTURE[era].discoveries) add(d.pos, { type: "discovery", id: `disc-${era}-${d.id}`, era, discovery: d.id, label: `Découvrir : ${d.title}` });
+}
+
+// ── Era street dressing: what makes the street look like its year ──
+const CAR_Z = [-31, -14, -6, 4, 12, 21];
+export const carSpots = () => CAR_Z.map((z, i) => [i % 2 ? -4.4 : 4.4, z]);
+const PAINT = [["#dc2626", "#e5e7eb", "#1e3a8a", "#525252", "#f59e0b", "#0f766e"], ["#1f2937", "#6b7280", "#7f1d1d", "#1e3a8a", "#e5e7eb", "#374151"],
+  ["#f8fafc", "#a7f3d0", "#bae6fd", "#fde68a", "#f8fafc", "#c4b5fd"], ["#78716c", "#57534e", "#a8a29e", "#44403c", "#78716c", "#57534e"]];
+
+function Car({ era, i, x, z }) {
+  const c = PAINT[era][i], ev = era === 2, wreck = era === 3;
+  const body = useMemo(() => new THREE.MeshStandardMaterial({ color: c, metalness: wreck ? 0.1 : 0.75, roughness: wreck ? 0.95 : 0.28 }), [c, wreck]);
+  const glass = useMemo(() => new THREE.MeshStandardMaterial({ color: wreck ? "#3f3f46" : "#0b1220", metalness: 0.9, roughness: 0.05 }), [wreck]);
+  return <group position={[x, wreck ? -0.05 : 0, z]} rotation={[0, x > 0 ? 0 : Math.PI, wreck ? (i % 2 ? 0.06 : -0.05) : 0]}>
+    <mesh position={[0, 0.55, 0]} material={body} castShadow><boxGeometry args={[1.8, 0.62, 4.2]} /></mesh>
+    <mesh position={[0, 1.05, ev ? 0 : -0.25]} material={body} castShadow><boxGeometry args={[1.62, 0.5, ev ? 2.8 : 2.2]} /></mesh>
+    <mesh position={[0, 1.06, ev ? 0 : -0.25]} material={glass}><boxGeometry args={[1.64, 0.4, ev ? 2.7 : 2.1]} /></mesh>
+    {[-1.35, 1.35].flatMap((wz) => [-0.88, 0.88].map((wx) => <mesh key={`${wx}${wz}`} position={[wx, 0.34, wz]} rotation-z={Math.PI / 2}><cylinderGeometry args={[0.34, 0.34, 0.24, 16]} /><meshStandardMaterial color="#111" roughness={0.9} /></mesh>))}
+    {!wreck && [-0.6, 0.6].map((hx) => <mesh key={hx} position={[hx, 0.62, 2.11]}><boxGeometry args={[0.36, 0.14, 0.02]} /><meshStandardMaterial color="#fff" emissive={ev ? "#bae6fd" : "#fef3c7"} emissiveIntensity={era === 1 ? 2 : 0.6} /></mesh>)}
+    {!wreck && [-0.6, 0.6].map((hx) => <mesh key={`t${hx}`} position={[hx, 0.66, -2.11]}><boxGeometry args={[0.4, 0.12, 0.02]} /><meshStandardMaterial color="#b91c1c" emissive="#ef4444" emissiveIntensity={era === 1 ? 1.5 : 0.4} /></mesh>)}
+    {ev && <group position={[x > 0 ? 1.4 : 1.4, 0, 0]}><Box position={[0, 0.7, 0]} size={[0.3, 1.4, 0.3]} color="#e2e8f0" /><Box position={[0, 1.1, 0.16]} size={[0.2, 0.3, 0.01]} color="#22c55e" emissive="#22c55e" /></group>}
+    {wreck && <mesh position={[0, 1.32, -0.25]}><boxGeometry args={[1.5, 0.04, 2]} /><meshStandardMaterial color="#a8a29e" roughness={1} /></mesh>}
+  </group>;
+}
+
+function Skyline({ era }) {
+  const ref = useRef();
+  const count = 70;
+  useEffect(() => {
+    const m = new THREE.Matrix4(), col = new THREE.Color(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
+    let seed = 11 + era * 7; const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * Math.PI * 2 + r() * 0.05, d = 62 + r() * 18;
+      const h = era === 3 ? 4 + r() * 12 : era === 2 ? 8 + r() * 30 : 6 + r() * 22;
+      s.set(5 + r() * 7, h, 5 + r() * 7); p.set(Math.sin(a) * d, h / 2, Math.cos(a) * d);
+      m.compose(p, q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), a), s);
+      ref.current.setMatrixAt(i, m);
+      col.set(era === 1 ? "#1e293b" : era === 3 ? "#4b4a46" : era === 2 ? "#cbd5c0" : "#8b95a1").offsetHSL(0, 0, (r() - 0.5) * 0.12);
+      ref.current.setColorAt(i, col);
+    }
+    ref.current.instanceMatrix.needsUpdate = true;
+    if (ref.current.instanceColor) ref.current.instanceColor.needsUpdate = true;
+  }, [era]);
+  return <instancedMesh ref={ref} args={[null, null, count]} frustumCulled={false}>
+    <boxGeometry args={[1, 1, 1]} />
+    <meshStandardMaterial roughness={0.9} emissive={era === 1 ? "#fde68a" : "#000"} emissiveIntensity={era === 1 ? 0.06 : 0} />
+  </instancedMesh>;
+}
+
+function Bench({ position, rotation = 0 }) {
+  return <group position={position} rotation-y={rotation}>
+    <Box position={[0, 0.45, 0]} size={[1.8, 0.08, 0.5]} color="#7c4a21" />
+    <Box position={[0, 0.8, -0.22]} size={[1.8, 0.4, 0.06]} color="#7c4a21" />
+    {[-0.75, 0.75].map((x) => <Box key={x} position={[x, 0.22, 0]} size={[0.08, 0.45, 0.45]} color="#27272a" />)}
+  </group>;
+}
+
+export function EraStreet({ era }) {
+  return <>
+    <Skyline era={era} />
+    {carSpots().map(([x, z], i) => <Car key={i} era={era} i={i} x={x} z={z} />)}
+    {[[-10, -24], [10, 3], [-10, 26], [10, -30]].map(([x, z], i) => <Bench key={i} position={[x, 0.16, z]} rotation={x > 0 ? -Math.PI / 2 : Math.PI / 2} />)}
+    {era === 0 && <group position={[9.6, 0.16, 0]}>{/* bus shelter with an ad screen */}
+      <Box position={[0, 1.3, 0]} size={[0.06, 2.6, 3]} color="#9ca3af" /><Box position={[-0.6, 2.62, 0]} size={[1.4, 0.08, 3.2]} color="#374151" />
+      <Box position={[0.05, 1.5, 0]} size={[0.02, 1.4, 1]} color="#38bdf8" emissive="#38bdf8" /></group>}
+    {era === 2 && <group position={[0, 0, 0]}>{/* bike lanes + planters */}
+      {[-1, 1].map((s) => <mesh key={s} rotation-x={-Math.PI / 2} position={[s * 3, 0.018, 0]}><planeGeometry args={[1.3, 74]} /><meshStandardMaterial color="#15803d" roughness={0.9} /></mesh>)}
+      {[-18, -2, 14].map((z) => [-1, 1].map((s) => <group key={`${z}${s}`} position={[s * 9.8, 0.16, z]}><Box position={[0, 0.3, 0]} size={[1, 0.6, 2]} color="#a16207" /><mesh position={[0, 0.9, 0]}><icosahedronGeometry args={[0.7, 0]} /><meshStandardMaterial color="#4d7c0f" /></mesh></group>))}
+    </group>}
+    {era === 3 && <group>{/* sandbags, tents, a fire pit */}
+      {[[-12, -28], [10, 18]].map(([x, z], i) => <group key={i} position={[x, 0.16, z]}>
+        <mesh position={[0, 0.9, 0]} rotation-y={Math.PI / 4}><coneGeometry args={[1.5, 1.8, 4]} /><meshStandardMaterial color={i ? "#65a30d" : "#ea580c"} roughness={0.95} /></mesh></group>)}
+      {Array.from({ length: 8 }, (_, n) => <mesh key={n} position={[-3 + n * 0.75, 0.2, -16]}><capsuleGeometry args={[0.2, 0.4, 4, 8]} /><meshStandardMaterial color="#a8956b" roughness={1} /></mesh>)}
+      <group position={[-9.6, 0.16, 2]}><mesh><cylinderGeometry args={[0.6, 0.7, 0.3, 12]} /><meshStandardMaterial color="#44403c" /></mesh><mesh position={[0, 0.45, 0]}><coneGeometry args={[0.35, 0.8, 8]} /><meshBasicMaterial color="#fb923c" /></mesh></group>
+    </group>}
+  </>;
 }

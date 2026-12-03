@@ -46,7 +46,6 @@ function Echo({ e }) {
     <group ref={g} position={e.p}>
       <mesh material={mat} scale={[0.16, 0.26, 0.16]}><octahedronGeometry args={[1, 0]} /></mesh>
       <mesh material={haloMat}><sphereGeometry args={[0.34, 12, 10]} /></mesh>
-      <pointLight color="#fbbf24" intensity={2.5} distance={3.5} />
     </group>
   );
 }
