@@ -21,7 +21,7 @@ export default function Guide() {
     const evil = game.phase !== "PAST";
     const t = clock.elapsedTime;
     // hover in front-left of the player
-    tmp.set(-1.2, 0.35 + (settings.reducedMotion ? 0 : Math.sin(t * 2) * 0.08), -2.6).applyEuler(new THREE.Euler(0, camera.rotation.y, 0)).add(camera.position);
+    tmp.set(-1.5, 0.45 + (settings.reducedMotion ? 0 : Math.sin(t * 2) * 0.08), -2.2).applyEuler(new THREE.Euler(0, camera.rotation.y, 0)).add(camera.position);
     orb.current.position.lerp(tmp, Math.min(1, dt * 2.5));
     // mood drives colour and pulse speed: warm (calm cyan) → hostile (fast red)
     const mood = MOOD[guideMood] || MOOD.warm;

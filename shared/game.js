@@ -6,9 +6,9 @@ import { MUSEUM, BEATS, ENDINGS, beatForRoom } from "./museum.js";
 
 // World layout (metres). Rooms are laid out one after another along -Z.
 export const LAYOUT = {
-  roomW: 18,      // width (x)
-  roomD: 22,      // depth (z)
-  roomH: 6,       // height
+  roomW: 24,      // width (x)
+  roomD: 28,      // depth (z)
+  roomH: 7,       // height
   wallT: 0.4,     // wall thickness
   doorW: 3.2,     // doorway width
   doorH: 3.6,
@@ -28,9 +28,15 @@ export const roomIndexAtZ = (z) =>
 export function exhibitPosition(roomIndex, k) {
   const side = k % 2 === 0 ? -1 : 1;
   const row = Math.floor(k / 2);           // 0..2
-  const x = side * (LAYOUT.roomW / 2 - 2.4);
-  const z = roomCenterZ(roomIndex) + (row - 1) * 6.5;
+  const x = side * (LAYOUT.roomW / 2 - 2.6);
+  const z = roomCenterZ(roomIndex) + (row - 1) * 8;
   return [x, 0, z];
+}
+
+// Where an exhibit's live scene plays: in front of the pedestal, toward the aisle.
+export function scenePosition(roomIndex, k) {
+  const [x, , z] = exhibitPosition(roomIndex, k);
+  return [x - Math.sign(x) * 3.4, 0, z];
 }
 
 export const BEAT_VOTE_MS = 20_000; // online vote window
@@ -40,6 +46,7 @@ export function createGameState() {
     phase: "PAST",                 // PAST → COLLAPSE → RESCUE → ENDING
     rooms: MUSEUM.rooms.map(() => ({ restored: false })),
     doors: Array(ROOM_COUNT - 1).fill(false), // door i = between room i and i+1
+    revived: {},                   // exhibitId -> true once hit by the chrono-beam
     choices: [],                   // [{ beatId, optionId, by, t }]
     scores: { trust: 0, chaos: 0, rescued: 0 },
     pendingBeat: null,             // { beatId, votes:{[pid]:optionId}, order:[pid], deadline }
@@ -99,6 +106,15 @@ export function applyAction(state, action, playerId = "solo", ctx = {}) {
       return { ok: true, events: [] }; // live counts travel via game:state
     }
 
+    case "memory:revive": {
+      const found = findExhibit(action.exhibitId);
+      if (!found) return fail("Souvenir inconnu.");
+      if (found.roomIndex > reachableRoom(state)) return fail("Cette salle n'est pas encore accessible.");
+      if (state.revived[action.exhibitId]) return { ok: true, events: [] };
+      state.revived[action.exhibitId] = true;
+      return { ok: true, events: [{ type: "memory:revived", exhibitId: action.exhibitId, roomIndex: found.roomIndex, by: playerId }] };
+    }
+
     case "game:restart": {
       if (state.phase !== "ENDING") return fail("La partie n'est pas terminée.");
       Object.assign(state, createGameState());
@@ -108,6 +124,20 @@ export function applyAction(state, action, playerId = "solo", ctx = {}) {
     default:
       return fail(`Action inconnue: ${action?.type}`);
   }
+}
+
+// Last room the players can walk into (doors open up to it)
+export function reachableRoom(state) {
+  const i = state.doors.findIndex((d) => !d);
+  return i < 0 ? ROOM_COUNT - 1 : i;
+}
+
+export function findExhibit(id) {
+  for (let r = 0; r < MUSEUM.rooms.length; r++) {
+    const k = MUSEUM.rooms[r].exhibits.findIndex((e) => e.id === id);
+    if (k >= 0) return { roomIndex: r, k, exhibit: MUSEUM.rooms[r].exhibits[k] };
+  }
+  return null;
 }
 
 // Called by the authority when the vote timer runs out (never by clients).

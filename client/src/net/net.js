@@ -107,6 +107,12 @@ function handleEvent(event) {
       if (game.phase === "RESCUE") useStore.setState({ alert: 0 });
       break;
     }
+    case "memory:revived": {
+      const ex = MUSEUM.rooms[event.roomIndex].exhibits.find((e) => e.id === event.exhibitId);
+      const who = store.players[event.by]?.name;
+      store.showToast(`Souvenir ravivé : ${ex.title} (${ex.year})${who && event.by !== store.myId ? `, par ${who}` : ""}`);
+      break;
+    }
     case "beat:open": {
       document.exitPointerLock?.();
       useStore.setState({ beatEndsAt: event.durationMs ? Date.now() + event.durationMs : null, plaque: null });

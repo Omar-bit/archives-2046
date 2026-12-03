@@ -40,7 +40,12 @@ export default function HUD() {
         </div>
       </div>
 
-      <div className="crosshair" aria-hidden />
+      <div className={`crosshair ${s.aimTarget ? "locked" : ""}`} aria-hidden />
+      {s.aimTarget && !s.plaque && (
+        <div className="aim-label" role="status"><kbd>F</kbd> / clic : {s.aimTarget.label}</div>
+      )}
+      <button className="touch-only fire-btn" aria-label="Tirer le chrono-rayon"
+        onClick={() => { input.fire = true; input.fireFromKeys = true; }}>Tirer</button>
 
       {t && !s.plaque && !s.game.pendingBeat && !s.endingOpen && (
         <div className="prompt" role="status">
@@ -66,11 +71,12 @@ export default function HUD() {
           <h2>Commandes</h2>
           <ul>
             <li><kbd>Z Q S D</kbd> / <kbd>W A S D</kbd> / flèches : se déplacer</li>
-            <li>Souris (clic pour verrouiller) ou <kbd>←</kbd><kbd>→</kbd> : regarder</li>
-            <li><kbd>Maj</kbd> : courir · <kbd>E</kbd> / <kbd>Entrée</kbd> : interagir</li>
-            <li>Mobile : joystick à gauche, glisser à droite pour regarder</li>
+            <li>Souris (clic pour verrouiller) ou <kbd>←</kbd><kbd>→</kbd> <kbd>PgUp</kbd><kbd>PgDn</kbd> : viser</li>
+            <li><kbd>F</kbd> / <kbd>Espace</kbd> / clic gauche : chrono-rayon (visée assistée au clavier)</li>
+            <li><kbd>Maj</kbd> : courir · <kbd>E</kbd> / <kbd>Entrée</kbd> : interagir, lire une plaque</li>
+            <li>Mobile : joystick à gauche, glisser à droite pour viser, bouton « Tirer »</li>
           </ul>
-          <p>Restaurez le noyau de mémoire de chaque salle, puis faites un choix : il ouvre la porte suivante et façonne votre 2046.</p>
+          <p>Tirez sur les souvenirs effacés pour les raviver et revivre l'événement. Restaurez le noyau de chaque salle, puis faites un choix : il ouvre la porte suivante et façonne votre 2046.</p>
         </div>
       )}
 

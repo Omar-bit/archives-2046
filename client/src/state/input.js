@@ -7,6 +7,8 @@ export const input = {
   joyX: 0,        // virtual joystick (-1..1)
   joyY: 0,
   interact: false, // one-shot
+  fire: false,     // one-shot: chrono-beam
+  fireFromKeys: false, // keyboard/touch fire → wider aim assist
   respawn: false   // one-shot: back to the entrance (game restart)
 };
 

@@ -6,6 +6,7 @@ import { EffectComposer, Bloom, Vignette, HueSaturation, Noise, ChromaticAberrat
 import { BlendFunction } from "postprocessing";
 import * as THREE from "three";
 import { ROOM_COUNT } from "@shared/game.js";
+import { MUSEUM } from "@shared/museum.js";
 import { useStore } from "../state/store.js";
 
 const offset = new THREE.Vector2(0, 0);
@@ -15,8 +16,11 @@ export default function Effects() {
   const cur = useRef(-0.7);
   useFrame(({ clock }, dt) => {
     const { game, currentRoom, alert, settings } = useStore.getState();
+    // colour comes back as memories are revived; fully once the core is restored
+    const exhibits = MUSEUM.rooms[currentRoom]?.exhibits || [];
+    const revived = exhibits.length ? exhibits.filter((e) => game.revived[e.id]).length / exhibits.length : 0;
     const lit = currentRoom === ROOM_COUNT - 1 || game.rooms[currentRoom]?.restored;
-    const target = lit ? 0.1 : -0.55;
+    const target = lit ? 0.1 : -0.55 + revived * 0.45;
     cur.current += (target - cur.current) * Math.min(1, dt * 1.5);
     if (sat.current) sat.current.saturation = cur.current;
     if (noise.current) noise.current.blendMode.opacity.value = settings.reducedMotion ? 0 : (lit ? 0.04 : 0.22) + alert * 0.2;

@@ -1,13 +1,16 @@
 // The museum: built entirely from MUSEUM data + LAYOUT. Add a room or exhibit in shared/museum.js
 // and it appears here (and in the accessible visit) automatically.
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Text, Grid } from "@react-three/drei";
 import * as THREE from "three";
-import { LAYOUT, ROOM_COUNT, exhibitPosition, roomCenterZ } from "@shared/game.js";
+import { LAYOUT, ROOM_COUNT, exhibitPosition, roomCenterZ, scenePosition, reachableRoom } from "@shared/game.js";
 import { MUSEUM, ENDINGS } from "@shared/museum.js";
 import { useStore } from "../state/store.js";
 import { Artifact } from "./artifacts.jsx";
+import { registerTarget, playerPos } from "./targets.js";
+import { sceneFor, seg, SCENE_LENGTH } from "./scenes.jsx";
+import { dispatch } from "../net/net.js";
 
 export const FONT_TITLE = "/fonts/orbitron-700.woff";
 export const FONT_BODY = "/fonts/inter-400.woff";
@@ -98,25 +101,41 @@ function Room({ room, index }) {
         </Text>
       </group>
 
-      <pointLight position={[0, RH - 0.8, zc]} color={lit ? color : "#64748b"} intensity={!lit ? 30 : ending === "DOMINATION" ? 32 : ending ? 75 : 55} distance={24} decay={1.5} />
+      <pointLight position={[0, RH - 0.8, zc]} color={lit ? color : "#64748b"} intensity={!lit ? 30 : ending === "DOMINATION" ? 32 : ending ? 75 : 55} distance={28} decay={1.5} />
+      {[-1, 1].map((s) => <pointLight key={s} position={[s * (W / 2 - 3), RH - 1, zc]} color={lit ? color : "#94a3b8"} intensity={lit ? 22 : 14} distance={18} decay={1.5} />)}
 
-      {room.exhibits.map((ex, k) => <Exhibit key={ex.id} ex={ex} roomIndex={index} k={k} color={color} lit={lit} />)}
-      {ending && <Exhibit key={ENDINGS[ending].exhibit.id} ex={ENDINGS[ending].exhibit} roomIndex={index} k={0} color={color} lit />}
+      {room.exhibits.map((ex, k) => <Exhibit key={ex.id} ex={ex} roomIndex={index} k={k} color={color} roomLit={restored} />)}
+      {ending && <Exhibit key={ENDINGS[ending].exhibit.id} ex={ENDINGS[ending].exhibit} roomIndex={index} k={0} color={color} roomLit always />}
       {isHall ? <HallMonument color={color} /> : <MemoryCore roomIndex={index} color={color} restored={restored} />}
     </group>
   );
 }
 
-function Exhibit({ ex, roomIndex, k, color, lit }) {
+function Exhibit({ ex, roomIndex, k, color, roomLit, always = false }) {
   const [x, , z] = exhibitPosition(roomIndex, k);
   const art = useRef();
-  const focused = useStore((s) => s.nearTarget?.id === ex.id);
+  const focused = useStore((s) => s.nearTarget?.id === ex.id || s.aimTarget?.id === `ex:${ex.id}`);
   const reduced = useStore((s) => s.settings.reducedMotion);
+  const revived = useStore((s) => always || !!s.game.revived[ex.id]);
+  const lit = roomLit || revived;
   const { mat, accent } = useMemo(() => ({
     mat: new THREE.MeshStandardMaterial({ color: "#e2e8f0", metalness: 0.5, roughness: 0.3, emissive: color, emissiveIntensity: 0.15, transparent: true }),
     accent: new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.4, toneMapped: false, transparent: true })
   }), [color]);
   const faceY = x < 0 ? Math.PI / 2 : -Math.PI / 2; // labels face the centre aisle
+
+  // Faded memories are chrono-beam targets: hitting one revives it (and plays its live scene)
+  useEffect(() => {
+    if (always) return;
+    return registerTarget(`ex:${ex.id}`, {
+      pos: new THREE.Vector3(x, 1.55, z), radius: 0.65, label: `Raviver : ${ex.title}`,
+      enabled: () => {
+        const { game } = useStore.getState();
+        return !game.revived[ex.id] && roomIndex <= reachableRoom(game);
+      },
+      hit: () => dispatch({ type: "memory:revive", exhibitId: ex.id })
+    });
+  }, [ex.id, x, z, roomIndex, always]);
 
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
@@ -124,22 +143,61 @@ function Exhibit({ ex, roomIndex, k, color, lit }) {
       art.current.rotation.y = t * 0.5 + k;
       art.current.position.y = 1.55 + Math.sin(t * 1.3 + k) * 0.05;
     }
-    // fading memory: unrestored artifacts flicker as ghosts
+    // fading memory: unrevived artifacts flicker as ghosts
     const ghost = lit ? 1 : 0.3 + (reduced ? 0 : Math.abs(Math.sin(t * 3 + k * 7)) * 0.15);
     mat.opacity = accent.opacity = ghost;
     accent.emissiveIntensity = focused ? 2.6 : lit ? 1.4 : 0.6;
   });
 
   return (
-    <group position={[x, 0, z]}>
-      <mesh position={[0, 0.5, 0]} material={pedestalMat}><cylinderGeometry args={[0.55, 0.65, 1, 6]} /></mesh>
-      <mesh position={[0, 1.01, 0]} rotation-x={-Math.PI / 2} material={accent}><ringGeometry args={[0.42, 0.5, 6]} /></mesh>
-      <group ref={art} position={[0, 1.55, 0]}><Artifact shape={ex.shape} mat={mat} accent={accent} /></group>
-      <group rotation-y={faceY} position={[x < 0 ? 0.72 : -0.72, 0.62, 0]}>
-        <Text font={FONT_TITLE} fontSize={0.2} color={color} anchorX="center" position={[0, 0.2, 0]}>{String(ex.year)}</Text>
-        <Text font={FONT_BODY} fontSize={0.15} color="#f1f5f9" anchorX="center" anchorY="top" maxWidth={1.5} textAlign="center">{ex.title}</Text>
+    <>
+      <group position={[x, 0, z]}>
+        <mesh position={[0, 0.5, 0]} material={pedestalMat}><cylinderGeometry args={[0.55, 0.65, 1, 6]} /></mesh>
+        <mesh position={[0, 1.01, 0]} rotation-x={-Math.PI / 2} material={accent}><ringGeometry args={[0.42, 0.5, 6]} /></mesh>
+        <group ref={art} position={[0, 1.55, 0]}><Artifact shape={ex.shape} mat={mat} accent={accent} /></group>
+        <group rotation-y={faceY} position={[x < 0 ? 0.72 : -0.72, 0.62, 0]}>
+          <Text font={FONT_TITLE} fontSize={0.2} color={color} anchorX="center" position={[0, 0.2, 0]}>{String(ex.year)}</Text>
+          <Text font={FONT_BODY} fontSize={0.15} color="#f1f5f9" anchorX="center" anchorY="top" maxWidth={1.5} textAlign="center">{ex.title}</Text>
+          {!lit && <Text font={FONT_BODY} fontSize={0.12} color="#94a3b8" anchorX="center" position={[0, -0.42, 0]}>SOUVENIR EFFACE  |  TIREZ POUR RAVIVER</Text>}
+        </group>
+        {focused && <pointLight position={[0, 2.4, 0]} color={color} intensity={6} distance={4} />}
       </group>
-      {focused && <pointLight position={[0, 2.4, 0]} color={color} intensity={6} distance={4} />}
+      {revived && <LiveScene ex={ex} roomIndex={roomIndex} k={k} color={color} />}
+    </>
+  );
+}
+
+// Plays the exhibit's event in front of it: once when revived, then each time you walk up to it.
+function LiveScene({ ex, roomIndex, k, color }) {
+  const SceneComp = sceneFor(ex.id);
+  const [x, , z] = scenePosition(roomIndex, k);
+  const [playing, setPlaying] = useState(true);
+  const time = useRef({ t: 0 });
+  const armed = useRef(false);
+  const grp = useRef();
+  const stageMat = useMemo(() => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.25, toneMapped: false }), [color]);
+
+  useFrame((_, dt) => {
+    const d = Math.hypot(playerPos.x - x, playerPos.z - z);
+    if (playing) {
+      time.current.t += dt;
+      const t = time.current.t;
+      const s = seg(t, 0, 0.6) * (1 - seg(t, SCENE_LENGTH - 0.8, SCENE_LENGTH));
+      if (grp.current) grp.current.scale.setScalar(Math.max(0.0001, s));
+      stageMat.opacity = 0.1 + s * 0.3;
+      if (t >= SCENE_LENGTH) { setPlaying(false); armed.current = d > 7; }
+    } else {
+      stageMat.opacity = 0.08;
+      if (d > 8) armed.current = true;
+      if (armed.current && d < 6) { time.current.t = 0; armed.current = false; setPlaying(true); }
+    }
+  });
+
+  if (!SceneComp) return null;
+  return (
+    <group position={[x, 0, z]} rotation-y={x < 0 ? Math.PI / 2 : -Math.PI / 2}>
+      <mesh position={[0, 0.02, 0]} rotation-x={-Math.PI / 2} material={stageMat}><ringGeometry args={[2.6, 2.8, 48]} /></mesh>
+      {playing && <group ref={grp}><SceneComp time={time.current} tint={color} /></group>}
     </group>
   );
 }

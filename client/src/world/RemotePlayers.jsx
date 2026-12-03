@@ -5,6 +5,7 @@ import { Billboard, Text } from "@react-three/drei";
 import { useStore } from "../state/store.js";
 import { remoteTransforms } from "../state/input.js";
 import { FONT_BODY } from "./Museum.jsx";
+import { Body } from "./Body.jsx";
 
 export default function RemotePlayers() {
   const players = useStore((s) => s.players);
@@ -31,15 +32,7 @@ function Avatar({ id, name, color }) {
   });
   return (
     <group ref={g} visible={false}>
-      <mesh position={[0, 0.9, 0]}>
-        <capsuleGeometry args={[0.3, 0.9, 6, 12]} />
-        <meshStandardMaterial color="#1e293b" emissive={color} emissiveIntensity={0.35} metalness={0.4} roughness={0.4} />
-      </mesh>
-      {/* visor shows facing direction */}
-      <mesh position={[0, 1.5, -0.26]}>
-        <boxGeometry args={[0.4, 0.1, 0.08]} />
-        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={2} toneMapped={false} />
-      </mesh>
+      <Body color={color} />
       <Billboard position={[0, 2.2, 0]}>
         <Text font={FONT_BODY} fontSize={0.2} color="#fff" outlineWidth={0.02} outlineColor="#000" anchorX="center">{name}</Text>
       </Billboard>

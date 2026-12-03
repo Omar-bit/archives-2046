@@ -1,8 +1,10 @@
 // Axis-aligned boxes (top view, x/z) the player collides with. Rebuilt when doors change.
 import { LAYOUT, ROOM_COUNT, exhibitPosition, roomCenterZ } from "@shared/game.js";
 import { MUSEUM } from "@shared/museum.js";
+import { PROPS } from "./props.js";
 
-const box = (cx, cz, w, d) => ({ minX: cx - w / 2, maxX: cx + w / 2, minZ: cz - d / 2, maxZ: cz + d / 2 });
+// h = height (props are low cover the camera and beam can pass over); walls are infinite.
+const box = (cx, cz, w, d, h = Infinity) => ({ minX: cx - w / 2, maxX: cx + w / 2, minZ: cz - d / 2, maxZ: cz + d / 2, h });
 
 export function buildColliders(doors) {
   const { roomW: W, roomD: D, wallT: T, doorW } = LAYOUT;
@@ -22,11 +24,29 @@ export function buildColliders(doors) {
   MUSEUM.rooms.forEach((room, r) => {
     room.exhibits.forEach((_, k) => {
       const [x, , z] = exhibitPosition(r, k);
-      list.push(box(x, z, 1.3, 1.3));
+      list.push(box(x, z, 1.3, 1.3, 2));
     });
-    if (r < ROOM_COUNT - 1) list.push(box(0, roomCenterZ(r), 1.8, 1.8)); // memory core
+    if (r < ROOM_COUNT - 1) list.push(box(0, roomCenterZ(r), 1.8, 1.8, 2.2)); // memory core
+    for (const p of PROPS[r] || []) {
+      if (p.solid === false) continue;
+      list.push(box(p.x, roomCenterZ(r) + p.z, p.rot ? Math.max(p.w, p.d) : p.w, p.rot ? Math.max(p.w, p.d) * 0.6 : p.d, p.h));
+    }
   });
   return list;
+}
+
+// Is a 3D point inside a collider? (used by the camera and the beam)
+export function pointBlocked(x, y, z, colliders) {
+  for (const b of colliders) if (x > b.minX && x < b.maxX && z > b.minZ && z < b.maxZ && y < b.h) return true;
+  return false;
+}
+
+// Distance along a segment before it hits a collider (or len if clear). Sampled, cheap.
+export function segmentClear(ax, ay, az, dx, dy, dz, len, colliders, step = 0.25) {
+  for (let t = step; t < len; t += step) {
+    if (pointBlocked(ax + dx * t, ay + dy * t, az + dz * t, colliders)) return t - step;
+  }
+  return len;
 }
 
 // Push a circle (player) out of every box it overlaps.

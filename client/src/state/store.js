@@ -27,6 +27,8 @@ export const useStore = create((set, get) => ({
 
   // local UI state
   currentRoom: 0,
+  aimTarget: null,            // { id, label } what the chrono-beam would hit
+  puzzlePanel: null,          // roomIndex whose accessible puzzle panel is open
   nearTarget: null,           // { type: 'exhibit'|'core', roomIndex, exhibit? }
   plaque: null,               // exhibit object when the plaque is open
   caption: null,              // { speaker, text, source?, mood? }

@@ -141,3 +141,10 @@ button.link { background: none; border: none; padding: 0; color: var(--accent); 
 .caption.mood-cold { border-left-color: #93c5fd; }
 .caption.mood-hostile { border-left-color: var(--danger); }
 .ia-badge { display: inline-block; font-family: Orbitron, sans-serif; font-size: 10px; letter-spacing: 0.08em; padding: 1px 6px; margin-right: 6px; border-radius: 4px; border: 1px solid rgba(226,232,240,0.5); color: #e2e8f0; vertical-align: 2px; }
+
+/* ── Third person: crosshair lock, aim label, touch fire ── */
+.crosshair.locked { width: 22px; height: 22px; margin: -11px; background: none; border: 2px solid #67e8f9; box-shadow: 0 0 10px rgba(103,232,249,0.8); }
+.reduced-motion .crosshair.locked { box-shadow: none; }
+.aim-label { position: absolute; left: 50%; top: calc(50% - 56px); transform: translateX(-50%); padding: 6px 12px; border-radius: 999px; background: var(--panel); border: 1px solid #67e8f9; font-size: 14px; white-space: nowrap; }
+.fire-btn { position: absolute; right: 24px; bottom: 130px; width: 84px; height: 84px; border-radius: 50% !important; font-weight: 700; background: rgba(34,211,238,0.25) !important; border-color: var(--accent) !important; }
+@media (pointer: coarse) { .fire-btn { display: block !important; } }
