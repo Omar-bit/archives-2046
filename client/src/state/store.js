@@ -50,7 +50,8 @@ export const useStore = create((set, get) => ({
   guideMood: "warm",          // warm | uneasy | cold | hostile — drives the orb and caption border
   run: { score: 0, combo: 0, comboUntil: 0 }, // this visit's points and combo chain
   career: (() => { try { const c = JSON.parse(localStorage.getItem("a2046:career:v1")); if (c && typeof c.xp === "number") return { xp: c.xp, best: c.best || 0, echoes: c.echoes || [], said: c.said || [], culture: c.culture || [] }; } catch { /* none */ } return { xp: 0, best: 0, echoes: [], said: [], culture: [] }; })(),
-  discovery: null,            // { era, id } open discovery card
+  discovery: null,
+  reel: null,                 // { title, shots } archive footage playing full screen            // { era, id } open discovery card
   showJournal: false,         // era journal (J)
   popups: [],                 // floating "+120 x3" score popups
   banner: null,               // { kicker, title, sub, style } big centred announcement

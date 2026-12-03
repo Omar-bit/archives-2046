@@ -18,7 +18,7 @@ export const COMBO_MS = 4500, COMBO_MAX = 8;
 export function loadCareer() {
   try {
     const c = JSON.parse(localStorage.getItem(KEY));
-    if (c && typeof c.xp === "number") return { xp: c.xp, best: c.best || 0, echoes: Array.isArray(c.echoes) ? c.echoes : [], said: c.said || [], culture: c.culture || [] };
+    if (c && typeof c.xp === "number") return { xp: c.xp, best: c.best || 0, echoes: Array.isArray(c.echoes) ? c.echoes : [], said: c.said || [], culture: c.culture || [], reels: c.reels || [] };
   } catch { /* first run */ }
   return { xp: 0, best: 0, echoes: [], said: [] };
 }

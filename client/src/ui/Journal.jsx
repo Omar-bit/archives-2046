@@ -4,6 +4,8 @@ import { EXPEDITIONS } from "@shared/expeditions.js";
 import { ERA_CULTURE, KINDS, CULTURE_TOTAL } from "../game/eraCulture.js";
 import { useStore } from "../state/store.js";
 import { useDialog } from "./useDialog.js";
+import { DISCOVERY_FOOTAGE, ERA_REELS, mediaUrl } from "../game/footage.js";
+import { playReel } from "./Footage.jsx";
 
 export function DiscoveryCard() {
   const d = useStore((s) => s.discovery);
@@ -13,6 +15,16 @@ export function DiscoveryCard() {
   const item = ERA_CULTURE[d.era].discoveries.find((x) => x.id === d.id), k = KINDS[item.kind], era = EXPEDITIONS[d.era];
   return <div className="encounter-backdrop">
     <section ref={ref} className="discovery-card" role="dialog" aria-modal="true" aria-labelledby="disc-title" style={{ "--k": k.color }}>
+      {DISCOVERY_FOOTAGE[`${d.era}:${d.id}`] && (() => {
+        const shots = DISCOVERY_FOOTAGE[`${d.era}:${d.id}`], first = shots.find((x) => x.type === "image") || shots[0];
+        return <div className="disc-media">
+          {first.type === "image" && <img src={mediaUrl(first.file, 900)} alt={first.caption} onError={(ev) => { ev.currentTarget.parentElement.style.display = "none"; }} />}
+          <button className="mission-primary disc-play" onClick={() => { close(); playReel(`${era.year}  |  ${item.title.toUpperCase()}`, shots); }}>
+            Voir les archives {shots.some((x) => x.type === "video") ? "(film)" : "(photos)"}
+          </button>
+          <span className="disc-credit">{first.credit}  |  {first.license}</span>
+        </div>;
+      })()}
       <div className="disc-kicker">{era.year}  |  {k.label}</div>
       <h2 id="disc-title">{item.title}</h2>
       <p>{item.text}</p>
@@ -34,6 +46,7 @@ export function Journal() {
         {ERA_CULTURE.map((c, e) => <article key={e} style={{ "--era": EXPEDITIONS[e].color }}>
           <h3>{EXPEDITIONS[e].year}  |  {EXPEDITIONS[e].title}</h3>
           <p className="journal-zeit">{c.zeitgeist}</p>
+          <button onClick={() => { close(); playReel(ERA_REELS[e].title, ERA_REELS[e].shots); }}>Voir les archives filmées</button>
           <ul>{c.discoveries.map((d) => {
             const got = seen.includes(`${e}:${d.id}`), k = KINDS[d.kind];
             return <li key={d.id} className={got ? "got" : ""} style={{ "--k": k.color }}>

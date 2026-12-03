@@ -14,6 +14,7 @@ import { Body, MUZZLE, animateBody } from "./Body.jsx";
 import { sfx, setListener } from "../audio/sfx.js";
 import { stepPhysics, setPhysicsColliders, rayBodies, impulse } from "./Physics.jsx";
 import { award, discover } from "../game/progress.js";
+import { ERA_REELS } from "../game/footage.js";
 import { cine, camFx, playCinematic, endCinematic, sampleShot } from "./cinematic.js";
 import { targets, beamFx, playerPos } from "./targets.js";
 import { EXPEDITIONS, expeditionPoint } from "@shared/expeditions.js";
@@ -340,7 +341,17 @@ export default function Player() {
         const look = new THREE.Vector3(3, 1.7, roomCenterZ(era) + 8);
         playCinematic("portal", { era, from: camera.position.clone(), look }, () => {
           useStore.setState({ expedition: era });
-          playCinematic("arrival", { era }, () => useStore.getState().say(EXPEDITIONS[era].intro, "Votre mission"));
+          playCinematic("arrival", { era }, () => {
+            const st = useStore.getState(), seen = st.career.reels || [];
+            // first visit: the real archive footage of the era, then the mission
+            if (!seen.includes(era)) {
+              const career = { ...st.career, reels: [...seen, era] };
+              useStore.setState({ career });
+              try { localStorage.setItem("a2046:career:v1", JSON.stringify(career)); } catch { /* private mode */ }
+              import("../ui/Footage.jsx").then((m) => m.playReel(ERA_REELS[era].title, ERA_REELS[era].shots));
+            }
+            st.say(EXPEDITIONS[era].intro, "Votre mission");
+          });
         });
       } else if (target?.type === "discovery") {
         document.exitPointerLock?.();
@@ -368,7 +379,7 @@ export default function Player() {
 }
 
 // Any modal that should freeze movement and interaction
-export const uiBlocking = (s) => !!(s.cinematic || s.discovery || s.showJournal || s.encounter || s.plaque || s.game.pendingBeat || s.endingOpen || s.puzzlePanel != null);
+export const uiBlocking = (s) => !!(s.cinematic || s.reel || s.discovery || s.showJournal || s.encounter || s.plaque || s.game.pendingBeat || s.endingOpen || s.puzzlePanel != null);
 
 // Ray from the camera; direct hits win, else the target closest to the crosshair within the cone.
 // The beam must also reach the target from the device without passing through a wall/prop.

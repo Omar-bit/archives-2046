@@ -1,8 +1,9 @@
-import { Component, Suspense, useEffect, useMemo, useRef } from "react";
+import { Component, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Billboard, Sky, Sparkles, Stars, Text, useGLTF } from "@react-three/drei";
 import { surface } from "./textures.js";
 import { ERA_CULTURE, KINDS } from "../game/eraCulture.js";
+import { DISCOVERY_FOOTAGE, mediaUrl } from "../game/footage.js";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import * as THREE from "three";
 import { EXPEDITIONS, expeditionOrigin, expeditionPoint } from "@shared/expeditions.js";
@@ -98,7 +99,7 @@ export function EraPortals() {
     <mesh position={[0, 1.7, 0]}><torusGeometry args={[1.4, 0.09, 12, 64]} /><meshStandardMaterial color={e.color} emissive={e.color} emissiveIntensity={2} /></mesh>
     <mesh position={[0, 1.7, 0]}><circleGeometry args={[1.3, 48]} /><meshBasicMaterial color={e.color} transparent opacity={0.15} side={THREE.DoubleSide} /></mesh>
     <Billboard position={[0, 3.5, 0]}><Text font={TITLE} fontSize={0.22} color={e.color}>{e.year} · VIVRE L'ÉPOQUE</Text></Billboard>
-    <Billboard position={[0, 3.1, 0]}><Text font={FONT} fontSize={0.14} color="white">{game.expeditions[i].completed ? "MISSION ACCOMPLIE · REVISITER" : e.title}</Text></Billboard>
+    <Billboard position={[0, 3.55, 0]}><Text font={FONT} fontSize={0.14} color="white">{game.expeditions[i].completed ? "MISSION ACCOMPLIE · REVISITER" : e.title}</Text></Billboard>
   </group>);
 }
 
@@ -254,6 +255,31 @@ const DISC_PROPS = {
   crate: ({ c }) => <group>{[[0, 0.3], [0.65, 0.3], [0.32, 0.9]].map(([x, y]) => <Box key={`${x}${y}`} position={[x - 0.3, y, 0]} size={[0.6, 0.6, 0.6]} color="#a16207" />)}<Box position={[0, 1.3, 0.31]} size={[0.5, 0.15, 0.01]} color={c} emissive={c} /></group>
 };
 
+// A real archive photo as a lit exhibition panel in the street (skipped if it can't load)
+const photoCache = new Map();
+function useRemotePhoto(url) {
+  const [tex, setTex] = useState(() => photoCache.get(url) || null);
+  useEffect(() => {
+    if (!url || photoCache.has(url)) return;
+    let live = true;
+    const loader = new THREE.TextureLoader(); loader.setCrossOrigin("anonymous");
+    loader.load(url, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; photoCache.set(url, t); if (live) setTex(t); }, undefined, () => {});
+    return () => { live = false; };
+  }, [url]);
+  return tex;
+}
+function PhotoPanel({ file, color }) {
+  const tex = useRemotePhoto(file ? mediaUrl(file, 640) : null);
+  if (!tex) return null;
+  const a = tex.image ? tex.image.width / tex.image.height : 1.5, h = 1.35, w = Math.min(2.6, h * a);
+  return <group position={[0, 2.45, -0.75]}>
+    <mesh position={[0, 0, -0.03]}><boxGeometry args={[w + 0.12, h + 0.12, 0.05]} /><meshStandardMaterial color="#111827" metalness={0.6} roughness={0.3} /></mesh>
+    <mesh><planeGeometry args={[w, h]} /><meshBasicMaterial map={tex} toneMapped={false} /></mesh>
+    <mesh position={[0, -h / 2 - 0.07, 0.01]}><boxGeometry args={[w + 0.12, 0.03, 0.02]} /><meshStandardMaterial color={color} emissive={color} emissiveIntensity={1.4} /></mesh>
+    <Box position={[0, -1.6, -0.03]} size={[0.08, 1.8, 0.08]} color="#374151" />
+  </group>;
+}
+
 function Discovery({ d, era, seen }) {
   const k = KINDS[d.kind], P = DISC_PROPS[d.prop] || DISC_PROPS.kiosk;
   const near = useStore((s) => s.nearTarget?.id === `disc-${era}-${d.id}`);
@@ -262,8 +288,9 @@ function Discovery({ d, era, seen }) {
   return <group position={[d.pos[0], 0, d.pos[1]]} rotation-y={Math.atan2(-d.pos[0], -d.pos[1])}>
     {d.prop !== "kiosk" && d.prop !== "books" && d.prop !== "workbench" && d.prop !== "crate" && d.prop !== "pot" && <Box position={[0, 0.5, 0]} size={[0.9, 1, 0.9]} color="#e7e5e4" />}
     <P c={k.color} />
+    <PhotoPanel file={(DISCOVERY_FOOTAGE[`${era}:${d.id}`] || []).find((x) => x.type === "image")?.file} color={k.color} />
     <mesh ref={ring} rotation-x={-Math.PI / 2} position={[0, 0.03, 0]}><ringGeometry args={[1.15, 1.3, 40]} /><meshBasicMaterial color={k.color} transparent opacity={seen ? 0.15 : 0.5} /></mesh>
-    <Billboard position={[0, 3.1, 0]}>
+    <Billboard position={[0, 3.55, 0]}>
       <Text font={FONT} fontSize={0.15} color={k.color} outlineWidth={0.014} outlineColor="#101a25">{k.label.toUpperCase()}{seen ? "  |  DÉCOUVERT" : ""}</Text>
       <Text font={FONT} position={[0, -0.24, 0]} fontSize={0.19} color="white" outlineWidth={0.016} outlineColor="#101a25">{near ? `E  |  ${d.title}` : seen ? d.title : "?"}</Text>
     </Billboard>
