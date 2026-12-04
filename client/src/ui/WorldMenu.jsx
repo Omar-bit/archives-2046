@@ -67,7 +67,6 @@ export default function WorldMenu() {
         <div>
           <p className="worlds-kicker">Les Archives de 2046</p>
           <h1>Choisissez un monde</h1>
-          <p className="muted">Chaque carte ouvre un monde à explorer. Filtrez par année pour ne garder que les époques passées et l'époque en cours.</p>
         </div>
         <button className="worlds-quit" onClick={() => { leave(); history.pushState(null, "", "/"); useStore.setState({ screen: "lobby" }); }}>Quitter</button>
       </header>
@@ -91,17 +90,6 @@ export default function WorldMenu() {
           trigger="hover"
           className="worlds-gallery"
         />
-        {cur && <section className="world-detail" style={{ "--c": cur.color }} aria-live="polite">
-          <div>
-            <span className="world-year">{cur.yearLabel}</span>
-            {year != null && <span className="world-tag inline">{cur.year === year ? "Époque actuelle" : "Passé"}</span>}
-            {seen(cur) && <span className="world-tag inline done">Mission accomplie</span>}
-            <h2 className="world-title">{cur.label}</h2>
-            <p className="world-sub">{cur.sub}</p>
-          </div>
-          <button className="primary world-enter" onClick={() => travelTo(cur.id)}>Entrer dans ce monde →</button>
-        </section>}
-        <p className="muted worlds-note">Survolez ou parcourez les cartes avec les flèches ; cliquez sur la carte ouverte (ou sur Entrer) pour y aller.</p>
       </>}
       {!shown.length && <p className="muted">Aucun monde avant {year}.</p>}
     </main>
