@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { createGameState } from "@shared/game.js";
+import { speak } from "../world/lipsync.js";
 
 let captionTimer = null;
 let captionQueue = [];
@@ -10,14 +11,11 @@ function playNext() {
   if (!item) { useStore.setState({ caption: null }); return; }
   useStore.setState((s) => ({ caption: item, guideMood: item.mood || s.guideMood }));
   const { settings } = useStore.getState();
-  // Read-aloud (young readers, low vision, older players): local speech, captions stay on screen
-  if (settings.voice && typeof speechSynthesis !== "undefined") {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(item.text);
-    u.lang = "fr-FR"; u.rate = settings.playStyle === "calm" ? 0.88 : 0.98;
-    u.pitch = item.speaker === "ORACLE" ? 0.6 : 1;
-    speechSynthesis.speak(u);
-  }
+  // Lips follow every captioned line; read-aloud (young readers, low vision, older players) uses
+  // the most natural voice available, captions stay on screen.
+  const speaker = item.speaker || "Guide";
+  speak(speaker, item.text, { voice: !!settings.voice, rate: settings.playStyle === "calm" ? 0.9 : 1,
+    female: /Sana|Aïcha|Nora|Inès|Leïla|Lina/.test(speaker), pitch: speaker === "ORACLE" ? 0.62 : undefined });
   // slower reading pace in the calm style and with large text
   const pace = settings.playStyle === "calm" || settings.bigText ? 70 : 45;
   captionTimer = setTimeout(() => { item.onDone?.(); playNext(); }, 2200 + item.text.length * pace);

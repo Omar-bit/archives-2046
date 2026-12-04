@@ -38,7 +38,7 @@ export default function Scene() {
   return (
     <Canvas
       shadows="soft"
-      camera={{ fov: 70, near: 0.05, far: 160, position: [0, 2.2, -1] }}
+      camera={{ fov: 70, near: 0.05, far: 220, position: [0, 2.2, -1] }}
       dpr={[0.75, high ? 1.5 : 1]}
       gl={{ antialias: false, powerPreference: "high-performance", toneMapping: THREE.NoToneMapping }}
       aria-label="Musée en 3D — utilisez la visite accessible pour une version texte"

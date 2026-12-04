@@ -3,6 +3,7 @@
 // distress, race the "Mellouli" ghost through eight buoys, dive from the tower, pick jasmine for
 // the café, pet the village cat, discover real facts about Tunisia. Client-only (never touches the
 // shared game state), so it can't break solo or co-op.
+import SkyDome from "./SkyDome.jsx";
 import { unlockLetter } from "../game/letters.js";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
@@ -15,6 +16,7 @@ import { playerPos } from "./targets.js";
 import { place } from "./place.js";
 import { surface } from "./textures.js";
 import { Model, ModelBoundary, FallbackPerson } from "./Expedition.jsx";
+import { npcIdOf } from "../ui/npcChatOpen.js";
 import { KINDS } from "../game/eraCulture.js";
 import { TN_ORIGIN, TN_FACTS, TN_PEOPLE, TN_BUOYS, TN_SWIMMER, TN_JASMINE } from "../game/tunisia.js";
 
@@ -89,7 +91,7 @@ export default function Tunisia() {
       const ts = [];
       const add = (lx, lz, t) => { const [x, z] = W(lx, lz); ts.push({ x, z, ...t }); };
       add(0, -40.5, { type: "tn", id: "tn-exit", label: "Revenir aux Archives", act: () => { sfx("portal"); useStore.setState({ escale: false, tnObjective: null }); } });
-      const chat = (k) => { const p = TN_PEOPLE[k]; return { id: k, name: p.name, role: `${p.role}  |  Sidi Bou Saïd`, year: "Aujourd'hui", hello: p.hello, fallback: "Pardon, avec le bruit des vagues je n'ai pas bien entendu. Tu peux répéter ?", color: "#38bdf8" }; };
+      const chat = (k) => { const p = TN_PEOPLE[k]; return { id: k, name: p.name, role: `${p.role}  |  Sidi Bou Saïd`, year: "Aujourd'hui", focus: [W(...p.pos)[0], terrainLocal(...p.pos) + 1.55, W(...p.pos)[1]], hello: p.hello, fallback: "Pardon, avec le bruit des vagues je n'ai pas bien entendu. Tu peux répéter ?", color: "#38bdf8" }; };
       add(...TN_PEOPLE.amine.pos, { type: "tn", id: "tn-amine", label: "Parler à Amine, maître-nageur  (T : discuter librement)", act: talkAmine, chat: chat("amine") });
       add(...TN_PEOPLE.sana.pos, { type: "tn", id: "tn-sana", label: "Parler à Coach Sana : le défi Mellouli  (T : discuter)", act: talkSana, chat: chat("sana") });
       add(...TN_PEOPLE.hedi.pos, { type: "tn", id: "tn-hedi", label: "Parler à Am Hédi, le cafetier  (T : discuter)", act: talkHedi, chat: chat("hedi") });
@@ -103,7 +105,7 @@ export default function Tunisia() {
   }, []);
   return (
     <group>
-      <Sky distance={4500} sunPosition={[60, 30, 120]} turbidity={3} rayleigh={0.9} mieCoefficient={0.004} mieDirectionalG={0.85} />
+      <SkyDome sunPosition={[60, 30, 120]} turbidity={3} rayleigh={0.9} mieCoefficient={0.004} mieDirectionalG={0.85} />
       <directionalLight position={[OX + 40, 50, OZ + 60]} intensity={2} color="#fff1d6" castShadow shadow-mapSize={[1536, 1536]}
         shadow-camera-left={-60} shadow-camera-right={60} shadow-camera-top={60} shadow-camera-bottom={-60} shadow-camera-far={160} target-position={[OX, 0, OZ]} />
       <hemisphereLight args={["#e0f2fe", "#d6c29a", 0.45]} />
@@ -325,7 +327,7 @@ function Person({ id, p, talking }) {
   const g = useRef();
   useFrame(() => { if (g.current) g.current.rotation.y = Math.atan2(playerPos.x - wx, playerPos.z - wz); });
   return <group position={[wx, terrainLocal(...p.pos), wz]}>
-    <group ref={g}><ModelBoundary fallback={<FallbackPerson color="#1d6fd1" />}><Suspense fallback={<FallbackPerson color="#1d6fd1" />}><Model name={p.model} character height={1.8} talking={talking || near} /></Suspense></ModelBoundary></group>
+    <group ref={g}><ModelBoundary fallback={<FallbackPerson color="#1d6fd1" />}><Suspense fallback={<FallbackPerson color="#1d6fd1" />}><Model name={p.model} character height={1.8} talking={talking || near} speakerId={npcIdOf(p.name)} /></Suspense></ModelBoundary></group>
     <Billboard position={[0, 2.4, 0]}>
       <Text font={FONT} fontSize={0.2} color="#fff" outlineWidth={0.02} outlineColor="#0b1020">{p.name}</Text>
       <Text font={FONT} position={[0, -0.27, 0]} fontSize={0.13} color="#fde68a" outlineWidth={0.012} outlineColor="#0b1020">{near ? "E  |  PARLER" : p.role.toUpperCase()}</Text>

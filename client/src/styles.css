@@ -453,3 +453,25 @@ body.cine-on .hud > :not(.cine), body.cine-on .expedition-overlay, body.cine-on 
 .letters-list button { background: none; border: none; color: #f7ecd4; font-family: Georgia, serif; font-size: 15px; cursor: pointer; padding: 3px 0; text-align: left; }
 .letters-list button span { color: #a8a29e; }
 .letters-list .locked { color: #64748b; font-size: 13px; }
+
+/* ── Cinematic conversation: letterbox, subtitles below ── */
+.talk-scene { position: fixed; inset: 0; z-index: 900; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; }
+.talk-scene > * { pointer-events: auto; }
+.talk-bar.top { height: 11vh; min-height: 56px; background: #000; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 22px; color: #cbd5e1; font-size: 13px; }
+.talk-tag { letter-spacing: .16em; font-size: 11px; color: #94a3b8; }
+.talk-who b { color: #fff; font-size: 16px; margin-right: 8px; }
+.talk-actions { display: flex; gap: 8px; }
+.talk-actions button { font-size: 12px; padding: 6px 10px; }
+.talk-bottom { background: linear-gradient(180deg, transparent, #000 34%); padding: 40px max(22px, 12vw) 16px; text-align: center; }
+.talk-asked { margin: 0 0 8px; color: #94a3b8; font-style: italic; font-size: 15px; }
+.talk-sub { margin: 0 auto 14px; max-width: 900px; font-size: clamp(18px, 2.3vw, 24px); line-height: 1.45; color: #fff; text-shadow: 0 2px 4px #000, 0 0 12px #000; min-height: 2.9em; }
+.talk-speaker { display: block; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; margin-bottom: 4px; }
+.talk-sub .tosay { color: #ffffff55; }
+.talk-thinking { animation: blink 1s infinite; letter-spacing: .3em; }
+.talk-form { display: flex; gap: 8px; max-width: 720px; margin: 0 auto 8px; }
+.talk-form input { flex: 1; padding: 11px 14px; border-radius: 6px; border: 1px solid #ffffff30; background: #0b1020e6; color: #fff; font-size: 15px; }
+.talk-form input:focus { outline: 2px solid #67e8f9; }
+.talk-suggest { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 6px; }
+.talk-suggest button { font-size: 12px; padding: 5px 10px; border-radius: 14px; background: #ffffff10; }
+.talk-note { margin: 0; font-size: 11px; color: #64748b; }
+.big-text .talk-sub { font-size: 28px; }

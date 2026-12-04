@@ -36,7 +36,7 @@ const dir = new THREE.Vector3(), right = new THREE.Vector3(), head = new THREE.V
 const camTarget = new THREE.Vector3(), tmp = new THREE.Vector3(), muzzle = new THREE.Vector3();
 
 export default function Player() {
-  const { camera, gl } = useThree();
+  const { camera, gl, scene } = useThree();
   const pos = useRef({ x: SPAWN[0], z: SPAWN[1] });
   const motion = useRef({ y: 0, vy: 0, vx: 0, vz: 0, grounded: true, land: 0, recoil: 0 });
   const step = useRef(false), nearFade = useRef(false);
@@ -47,7 +47,7 @@ export default function Player() {
   const cooldown = useRef(0), lastAimKeys = useRef(false), walkT = useRef(0);
   const lastEra = useRef(undefined);
   const color = useStore((s) => s.players[s.myId]?.color || "#38bdf8");
-  if (import.meta.env.DEV || location.search.includes("debug")) window.__a2046 = { pos: pos.current, yaw, pitch, avatar, store: useStore, dispatch };
+  if (import.meta.env.DEV || location.search.includes("debug")) window.__a2046 = { pos: pos.current, yaw, pitch, avatar, scene, store: useStore, dispatch };
 
   // Keyboard + mouse wiring
   useEffect(() => {
@@ -260,6 +260,16 @@ export default function Player() {
       camera.lookAt(shot.look);
       if (Math.abs(camera.fov - shot.fov) > 0.01) { camera.fov = shot.fov; camera.updateProjectionMatrix(); }
       if (a.t >= a.dur) endCinematic();
+    } else if (state.npcChat?.focus) {
+      // conversation: close-up on the character's face, filmed over the hero's shoulder
+      const [fx, fy, fz] = state.npcChat.focus;
+      let vx = p.x - fx, vz = p.z - fz; const d = Math.hypot(vx, vz) || 1; vx /= d; vz /= d;
+      yaw.current = Math.atan2(vx, vz); // the hero turns to face the character
+      tmp.set(fx + vx * 1.45 - vz * 0.42, fy + 0.02, fz + vz * 1.45 + vx * 0.42);
+      camera.position.lerp(tmp, camera.position.distanceTo(tmp) > 6 ? 1 : Math.min(1, dt * 4));
+      camTarget.set(fx + vz * 0.12, fy - 0.06, fz - vx * 0.12);
+      camera.lookAt(camTarget);
+      if (Math.abs(camera.fov - 42) > 0.05) { camera.fov += (42 - camera.fov) * Math.min(1, dt * 5); camera.updateProjectionMatrix(); }
     } else {
       tmp.copy(dir).multiplyScalar(-CAM_DIST).addScaledVector(right, SHOULDER);
       const want = tmp.length();

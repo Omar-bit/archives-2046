@@ -2,7 +2,7 @@
 // the 2033 collapse adds red chromatic glitching. Respects reduced-motion.
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { EffectComposer, Bloom, Vignette, HueSaturation, Noise, ChromaticAberration, N8AO, SMAA, ToneMapping, BrightnessContrast } from "@react-three/postprocessing";
+import { EffectComposer, Bloom, Vignette, HueSaturation, Noise, ChromaticAberration, N8AO, SMAA, ToneMapping, BrightnessContrast, DepthOfField } from "@react-three/postprocessing";
 import { BlendFunction, ToneMappingMode } from "postprocessing";
 import * as THREE from "three";
 import { ROOM_COUNT } from "@shared/game.js";
@@ -16,6 +16,7 @@ export default function Effects() {
   const high = useStore((s) => s.settings.quality !== "low");
   const era = useStore((s) => s.escale ? -1 : s.expedition);
   const cur = useRef(-0.7);
+  const talkFocus = useStore((s) => s.npcChat?.focus);
   useFrame(({ clock }, dt) => {
     const { game, currentRoom, alert, settings, escale } = useStore.getState(), expedition = escale ? -1 : useStore.getState().expedition;
     // colour comes back as memories are revived; fully once the core is restored
@@ -32,8 +33,9 @@ export default function Effects() {
   return (
     // Film-like pipeline: ambient occlusion (contact shadows in every corner), bloom on bright
     // sources, AgX tone mapping (natural highlight roll-off), a light grade, SMAA edges.
-    <EffectComposer multisampling={0} key={high ? "hq" : "lq"}>
+    <EffectComposer multisampling={0} key={`${high ? "hq" : "lq"}${talkFocus ? "-talk" : ""}`}>
       {high && <N8AO aoRadius={era == null ? 1.2 : 2.5} distanceFalloff={1} intensity={era == null ? 2.2 : 3} quality="performance" halfRes />}
+      {high && talkFocus && <DepthOfField target={talkFocus} focalLength={0.012} bokehScale={5} height={480} />}
       <Bloom intensity={era == null ? 0.9 : 0.45} luminanceThreshold={era == null ? 0.7 : 0.9} luminanceSmoothing={0.2} mipmapBlur />
       <HueSaturation ref={sat} saturation={-0.7} />
       <ChromaticAberration offset={offset} radialModulation={false} modulationOffset={0} />

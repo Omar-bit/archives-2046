@@ -1,4 +1,5 @@
 import { Component, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import SkyDome from "./SkyDome.jsx";
 import { useFrame } from "@react-three/fiber";
 import { Billboard, Sky, Sparkles, Stars, Text, useGLTF } from "@react-three/drei";
 import { surface } from "./textures.js";
@@ -11,6 +12,8 @@ import { roomCenterZ } from "@shared/game.js";
 import { useStore } from "../state/store.js";
 import { playerPos } from "./targets.js";
 import { PhysBody } from "./Physics.jsx";
+import { lipLevel } from "./lipsync.js";
+import { npcIdOf } from "../ui/npcChatOpen.js";
 
 const FONT = "/fonts/inter-400.woff";
 const TITLE = "/fonts/orbitron-700.woff";
@@ -23,9 +26,9 @@ export class ModelBoundary extends Component {
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
-export function Model({ name, height = 1.8, character = false, talking = false }) {
+export function Model({ name, height = 1.8, character = false, talking = false, speakerId = null }) {
   const { scene } = useGLTF(`/models/${name}.glb`);
-  const { object, scale, offset, bones } = useMemo(() => {
+  const { object, scale, offset, bones, mouth } = useMemo(() => {
     const object = clone(scene);
     object.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(object), size = box.getSize(new THREE.Vector3());
@@ -47,17 +50,51 @@ export function Model({ name, height = 1.8, character = false, talking = false }
       if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
       if (o.isBone && /Head$|UpperArm[._]?[LR]$|LowerArm[._]?[LR]$/.test(o.name)) bones[o.name] = { node: o, rotation: o.rotation.clone() };
     });
-    return { object, scale, offset: [-center.x * scale, -box.min.y * scale, -center.z * scale], bones };
-  }, [scene, height]);
+    // A mouth for lip-sync, glued to the Head bone in front of the face (the models face +z)
+    let mouth = null;
+    const headBone = bones.Head?.node;
+    let headMesh = null;
+    if (character && speakerId) object.traverse((o) => { if (!headMesh && /_Head$/.test(o.name)) headMesh = o; });
+    if (headBone && headMesh) {
+      const hb = new THREE.Box3().setFromObject(headMesh), hs = hb.getSize(new THREE.Vector3()), hc = hb.getCenter(new THREE.Vector3());
+      const w = hs.x * 0.2;
+      mouth = new THREE.Group();
+      const inner = new THREE.Mesh(new THREE.CircleGeometry(w / 2, 20), new THREE.MeshBasicMaterial({ color: "#2a0f0f" }));
+      const lipTop = new THREE.Mesh(new THREE.BoxGeometry(w * 1.05, w * 0.12, w * 0.1), new THREE.MeshStandardMaterial({ color: "#8a4a3c", roughness: 0.7 }));
+      const lipBot = lipTop.clone();
+      inner.name = "inner"; lipTop.name = "lipTop"; lipBot.name = "lipBot";
+      mouth.add(inner, lipTop, lipBot);
+      // find the skin surface at mouth height (the hat brim or hair may stick out further)
+      const my = hb.min.y + hs.y * 0.24;
+      const hit = new THREE.Raycaster(new THREE.Vector3(hc.x, my, hb.max.z + 1), new THREE.Vector3(0, 0, -1)).intersectObject(headMesh, true)[0];
+      mouth.position.set(hc.x, my, (hit ? hit.point.z : hc.z + hs.z * 0.4) + hs.z * 0.01);
+      object.add(mouth); object.updateMatrixWorld(true);
+      headBone.attach(mouth);
+      mouth.userData.w = w;
+    }
+    return { object, scale, offset: [-center.x * scale, -box.min.y * scale, -center.z * scale], bones, mouth };
+  }, [scene, height, character, speakerId]);
+  const mouthOpen = useRef(0);
   const reduced = useStore((s) => s.settings.reducedMotion);
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, dt) => {
     if (!character) return;
     const t = reduced ? 0 : clock.elapsedTime;
+    let speaking = 0;
+    if (mouth) {
+      const want = lipLevel(speakerId);
+      mouthOpen.current += (want - mouthOpen.current) * Math.min(1, dt * 22);
+      const o = mouthOpen.current, w = mouth.userData.w;
+      const inner = mouth.children[0], top = mouth.children[1], bot = mouth.children[2];
+      inner.scale.set(1 - o * 0.25, 0.08 + o * 0.9, 1);
+      top.position.y = w * (0.04 + o * 0.42); bot.position.y = -w * (0.04 + o * 0.42);
+      speaking = o;
+    }
+    talking = talking || speaking > 0.02;
     for (const [name, b] of Object.entries(bones)) {
       b.node.rotation.copy(b.rotation);
       if (/UpperArm/.test(name)) b.node.rotateZ(Math.sin(t * 1.8) * (talking ? 0.18 : 0.02));
       if (/LowerArm/.test(name)) b.node.rotateX(-0.12 - (talking ? 0.25 + Math.sin(t * 2) * 0.12 : 0));
-      if (name === "Head") b.node.rotateY(Math.sin(t * 0.7) * 0.09);
+      if (name === "Head") { b.node.rotateY(Math.sin(t * 0.7) * 0.09); if (speaking) b.node.rotateX(-speaking * 0.06 + Math.sin(t * 3.1) * 0.025); }
     }
   });
   return <group position={offset} scale={scale}><primitive object={object} /></group>;
@@ -82,7 +119,7 @@ export function Npc({ npc, color, era, index, position }) {
   return <group position={position}>
     <group ref={group}>
       <ModelBoundary fallback={<FallbackPerson color={color} />}><Suspense fallback={<FallbackPerson color={color} />}>
-        <Model name={npc.model} character height={1.85} talking={talking} />
+        <Model name={npc.model} character height={1.85} talking={talking} speakerId={npcIdOf(npc.name)} />
       </Suspense></ModelBoundary>
     </group>
     <mesh rotation-x={-Math.PI / 2} position={[0, 0.025, 0]}><ringGeometry args={[0.6, 0.66, 32]} /><meshBasicMaterial color={color} transparent opacity={near ? 0.8 : 0.25} /></mesh>
@@ -170,7 +207,7 @@ export default function Expedition({ era }) {
     <mesh position={[next[0], 4, next[1]]} rotation-x={Math.PI}><coneGeometry args={[0.35, 0.8, 4]} /><meshStandardMaterial color="#ffdc8b" emissive="#ffcc7e" emissiveIntensity={1.5} /></mesh>
     <hemisphereLight args={[night ? "#93add3" : "#fff4dc", "#434c43", night ? 1.3 : 2]} />
     <directionalLight position={[22, 35, 15]} intensity={night ? 1.1 : 3.2} color={night ? "#9ebce3" : "#ffe1b0"} castShadow={high} shadow-mapSize={[1536, 1536]} shadow-camera-left={-45} shadow-camera-right={45} shadow-camera-top={45} shadow-camera-bottom={-45} shadow-camera-far={100} shadow-bias={-0.0005} />
-    {!night && <Sky distance={4500} sunPosition={era === 2 ? [40, 9, -60] : [30, 45, 20]} turbidity={era === 2 ? 9 : 5} rayleigh={era === 2 ? 3 : 1.2} mieCoefficient={0.006} mieDirectionalG={0.85} />}
+    {!night && <SkyDome sunPosition={era === 2 ? [40, 9, -60] : [30, 45, 20]} turbidity={era === 2 ? 9 : 5} rayleigh={era === 2 ? 3 : 1.2} mieCoefficient={0.006} mieDirectionalG={0.85} />}
     <mesh rotation-x={-Math.PI / 2} receiveShadow><planeGeometry args={[90, 90]} /><meshStandardMaterial {...surface(era === 3 ? "concrete" : "grass", [22, 22])} color={era === 3 ? "#9a948a" : night ? "#7f8f86" : "#c9d6bf"} roughness={1} /></mesh>
     <mesh rotation-x={-Math.PI / 2} position={[0, 0.012, 0]} receiveShadow><planeGeometry args={[11, 74]} /><meshStandardMaterial {...surface("asphalt", [2.75, 18.5])} color={night ? "#8a9099" : "#c3c6c9"} roughness={0.9} /></mesh>
     {[-1, 1].map((s) => <mesh key={`sw${s}`} rotation-x={-Math.PI / 2} position={[s * 7.6, 0.16, 0]} receiveShadow><planeGeometry args={[3.4, 74]} /><meshStandardMaterial {...surface("pavement", [0.85, 18.5])} roughness={0.95} /></mesh>)}

@@ -1,9 +1,14 @@
 // Opens the free AI conversation with a character (see NpcChat.jsx).
 import { useStore } from "../state/store.js";
 
-export const npcIdOf = (name) => name.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z]+/g, "_").replace(/^_|_$/g, "");
+import { npcIdOf } from "./npcId.js";
+export { npcIdOf };
 
-export function openNpcChat({ id, name, role, year, hello, fallback, color }) {
+const FEMALE = new Set(["nora_benali", "dr_aicha_diallo", "ines_okafor", "leila_haddad", "sana", "coach_sana"]);
+
+// focus: [x, y, z] of the character's face for the conversation close-up
+export function openNpcChat({ id, name, role, year, hello, fallback, color, focus }) {
   document.exitPointerLock?.();
-  useStore.setState({ encounter: null, npcChat: { id: id || npcIdOf(name), name, role, year, hello, fallback, color } });
+  const cid = id || npcIdOf(name);
+  useStore.setState({ encounter: null, npcChat: { id: cid, name, role, year, hello, fallback, color, focus, female: FEMALE.has(cid) } });
 }

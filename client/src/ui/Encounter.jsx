@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { sfx } from "../audio/sfx.js";
-import { EXPEDITIONS } from "@shared/expeditions.js";
+import { EXPEDITIONS, expeditionPoint } from "@shared/expeditions.js";
 import { dispatch } from "../net/net.js";
 import { useStore } from "../state/store.js";
 import { useDialog } from "./useDialog.js";
 import { openNpcChat } from "./npcChatOpen.js";
+import { speak, stopSpeaking } from "../world/lipsync.js";
 
 export default function Encounter() {
   const encounter = useStore((s) => s.encounter);
@@ -28,14 +29,10 @@ function EncounterBody({ encounter: e }) {
   const line = question ? npc.answer : e.npc === 0 && progress.completed ? npc.finish : e.npc === 0 && progress.started ? npc.accept : npc.greeting;
   // Optional local speech: no remote service, and subtitles always remain visible.
   useEffect(() => {
-    if (!voice || !window.speechSynthesis) return;
-    const utterance = new SpeechSynthesisUtterance(line);
-    utterance.lang = "fr-FR";
-    utterance.rate = e.era === 3 ? 0.88 : e.era === 0 ? 0.96 : 1;
-    utterance.pitch = e.era === 1 ? 1.08 : 0.95;
-    window.speechSynthesis.speak(utterance);
-    return () => window.speechSynthesis.cancel();
-  }, [voice, line, e.era]);
+    if (!voice) return;
+    speak(npc.name, line, { voice: true, female: /Nora|Aïcha|Inès|Leïla/.test(npc.name) });
+    return stopSpeaking;
+  }, [voice, line, npc.name]);
   const send = (data) => dispatch({ type: "expedition:interact", era: e.era, ...data });
   return <div className="encounter-backdrop">
     <section ref={ref} className={`encounter-card ${task ? "station-card" : "dialogue-card"}`} role="dialog" aria-modal="true" aria-labelledby="encounter-title" style={{ "--era-color": def.color }}>
@@ -56,7 +53,7 @@ function EncounterBody({ encounter: e }) {
         <blockquote className="encounter-line">« {line} »</blockquote>
         <div className="dialogue-choices">
           <button onClick={() => setQuestion(!question)}><span>?</span>{question ? "Revenons à la mission." : npc.question}</button>
-          <button className="ask-ai" onClick={() => openNpcChat({ name: npc.name, role: npc.role, year: def.year, hello: line, fallback: npc.answer, color: def.color })}><span>...</span>Parler librement avec {npc.name.replace(/^Dr /, "")} (IA)</button>
+          <button className="ask-ai" onClick={() => openNpcChat({ name: npc.name, role: npc.role, year: def.year, hello: line, fallback: npc.answer, color: def.color, focus: ((q) => [q[0], 1.6, q[1]])(expeditionPoint(e.era, npc.pos)) })}><span>...</span>Parler librement avec {npc.name.replace(/^Dr /, "")} (IA)</button>
           {e.npc === 0 && !progress.started && <>
             <button onClick={() => { send({ kind: "accept", approach: "listen" }); setQuestion(false); }}><span>01</span>Expliquez-moi. Je veux vous aider.</button>
             <button onClick={() => { send({ kind: "accept", approach: "direct" }); setQuestion(false); }}><span>02</span>Allons-y. Dites-moi où commencer.</button>

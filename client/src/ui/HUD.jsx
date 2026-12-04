@@ -19,6 +19,7 @@ export default function HUD() {
   const t = s.nearTarget;
 
   if (s.photo) return <div className="hud"><div className="photo-hint">MODE PHOTO  |  P pour revenir</div></div>;
+  if (s.npcChat) return null;
   return (
     <div className="hud">
       <div className="hud-top-left panel" style={s.expedition != null || s.escale ? { display: "none" } : undefined}>
