@@ -23,6 +23,7 @@ import { cine, camFx, playCinematic, endCinematic, sampleShot } from "./cinemati
 import { targets, beamFx, playerPos } from "./targets.js";
 import { EXPEDITIONS, expeditionPoint } from "@shared/expeditions.js";
 import { expeditionColliders, expeditionTarget } from "./Expedition.jsx";
+import { interiorTarget, interiorColliders, interiorsRev } from "./Interiors.jsx";
 
 const WALK = 4.2, RUN = 7.2, TURN = 2.2, SENS = 0.0022;
 const GRAVITY = 22, JUMP = 7.4;
@@ -114,7 +115,7 @@ export default function Player() {
     if (input.respawn) {
       input.respawn = false;
       const at = input.respawnAt; input.respawnAt = null;
-      p.x = at ? at[0] : SPAWN[0]; p.z = at ? at[1] : SPAWN[1]; m.y = 0; m.vy = 0; yaw.current = 0; pitch.current = -0.12;
+      p.x = at ? at[0] : SPAWN[0]; p.z = at ? at[1] : SPAWN[1]; m.y = 0; m.vy = 0; m.vx = m.vz = 0; yaw.current = input.respawnYaw ?? 0; input.respawnYaw = null; pitch.current = -0.12;
       if (!at) lastEra.current = undefined;
     }
 
@@ -134,9 +135,9 @@ export default function Player() {
     }
 
     // Rebuild colliders only when doors change
-    const key = `${where}:${state.game.doors.join()}:${!!place.colliders}`;
+    const key = `${where}:${state.game.doors.join()}:${!!place.colliders}:${interiorsRev.v}`;
     if (colliders.current.key !== key) {
-      colliders.current = { key, list: state.escale ? (place.colliders || []) : state.expedition == null ? buildColliders(state.game.doors) : expeditionColliders(state.expedition) };
+      colliders.current = { key, list: [...(state.escale ? (place.colliders || []) : state.expedition == null ? buildColliders(state.game.doors) : expeditionColliders(state.expedition)), ...interiorColliders()] };
       setPhysicsColliders(colliders.current.list);
     }
     const list = colliders.current.list;
@@ -396,7 +397,7 @@ export default function Player() {
     }
 
     // Find what the player stands near / faces (E to interact)
-    const target = !playing ? null : place.targets?.(p, yaw.current) || (state.escale ? null
+    const target = !playing ? null : interiorTarget(p) || place.targets?.(p, yaw.current) || (state.escale ? null
       : state.expedition == null ? (atriumTarget(p) || findTarget(p, yaw.current, room, state.game)) : expeditionTarget(p, state.expedition, yaw.current));
     const prev = state.nearTarget;
     const tk = (t) => (t ? `${t.type}:${t.id}` : null);

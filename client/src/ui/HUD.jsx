@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { MUSEUM, ENDINGS } from "@shared/museum.js";
 import { ROOM_COUNT, memoryProgress } from "@shared/game.js";
 import { useStore } from "../state/store.js";
+import { KINDS } from "../game/eraCulture.js";
 import { input } from "../state/input.js";
 import { leave, serverTime } from "../net/net.js";
 import { RANKS, rankOf, COMBO_MS } from "../game/progress.js";
@@ -117,7 +118,7 @@ export default function HUD() {
       <RunHUD />
       <KeyLegend />
       <HowToPlay />
-      {s.escale && <TnHUD />}
+      {(s.escale || s.interior) && <TnHUD />}
       {s.escale === "concert" && <RhythmHUD />}
       {s.showTravel && <TravelMenu />}
       <CinematicOverlay />
@@ -323,7 +324,7 @@ function TnHUD() {
     </div>}
     {f && <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={f.title} style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", background: "rgba(5,7,13,.55)", pointerEvents: "auto" }}>
       <div className="panel" style={{ maxWidth: 520, padding: 24, borderTop: "4px solid #e70013" }}>
-        <div style={{ fontSize: 12, letterSpacing: 2, color: "#fca5a5", fontWeight: 700 }}>DÉCOUVERTE</div>
+        <div style={{ fontSize: 12, letterSpacing: 2, color: KINDS[f.kind]?.color || "#fca5a5", fontWeight: 700 }}>{(KINDS[f.kind]?.label || "Découverte").toUpperCase()}</div>
         <h2 style={{ margin: "8px 0 12px" }}>{f.title}</h2>
         <p style={{ lineHeight: 1.55 }}>{f.text}</p>
         <button autoFocus onClick={close}>Continuer</button>

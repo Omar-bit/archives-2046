@@ -12,7 +12,8 @@ export const input = {
   jump: false,
   dodge: false,     // one-shot: dodge roll (C)     // one-shot // keyboard/touch fire → wider aim assist
   fireHeld: false, // mouse button held: automatic fire
-  respawnAt: null, // optional [x, z] for the next respawn (shield broken)
+  respawnAt: null,
+  respawnYaw: null, // optional facing for the next respawn (leaving a house) // optional [x, z] for the next respawn (shield broken)
   respawn: false   // one-shot: back to the entrance (game restart)
 };
 

@@ -10,7 +10,8 @@ export const KINDS = {
   innovation: { label: "Innovation", color: "#22d3ee" },
   mindset: { label: "Mentalité", color: "#a3e635" },
   fun: { label: "Insolite", color: "#fb7185" },
-  drama: { label: "Drame et courage", color: "#f59e0b" }
+  drama: { label: "Drame et courage", color: "#f59e0b" },
+  environment: { label: "Environnement", color: "#34d399" }
 };
 
 export const ERA_CULTURE = [

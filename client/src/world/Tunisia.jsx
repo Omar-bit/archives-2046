@@ -18,6 +18,7 @@ import { surface } from "./textures.js";
 import { Model, ModelBoundary, FallbackPerson } from "./Expedition.jsx";
 import { npcIdOf } from "../ui/npcChatOpen.js";
 import { KINDS } from "../game/eraCulture.js";
+import { Interiors } from "./Interiors.jsx";
 import { TN_ORIGIN, TN_FACTS, TN_PEOPLE, TN_BUOYS, TN_SWIMMER, TN_JASMINE } from "../game/tunisia.js";
 
 const FONT = "/fonts/inter-400.woff", TITLE = "/fonts/orbitron-700.woff";
@@ -57,6 +58,12 @@ const HOUSES = [
   [-2, -42, 14, 5, 6], [14, -42, 8, 5, 5]
 ];
 const PIER = { x: -26, z0: -2, z1: 18 };
+// three houses open their doors (door point, outward normal); the rooms are built far behind the village
+const door = (key, n, lx, lz, nx, nz) => {
+  const [x, z] = W(lx, lz), [ox, oz] = W(lx + nx * 1.4, lz + nz * 1.4);
+  return { key, x: x + nx * 0.3, z: z + nz * 0.3, floor: 0.6, center: W(-100 + n * 30, -200), out: [ox, oz], outYaw: Math.atan2(-nx, -nz) };
+};
+const TN_DOORS = [door("tn-dar", 0, -8.5, -18, 1, 0), door("tn-atelier", 1, 12.5, -9, -1, 0), door("tn-peche", 2, 14, -39.5, 0, 1)];
 function buildColliders() {
   const list = [
     box(0, -48, 120, 2), box(-60, 20, 2, 140), box(60, 20, 2, 140), box(0, 92, 120, 2), // bounds
@@ -121,6 +128,7 @@ export default function Tunisia() {
       <Cat />
       <Facts />
       <ExitArch />
+      <Interiors list={TN_DOORS} />
     </group>
   );
 }

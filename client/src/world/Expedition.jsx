@@ -8,6 +8,7 @@ import { DISCOVERY_FOOTAGE, mediaUrl } from "../game/footage.js";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import * as THREE from "three";
 import { EXPEDITIONS, expeditionOrigin, expeditionPoint } from "@shared/expeditions.js";
+import { Interiors } from "./Interiors.jsx";
 import { roomCenterZ } from "@shared/game.js";
 import { useStore } from "../state/store.js";
 import { playerPos } from "./targets.js";
@@ -19,6 +20,11 @@ import { npcIdOf } from "../ui/npcChatOpen.js";
 const FONT = "/fonts/inter-400.woff";
 const wp = new THREE.Vector3(), wq = new THREE.Quaternion(), fwd = new THREE.Vector3();
 const TITLE = "/fonts/orbitron-700.woff";
+// each era has a home you can enter: its door on the street side of the first building
+function eraDoors(era) {
+  const [x, z] = expeditionPoint(era, [-20, -19]);
+  return [{ key: `era-${era}`, x: x + 0.3, z, floor: 0, frame: true, center: expeditionPoint(era, [0, -150]), out: [x + 1.5, z], outYaw: -Math.PI / 2 }];
+}
 export const BUILDING_SLOTS = [[-27, -19, 0], [-27, 5, 0], [27, -19, Math.PI], [27, 5, Math.PI], [-13, -34, 0], [13, -34, 0]];
 
 // A failed optional model must never prevent the level or its interactions from loading.
@@ -217,8 +223,10 @@ export default function Expedition({ era }) {
   const night = era === 1 || era === 3;
   const high = useStore((s) => s.settings.quality !== "low");
   const next = !progress.started ? def.npcs[0].pos : progress.completed ? [0, 29] : def.tasks.find((t) => !progress.tasks.includes(t.id))?.pos || def.npcs[0].pos;
+  const doors = useMemo(() => eraDoors(era), [era]);
   return <>
   <RoadProps era={era} origin={origin} />
+  <Interiors list={doors} />
   <group position={[origin[0], 0, origin[1]]}>
     <mesh position={[next[0], 4, next[1]]} rotation-x={Math.PI}><coneGeometry args={[0.35, 0.8, 4]} /><meshStandardMaterial color="#ffdc8b" emissive="#ffcc7e" emissiveIntensity={1.5} /></mesh>
     <hemisphereLight args={[night ? "#93add3" : "#fff4dc", "#434c43", night ? 1.3 : 2]} />

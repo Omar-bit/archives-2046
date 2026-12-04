@@ -15,7 +15,7 @@ function playNext() {
   // the most natural voice available, captions stay on screen.
   const speaker = item.speaker || "Guide";
   speak(speaker, item.text, { voice: !!settings.voice, rate: settings.playStyle === "calm" ? 0.9 : 1,
-    female: /Sana|Aïcha|Nora|Inès|Leïla|Lina/.test(speaker), pitch: speaker === "ORACLE" ? 0.62 : undefined });
+    female: /Sana|Aïcha|Nora|Inès|Leïla|Lina|Zohra/.test(speaker), pitch: speaker === "ORACLE" ? 0.62 : undefined });
   // slower reading pace in the calm style and with large text
   const pace = settings.playStyle === "calm" || settings.bigText ? 70 : 45;
   captionTimer = setTimeout(() => { item.onDone?.(); playNext(); }, 2200 + item.text.length * pace);
@@ -65,6 +65,7 @@ export const useStore = create((set, get) => ({
   showDevice: false,          // phone pairing panel (QR code)
   phonePaired: 0,             // chrono-devices linked to my seat
   beatEndsAt: null,           // local timestamp when the online vote closes
+  interior: null,             // { key } while inside an enterable house (world/Interiors.jsx)
   hp: 100, hurtAt: 0,         // chrono-shield (third-person combat against ORACLE drones)
   npcChat: null,              // { id, name, role, year, hello, fallback, color } free AI conversation
   letter: null, credits: false, // an open letter from Lina / the closing credits

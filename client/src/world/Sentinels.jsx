@@ -96,7 +96,7 @@ export default function Sentinels() {
   useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 0.05), s = useStore.getState(), z = zone(s);
     const calm = s.settings.playStyle === "calm", reduced = s.settings.reducedMotion;
-    const paused = !!(s.caption?.speaker === "Épilogue" || s.game.pendingBeat || s.plaque || s.encounter || s.puzzlePanel != null || s.showTravel || s.showJournal || s.tnFact || s.letter || s.credits || s.npcChat);
+    const paused = !!(s.caption?.speaker === "Épilogue" || s.game.pendingBeat || s.plaque || s.encounter || s.puzzlePanel != null || s.showTravel || s.showJournal || s.tnFact || s.letter || s.credits || s.npcChat || s.interior);
     // shield regenerates after a short breather
     if (s.hp < 100 && s.hp > 0 && performance.now() - combat.lastHurt > 4000) useStore.setState({ hp: Math.min(100, s.hp + dt * 18) });
 
