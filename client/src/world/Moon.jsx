@@ -73,7 +73,7 @@ export default function Moon() {
     place.targets = (p) => {
       const ts = [];
       const add = (lx, lz, t) => { const [x, z] = W(lx, lz); ts.push({ x, z, ...t }); };
-      add(0, 44, { type: "moon", id: "moon-exit", label: "Revenir aux Archives", act: () => { sfx("portal"); useStore.setState({ escale: false, tnObjective: null }); } });
+      add(0, 44, { type: "moon", id: "moon-exit", label: "Retour au menu des mondes", act: () => { sfx("portal"); useStore.setState({ escale: false, tnObjective: null }); } });
       if (mo.stepped && !mo.flag) add(4, -3, { type: "moon", id: "moon-flag", label: "Planter le drapeau", act: plantFlag });
       if (mo.flag) EXPERIMENTS.forEach((e) => !mo.exp.has(e.id) && add(...e.pos, { type: "moon", id: `moon-${e.id}`, label: e.label, act: () => deploy(e) }));
       for (const f of MOON_FACTS) add(...f.pos, { type: "moon", id: `moon-f-${f.id}`, label: `Découvrir : ${f.title}`, act: () => openFact(f) });
@@ -289,6 +289,6 @@ function ExitArch() {
   return <group position={[x, heightLocal(0, 44), z]}>
     <mesh position={[0, 2.2, 0]}><torusGeometry args={[1.5, 0.12, 12, 48, Math.PI]} /><meshStandardMaterial color="#22d3ee" emissive="#22d3ee" emissiveIntensity={2} /></mesh>
     {[-1.5, 1.5].map((dx) => <mesh key={dx} position={[dx, 1.1, 0]}><boxGeometry args={[0.24, 2.2, 0.24]} /><meshStandardMaterial color="#22d3ee" emissive="#22d3ee" emissiveIntensity={1.5} /></mesh>)}
-    <Billboard position={[0, 4.3, 0]}><Text font={FONT} fontSize={0.22} color="#fff" outlineWidth={0.02} outlineColor="#0b1020">RETOUR AUX ARCHIVES  |  E</Text></Billboard>
+    <Billboard position={[0, 4.3, 0]}><Text font={FONT} fontSize={0.22} color="#fff" outlineWidth={0.02} outlineColor="#0b1020">RETOUR AU MENU  |  E</Text></Billboard>
   </group>;
 }

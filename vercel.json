@@ -3,5 +3,15 @@
   "installCommand": "npm --prefix client install",
   "buildCommand": "npm --prefix client run build",
   "outputDirectory": "client/dist",
-  "framework": null
+  "framework": null,
+  "rewrites": [
+    {
+      "source": "/mondes",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/monde/:id",
+      "destination": "/index.html"
+    }
+  ]
 }

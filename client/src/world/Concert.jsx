@@ -81,7 +81,7 @@ export default function Concert() {
     place.targets = (p) => {
       const ts = [];
       const add = (lx, lz, t) => { const [x, z] = W(lx, lz); ts.push({ x, z, ...t }); };
-      add(0, 28, { type: "co", id: "co-exit", label: "Revenir aux Archives", act: () => { sfx("portal"); useStore.setState({ escale: false, tnObjective: null }); } });
+      add(0, 28, { type: "co", id: "co-exit", label: "Retour au menu des mondes", act: () => { sfx("portal"); useStore.setState({ escale: false, tnObjective: null }); } });
       if (!co.on) add(...FLOOR, { type: "co", id: "co-dance", label: "Danser en rythme (flèches du clavier)", act: startDance });
       for (const f of CO_FACTS) add(...f.pos, { type: "co", id: `co-f-${f.id}`, label: `Découvrir : ${f.title}`, act: () => openFact(f) });
       let best = null, bd = 2.6;
@@ -149,7 +149,7 @@ export default function Concert() {
     <Crowd />
     <Lights />
     <Facts />
-    <Billboard position={[OX, 3.4, OZ + 28]}><Text font={FONT} fontSize={0.24} color="#fff" outlineWidth={0.02} outlineColor="#0b1020">RETOUR AUX ARCHIVES  |  E</Text></Billboard>
+    <Billboard position={[OX, 3.4, OZ + 28]}><Text font={FONT} fontSize={0.24} color="#fff" outlineWidth={0.02} outlineColor="#0b1020">RETOUR AU MENU  |  E</Text></Billboard>
   </group>;
 }
 

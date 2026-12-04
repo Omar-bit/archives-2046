@@ -57,7 +57,7 @@ export default function Finale() {
     place.targets = (p) => {
       const ts = [];
       const add = (lx, lz, t) => { const [x, z] = W(lx, lz); ts.push({ x, z, ...t }); };
-      add(0, 31, { type: "fi", id: "fi-exit", label: "Revenir aux Archives", act: () => { sfx("portal"); useStore.setState({ escale: false, tnObjective: null }); } });
+      add(0, 31, { type: "fi", id: "fi-exit", label: "Retour au menu des mondes", act: () => { sfx("portal"); useStore.setState({ escale: false, tnObjective: null }); } });
       RELAYS.forEach((r, i) => !fi.relays.has(i) && add(...r, { type: "fi", id: `fi-relay-${i}`, label: "Lancer la copie des archives (restez dans le cercle)", act: () => startUpload(i) }));
       if (fi.phase === "core") add(0, 0, { type: "fi", id: "fi-core", label: "Ouvrir le cœur d'ORACLE", act: openCore });
       if (fi.phase === "lost") add(0, 28, { type: "fi", id: "fi-retry", label: "Réessayer", act: () => { reset(); sfx("portal"); } });

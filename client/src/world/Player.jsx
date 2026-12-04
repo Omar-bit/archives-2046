@@ -19,6 +19,7 @@ import { stepPhysics, setPhysicsColliders, rayBodies, impulse } from "./Physics.
 import { award, discover } from "../game/progress.js";
 import { ERA_REELS } from "../game/footage.js";
 import { place } from "./place.js";
+import { travelTo } from "./travel.js";
 import { cine, camFx, playCinematic, endCinematic, sampleShot } from "./cinematic.js";
 import { targets, beamFx, playerPos } from "./targets.js";
 import { EXPEDITIONS, expeditionPoint } from "@shared/expeditions.js";
@@ -66,6 +67,7 @@ export default function Player() {
       if (e.code === "Space") input.jump = true;
       if (e.code === "KeyC") input.dodge = true;
       if (e.code === "KeyV" && !useStore.getState().cinematic) { document.exitPointerLock?.(); useStore.setState((s) => ({ showTravel: !s.showTravel })); }
+      if (e.code === "KeyM" && !useStore.getState().cinematic) { document.exitPointerLock?.(); travelTo("museum"); }
       if (e.code === "KeyJ" && !useStore.getState().encounter) useStore.setState((s) => ({ showJournal: !s.showJournal }));
       if (e.code === "KeyK") { document.exitPointerLock?.(); useStore.setState((s) => ({ showHowTo: !s.showHowTo })); }
       if (e.code === "KeyP" && !useStore.getState().cinematic) useStore.setState((s) => ({ photo: !s.photo }));

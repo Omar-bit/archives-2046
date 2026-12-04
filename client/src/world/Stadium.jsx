@@ -67,7 +67,7 @@ export default function Stadium() {
     place.targets = (p) => {
       const ts = [];
       const add = (lx, lz, t) => { const [x, z] = W(lx, lz); ts.push({ x, z, ...t }); };
-      add(0, 40, { type: "de", id: "de-exit", label: "Revenir aux Archives", act: () => { sfx("portal"); useStore.setState({ escale: false, tnObjective: null }); } });
+      add(0, 40, { type: "de", id: "de-exit", label: "Retour au menu des mondes", act: () => { sfx("portal"); useStore.setState({ escale: false, tnObjective: null }); } });
       add(0, 0, { type: "de", id: "de-scene", label: "Revivre la 110e minute", act: startScene });
       add(...SPOT, { type: "de", id: "de-shoot", label: de.shoot.on ? "Tirer (visez avec la souris)" : "Séance de tirs au but", act: shoot });
       add(-8, -26, { type: "de", id: "de-head", label: "Défi de la tête : hommage à 1998", act: startHeader });
@@ -95,7 +95,7 @@ export default function Stadium() {
       <Header />
       <Facts />
       <Interiors list={DE_DOORS} />
-      <Billboard position={[OX, 3, OZ + 40]}><Text font={FONT} fontSize={0.3} color="#fff" outlineWidth={0.025} outlineColor="#0b1020">RETOUR AUX ARCHIVES  |  E</Text></Billboard>
+      <Billboard position={[OX, 3, OZ + 40]}><Text font={FONT} fontSize={0.3} color="#fff" outlineWidth={0.025} outlineColor="#0b1020">RETOUR AU MENU  |  E</Text></Billboard>
     </group>
   );
 }

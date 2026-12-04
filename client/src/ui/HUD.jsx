@@ -8,6 +8,7 @@ import { leave, serverTime } from "../net/net.js";
 import { RANKS, rankOf, COMBO_MS } from "../game/progress.js";
 import { ECHO_TOTAL } from "../game/echoCount.js";
 import { DESTINATIONS, travelTo } from "../world/travel.js";
+import { backToMenu } from "./WorldMenu.jsx";
 import { co } from "../world/Concert.jsx";
 import { combat } from "../world/combat.js";
 
@@ -50,6 +51,7 @@ export default function HUD() {
               Téléphone{s.phonePaired ? " (relié)" : ""}
             </button>
           )}
+          <button className="travel-btn" onClick={backToMenu}>Menu des mondes (M)</button>
           <button onClick={() => useStore.setState({ showJournal: true })}>Carnet (J)</button>
           <button className="travel-btn" aria-expanded={!!s.showTravel} onClick={() => { document.exitPointerLock?.(); useStore.setState((x) => ({ showTravel: !x.showTravel })); }}>Voyager (V)</button>
           <button aria-expanded={!!s.showSettings} onClick={() => useStore.setState((x) => ({ showSettings: !x.showSettings }))}>Réglages</button>

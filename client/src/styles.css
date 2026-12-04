@@ -475,3 +475,26 @@ body.cine-on .hud > :not(.cine), body.cine-on .expedition-overlay, body.cine-on 
 .talk-suggest button { font-size: 12px; padding: 5px 10px; border-radius: 14px; background: #ffffff10; }
 .talk-note { margin: 0; font-size: 11px; color: #64748b; }
 .big-text .talk-sub { font-size: 28px; }
+
+/* ── world menu (2D hub) ── */
+.worlds { min-height: 100vh; padding: 32px clamp(16px, 4vw, 56px) 56px; background: radial-gradient(1200px 600px at 20% -10%, #1e293b, #05070d 60%); color: #e2e8f0; overflow-y: auto; height: 100vh; box-sizing: border-box; }
+.worlds-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; max-width: 1200px; margin: 0 auto; }
+.worlds-head h1 { margin: 4px 0 8px; font-size: clamp(28px, 4vw, 44px); }
+.worlds-kicker { margin: 0; letter-spacing: 3px; text-transform: uppercase; font-size: 12px; color: #67e8f9; }
+.worlds-quit { flex: none; }
+.worlds-years { display: flex; flex-wrap: wrap; gap: 8px; max-width: 1200px; margin: 20px auto 8px; }
+.worlds-years button { border-radius: 999px; padding: 6px 14px; background: #0f172a; border: 1px solid #334155; color: #cbd5e1; cursor: pointer; }
+.worlds-years button[aria-pressed="true"] { background: #67e8f9; color: #0b1020; border-color: #67e8f9; font-weight: 700; }
+.worlds-note { max-width: 1200px; margin: 6px auto; font-size: 13px; }
+.worlds-grid { list-style: none; padding: 0; margin: 16px auto 0; max-width: 1200px; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; }
+.world-card { position: relative; display: flex; flex-direction: column; gap: 6px; height: 100%; min-height: 190px; box-sizing: border-box; padding: 20px; border-radius: 16px; text-decoration: none; color: inherit;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 34%, #0f172a), #0b1020 70%); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); transition: transform .15s, box-shadow .15s; }
+.world-card:hover, .world-card:focus-visible { transform: translateY(-3px); box-shadow: 0 12px 30px color-mix(in srgb, var(--c) 30%, transparent); outline: none; }
+.world-card:focus-visible { border-color: #fff; }
+.world-year { font-size: 30px; font-weight: 800; color: var(--c); letter-spacing: 1px; }
+.world-title { font-size: 18px; font-weight: 700; }
+.world-sub { font-size: 14px; color: #94a3b8; flex: 1; }
+.world-go { font-weight: 700; color: var(--c); }
+.world-tag { position: absolute; top: 14px; right: 14px; font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #0b1020cc; border: 1px solid var(--c); }
+.world-tag.done { top: 40px; border-color: #34d399; color: #34d399; }
+.reduced-motion .world-card { transition: none; }

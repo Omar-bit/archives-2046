@@ -260,7 +260,7 @@ export default function Expedition({ era }) {
     <EraLife era={era} />
     <EraStreet era={era} />
     {def.npcs.map((npc, i) => <Npc key={npc.name} npc={npc} color={def.color} era={era} index={i} position={[npc.pos[0], 0, npc.pos[1]]} />)}
-    <group position={[0, 0, 29]}><mesh position={[0, 1.7, 0]}><torusGeometry args={[1.5, 0.08, 12, 64]} /><meshStandardMaterial color={def.color} emissive={def.color} emissiveIntensity={2} /></mesh><Billboard position={[0, 3.6, 0]}><Text font={FONT} fontSize={0.22} color="white">RETOUR AUX ARCHIVES  |  E</Text></Billboard></group>
+    <group position={[0, 0, 29]}><mesh position={[0, 1.7, 0]}><torusGeometry args={[1.5, 0.08, 12, 64]} /><meshStandardMaterial color={def.color} emissive={def.color} emissiveIntensity={2} /></mesh><Billboard position={[0, 3.6, 0]}><Text font={FONT} fontSize={0.22} color="white">RETOUR AU MENU  |  E</Text></Billboard></group>
     <Billboard position={[0, 7, -10]}><Text font={TITLE} fontSize={0.48} color={def.color} outlineWidth={0.015} outlineColor="#14212b">{def.year}</Text></Billboard>
     {era === 1 && <Stars radius={80} depth={40} count={1500} factor={3} fade speed={reduced ? 0 : 0.2} />}
     {era === 3 && <Sparkles count={80} scale={[60, 12, 60]} position={[0, 5, 0]} size={2} speed={reduced ? 0 : 0.2} color="#e7c79d" />}
@@ -302,7 +302,7 @@ export function expeditionTarget(p, era, yaw) {
   def.npcs.forEach((npc, i) => add(npc.pos, { type: "encounter", id: `npc-${era}-${i}`, era, npc: i, label: `Parler à ${npc.name}` }));
   def.tasks.forEach((t) => add(t.pos, { type: "encounter", id: t.id, era, taskId: t.id, label: t.title }));
   eraDiscoveryTargets(era, add);
-  add([0, 29], { type: "return", id: "return", era, label: "Revenir aux archives" });
+  add([0, 29], { type: "return", id: "return", era, label: "Retour au menu des mondes" });
   return best;
 }
 

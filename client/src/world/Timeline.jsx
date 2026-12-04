@@ -52,7 +52,7 @@ export default function Timeline() {
     place.targets = (p) => {
       const ts = [];
       const add = (lx, lz, t) => { const [x, z] = W(lx, lz); ts.push({ x, z, ...t }); };
-      add(0, 74, { type: "tl", id: "tl-exit", label: "Revenir aux Archives", act: () => { sfx("portal"); useStore.setState({ escale: false, tnObjective: null }); } });
+      add(0, 74, { type: "tl", id: "tl-exit", label: "Retour au menu des mondes", act: () => { sfx("portal"); useStore.setState({ escale: false, tnObjective: null }); } });
       for (const f of FACT_SPOTS) add(...f.pos, { type: "tl", id: `tl-f-${f.id}`, label: `${f.year} : ${f.title}`, act: () => openFact(f) });
       add(...FUN.paul, { type: "tl", id: "tl-paul", label: "2010 : demander son pronostic à Paul le poulpe", act: funPaul });
       add(...FUN.bucket, { type: "tl", id: "tl-bucket", label: "2014 : relever l'Ice Bucket Challenge", act: funBucket });
@@ -80,7 +80,7 @@ export default function Timeline() {
     <Eht />
     <Fun />
     <Covid />
-    <Billboard position={[OX, 3.6, OZ + 74]}><Text font={FONT} fontSize={0.24} color="#fff" outlineWidth={0.02} outlineColor="#0b1020">RETOUR AUX ARCHIVES  |  E</Text></Billboard>
+    <Billboard position={[OX, 3.6, OZ + 74]}><Text font={FONT} fontSize={0.24} color="#fff" outlineWidth={0.02} outlineColor="#0b1020">RETOUR AU MENU  |  E</Text></Billboard>
   </group>;
 }
 
