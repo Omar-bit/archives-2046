@@ -71,7 +71,7 @@ export const useStore = create((set, get) => ({
   letter: null, credits: false, // an open letter from Lina / the closing credits
   endingOpen: false,          // "Votre 2046" panel
   epiloguePlayed: false,
-  settings: { reducedMotion: false, sound: true, playStyle: "adventure", bigText: false, voice: false, quality: typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches ? "low" : "high" },
+  settings: { view: "first", reducedMotion: false, sound: true, playStyle: "adventure", bigText: false, voice: false, quality: typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches ? "low" : "high" },
 
   set: (partial) => set(partial),
   setGame: (game) => set({ game }),

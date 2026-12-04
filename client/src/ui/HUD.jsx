@@ -52,6 +52,8 @@ export default function HUD() {
             </button>
           )}
           <button className="travel-btn" onClick={backToMenu}>Menu des mondes (M)</button>
+          <button aria-pressed={(s.settings.view ?? "first") === "first"} onClick={() => useStore.setState((x) => ({ settings: { ...x.settings, view: (x.settings.view ?? "first") === "first" ? "third" : "first" } }))}>
+            {(s.settings.view ?? "first") === "first" ? "Vue : 1re personne (X)" : "Vue : 3e personne (X)"}</button>
           <button onClick={() => useStore.setState({ showJournal: true })}>Carnet (J)</button>
           <button className="travel-btn" aria-expanded={!!s.showTravel} onClick={() => { document.exitPointerLock?.(); useStore.setState((x) => ({ showTravel: !x.showTravel })); }}>Voyager (V)</button>
           <button aria-expanded={!!s.showSettings} onClick={() => useStore.setState((x) => ({ showSettings: !x.showSettings }))}>Réglages</button>
@@ -365,7 +367,7 @@ function KeyLegend() {
   const hidden = useStore((s) => !!s.cinematic || s.showHowTo);
   if (hidden) return null;
   return <div className="key-legend" aria-hidden>
-    <span><kbd>ZQSD</kbd> bouger</span><span><kbd>Espace</kbd> sauter</span><span><kbd>C</kbd> esquiver</span><span><kbd>E</kbd> parler / utiliser</span>
+    <span><kbd>ZQSD</kbd> bouger</span><span><kbd>Espace</kbd> sauter</span><span><kbd>C</kbd> esquiver</span><span><kbd>X</kbd> changer de vue</span><span><kbd>E</kbd> parler / utiliser</span>
     <span><kbd>F</kbd> rayon</span><span><kbd>V</kbd> voyager</span><span><kbd>P</kbd> photo</span><span><kbd>H</kbd> aide</span>
   </div>;
 }

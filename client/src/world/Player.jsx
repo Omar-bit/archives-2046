@@ -67,6 +67,7 @@ export default function Player() {
       if (e.code === "Space") input.jump = true;
       if (e.code === "KeyC") input.dodge = true;
       if (e.code === "KeyV" && !useStore.getState().cinematic) { document.exitPointerLock?.(); useStore.setState((s) => ({ showTravel: !s.showTravel })); }
+      if (e.code === "KeyX") useStore.setState((s) => ({ settings: { ...s.settings, view: (s.settings.view ?? "first") === "first" ? "third" : "first" } }));
       if (e.code === "KeyM" && !useStore.getState().cinematic) { document.exitPointerLock?.(); travelTo("museum"); }
       if (e.code === "KeyJ" && !useStore.getState().encounter) useStore.setState((s) => ({ showJournal: !s.showJournal }));
       if (e.code === "KeyK") { document.exitPointerLock?.(); useStore.setState((s) => ({ showHowTo: !s.showHowTo })); }
@@ -148,6 +149,7 @@ export default function Player() {
     const playing = !cine.active;
     if (drive.active && cine.active) parkCar(); // a cinematic (portal, cutscene) takes the hero out of the car
     const driving = drive.active;
+    const firstPerson = (state.settings.view ?? "first") === "first";
 
     // Look
     if (playing) {
@@ -326,6 +328,14 @@ export default function Player() {
       camTarget.set(fx + vz * 0.12, fy - 0.2, fz - vx * 0.12); // face in the upper third, above the subtitles
       camera.lookAt(camTarget);
       if (Math.abs(camera.fov - 42) > 0.05) { camera.fov += (42 - camera.fov) * Math.min(1, dt * 5); camera.updateProjectionMatrix(); }
+    } else if (firstPerson) {
+      // first-person: the eyes of the hero (or the driver's seat), no body in the way
+      if (driving) camera.position.set(p.x - cos * 0.4 + sin * 0.2, 1.2, p.z + sin * 0.4 + cos * 0.2);
+      else camera.position.set(p.x - sin * 0.15, 1.68 + m.y - m.land * 0.15 + (m.dodge > 0 ? -0.6 : 0), p.z - cos * 0.15);
+      camTarget.copy(camera.position).addScaledVector(dir, 10);
+      camera.lookAt(camTarget);
+      const fov = 75 + run * 5 + (driving ? Math.min(12, Math.abs(drive.speed) * 0.6) : 0) + camFx.fovKick;
+      if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 8); camera.updateProjectionMatrix(); }
     } else {
       if (driving) head.y += 0.6;
       tmp.copy(dir).multiplyScalar(driving ? -7.5 : -CAM_DIST).addScaledVector(right, driving ? 0 : SHOULDER);
@@ -348,7 +358,7 @@ export default function Player() {
       camera.rotation.z += (Math.random() - 0.5) * sh * 0.3;
     }
     camFx.shake = Math.max(0, camFx.shake - dt * 1.8);
-    if (avatar.current) avatar.current.visible = !state.npcChat && !driving; // the close-up films the character, not our back
+    if (avatar.current) avatar.current.visible = !state.npcChat && !driving && !firstPerson; // the close-up films the character, not our back
     if (avatar.current) {
       // fade the avatar when the camera is squeezed against it
       const near = !cine.active && camera.position.distanceTo(head) < 1.1;
