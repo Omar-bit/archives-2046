@@ -1,0 +1,7 @@
+# Development only, loaded automatically by `docker compose` in this folder:
+# reachable from this machine, not from the network. Production and the main
+# project's `include` do not use this file.
+services:
+  ai-service:
+    ports:
+      - "127.0.0.1:${AI_PORT:-8000}:8000"

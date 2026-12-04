@@ -1,0 +1,20 @@
+# How the main project connects to this service. Copy the idea into the main
+# docker-compose.yml, with the path to where this repository is checked out.
+#
+#   docker compose -f docker-compose.integration-example.yml run --rm backend
+include:
+  - path: ./docker-compose.yml  # for example ./ai-service/docker-compose.yml
+
+services:
+  backend:
+    # A stand-in for the main backend: it only calls the AI service.
+    image: museum-ai-service:0.1.0
+    environment:
+      AI_SERVICE_URL: http://ai-service:8000
+    volumes:
+      - ./examples/backend_client.py:/app/backend_client.py:ro
+    command: ["python", "/app/backend_client.py"]
+    networks: [museum-backend]
+    depends_on:
+      ai-service:
+        condition: service_healthy

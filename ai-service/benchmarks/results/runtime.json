@@ -1,0 +1,71 @@
+{
+ "environment": {
+  "date": "2026-12-03T19:22:02",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "cpu": "Apple M1 Max",
+  "logical_cpus": 10,
+  "ram_gb": 64,
+  "python": "3.12.11",
+  "ollama": "0.40.19"
+ },
+ "llama_cpp": "version: 1.1.0 (build 12774, commit 171527522)",
+ "model": "qwen3:1.7b",
+ "results": {
+  "ollama/gpu": {
+   "load_ms": 1034,
+   "ttft_ms": 11.7,
+   "total_ms": 1432.4,
+   "tokens_per_second": 140.9,
+   "input_tokens": 31,
+   "output_tokens": 200,
+   "footprint_peak_mb": 554,
+   "cpu_percent_mean": 20.6,
+   "cpu_percent_peak": 21.4,
+   "rss_peak_mb": 1896.8,
+   "gpu_percent_mean": 93.6,
+   "gpu_percent_peak": 94.0
+  },
+  "llama.cpp/gpu": {
+   "load_ms": 7060,
+   "ttft_ms": 32.2,
+   "total_ms": 1475.8,
+   "tokens_per_second": 138.1,
+   "input_tokens": 27,
+   "output_tokens": 200,
+   "footprint_peak_mb": 554,
+   "cpu_percent_mean": 21.4,
+   "cpu_percent_peak": 22.2,
+   "rss_peak_mb": 1929.1,
+   "gpu_percent_mean": 91.4,
+   "gpu_percent_peak": 93.0
+  },
+  "ollama/cpu": {
+   "load_ms": 1807,
+   "ttft_ms": 24.6,
+   "total_ms": 3581.1,
+   "tokens_per_second": 56.2,
+   "input_tokens": 31,
+   "output_tokens": 200,
+   "footprint_peak_mb": 1842,
+   "cpu_percent_mean": 397.9,
+   "cpu_percent_peak": 404.2,
+   "rss_peak_mb": 1916.5,
+   "gpu_percent_mean": 1.9,
+   "gpu_percent_peak": 24.0
+  },
+  "llama.cpp/cpu": {
+   "load_ms": 1784,
+   "ttft_ms": 358.4,
+   "total_ms": 5607.7,
+   "tokens_per_second": 37.9,
+   "input_tokens": 27,
+   "output_tokens": 200,
+   "footprint_peak_mb": 1563,
+   "cpu_percent_mean": 398.6,
+   "cpu_percent_peak": 403.5,
+   "rss_peak_mb": 2685.8,
+   "gpu_percent_mean": 2.3,
+   "gpu_percent_peak": 24.0
+  }
+ }
+}

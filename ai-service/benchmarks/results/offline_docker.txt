@@ -1,0 +1,8 @@
+Thu Dec  3 19:31:42 CET 2026
+image ollama/ollama:0.40.3, network internal, threads 4
+internet: unreachable
+mode: local  model: qwen3:4b-instruct-2507-q4_K_M
+[ok] en 38.6s 6.1 tok/s: The first iPhone was unveiled on 9 January 2007.
+[ok] fr 25.0s 6.2 tok/s: Le premier message Twitter a été envoyé le 21 mars 2006.
+[ok] ar 25.7s 6.2 tok/s: أُعلن عن أول هاتف آيفون في 9 يناير 2007.
+exit 

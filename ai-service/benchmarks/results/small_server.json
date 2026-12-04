@@ -1,0 +1,35 @@
+{
+ "environment": {
+  "date": "2026-12-03T19:21:09",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "cpu": "Apple M1 Max",
+  "logical_cpus": 10,
+  "ram_gb": 64,
+  "python": "3.12.11",
+  "ollama": "0.40.19"
+ },
+ "memory": "512m",
+ "cpus": "0.1",
+ "cloud_mode_module_only": {
+  "import_and_init_s": 2.59,
+  "first_request_ms": 300,
+  "sequential_median_ms": 7,
+  "sequential_max_ms": 190,
+  "cached_median_ms": 0.3,
+  "burst_of_30_s": 0.8,
+  "burst_succeeded": 30,
+  "container_memory_peak_mb": 27
+ },
+ "local_model": {
+  "model": "qwen3:0.6b",
+  "time_limit_s": 420,
+  "server_start_s": 0.8,
+  "http_status": 500,
+  "answer": null,
+  "error": "llama-server process has terminated: signal: killed",
+  "elapsed_s": 14.6,
+  "oom_killed": true,
+  "still_running": true,
+  "kernel_oom_kills": 1
+ }
+}

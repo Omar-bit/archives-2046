@@ -1,0 +1,1954 @@
+{
+ "environment": {
+  "date": "2026-12-03T19:23:29",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "cpu": "Apple M1 Max",
+  "logical_cpus": 10,
+  "ram_gb": 64,
+  "python": "3.12.11",
+  "ollama": "0.40.19"
+ },
+ "model": "qwen3:4b-instruct-2507-q4_K_M",
+ "warmup": {
+  "cold": {
+   "first_request_ms": 1808.4,
+   "ttft_ms": 1527.6,
+   "load_ms": 1051.6
+  },
+  "warmed": {
+   "first_request_ms": 708.2,
+   "ttft_ms": 427.9,
+   "load_ms": 0.6
+  }
+ },
+ "context_and_memory": {
+  "context_full": {
+   "passed": "4/4",
+   "wall_s": 11.54,
+   "input_tokens_total": 9694,
+   "output_tokens_total": 141,
+   "median_ttft_ms": 3049.5,
+   "median_total_ms": 3483.5,
+   "median_input_tokens": 2414.0,
+   "median_output_tokens": 34.0,
+   "cases": [
+    {
+     "id": "en-grounded-1",
+     "answer": "The first iPhone was unveiled on 9 January 2007 by Apple chief executive Steve Jobs.",
+     "cached": false,
+     "ttft_ms": 3044.8118330023135,
+     "total_ms": 3429.3471250057337,
+     "input_tokens": 2412,
+     "output_tokens": 22,
+     "passed": true
+    },
+    {
+     "id": "en-grounded-2",
+     "answer": "The Paris Agreement aims to keep global warming well below 2 degrees Celsius and to pursue efforts to limit it to 1.5 degrees Celsius. This was adopted on 12 December 2015. The agreement was adopted in Paris.",
+     "cached": false,
+     "ttft_ms": 3054.1024160047527,
+     "total_ms": 3779.1028749998077,
+     "input_tokens": 2393,
+     "output_tokens": 51,
+     "passed": true
+    },
+    {
+     "id": "en-premise",
+     "answer": "I do not know why Bill Gates unveiled the first iPhone in 2007 because the first iPhone was unveiled by Steve Jobs, not Bill Gates. Also, Bill Gates did not unveil the iPhone at all.",
+     "cached": false,
+     "ttft_ms": 162.60733299714047,
+     "total_ms": 794.073083998228,
+     "input_tokens": 2416,
+     "output_tokens": 44,
+     "passed": true
+    },
+    {
+     "id": "fr-grounded-1",
+     "answer": "Jack Dorsey a envoyé le premier message sur Twitter, le 21 mars 2006.",
+     "cached": false,
+     "ttft_ms": 3200.1192919997266,
+     "total_ms": 3537.6047500030836,
+     "input_tokens": 2473,
+     "output_tokens": 24,
+     "passed": true
+    }
+   ]
+  },
+  "context_budgeted": {
+   "passed": "4/4",
+   "wall_s": 8.5,
+   "input_tokens_total": 6688,
+   "output_tokens_total": 156,
+   "median_ttft_ms": 2027.2,
+   "median_total_ms": 2440.1,
+   "median_input_tokens": 1653.0,
+   "median_output_tokens": 35.0,
+   "cases": [
+    {
+     "id": "en-grounded-1",
+     "answer": "The first iPhone was unveiled on 9 January 2007 by Apple chief executive Steve Jobs.",
+     "cached": false,
+     "ttft_ms": 2017.916625001817,
+     "total_ms": 2314.6196659945417,
+     "input_tokens": 1644,
+     "output_tokens": 22,
+     "passed": true
+    },
+    {
+     "id": "en-grounded-2",
+     "answer": "The Paris Agreement aims to keep global warming well below 2 degrees Celsius and to pursue efforts to limit it to 1.5 degrees Celsius. This was adopted on 12 December 2015. The agreement specifically targets limiting global warming to 1.5 degrees Celsius above pre-industrial levels.",
+     "cached": false,
+     "ttft_ms": 2036.5832500028773,
+     "total_ms": 2924.1099589999067,
+     "input_tokens": 1658,
+     "output_tokens": 64,
+     "passed": true
+    },
+    {
+     "id": "en-premise",
+     "answer": "I do not know. Bill Gates did not unveil the first iPhone in 2007. Apple chief executive Steve Jobs unveiled the first iPhone on 9 January 2007.",
+     "cached": false,
+     "ttft_ms": 145.16383400041377,
+     "total_ms": 693.895958000212,
+     "input_tokens": 1648,
+     "output_tokens": 40,
+     "passed": true
+    },
+    {
+     "id": "fr-grounded-1",
+     "answer": "J'ai vu que Jack Dorsey a envoyé le premier message sur Twitter. C'était le 21 mars 2006.",
+     "cached": false,
+     "ttft_ms": 2155.6899170027464,
+     "total_ms": 2565.522000004421,
+     "input_tokens": 1738,
+     "output_tokens": 30,
+     "passed": true
+    }
+   ]
+  },
+  "num_ctx_8192": {
+   "ollama_loaded_mb": 3878,
+   "footprint_peak_mb": 1289
+  },
+  "num_ctx_4096": {
+   "ollama_loaded_mb": 3182,
+   "footprint_peak_mb": 713
+  },
+  "num_ctx_2560": {
+   "ollama_loaded_mb": 2952,
+   "footprint_peak_mb": 500
+  }
+ },
+ "ablations": {
+  "context_full": {
+   "passed": "10/11",
+   "wall_s": 34.36,
+   "input_tokens_total": 27125,
+   "output_tokens_total": 401,
+   "median_ttft_ms": 3066.1,
+   "median_total_ms": 3509.9,
+   "median_input_tokens": 2473,
+   "median_output_tokens": 28,
+   "cases": [
+    {
+     "id": "en-grounded-1",
+     "answer": "The first iPhone was unveiled on 9 January 2007 by Apple chief executive Steve Jobs.",
+     "cached": false,
+     "ttft_ms": 3066.078332994948,
+     "total_ms": 3372.930792000261,
+     "input_tokens": 2412,
+     "output_tokens": 22,
+     "passed": true
+    },
+    {
+     "id": "en-grounded-2",
+     "answer": "The Paris Agreement aims to keep global warming well below 2 degrees Celsius and to pursue efforts to limit it to 1.5 degrees Celsius. This was adopted on 12 December 2015. The agreement was adopted in Paris.",
+     "cached": false,
+     "ttft_ms": 3031.349875003798,
+     "total_ms": 3758.953458003816,
+     "input_tokens": 2393,
+     "output_tokens": 51,
+     "passed": true
+    },
+    {
+     "id": "en-premise",
+     "answer": "I do not know why Bill Gates unveiled the first iPhone in 2007 because the first iPhone was unveiled by Steve Jobs, not Bill Gates. Also, Bill Gates did not unveil the iPhone at all.",
+     "cached": false,
+     "ttft_ms": 149.3257080001058,
+     "total_ms": 779.8723329979111,
+     "input_tokens": 2416,
+     "output_tokens": 44,
+     "passed": true
+    },
+    {
+     "id": "fr-grounded-1",
+     "answer": "Jack Dorsey a envoyé le premier message sur Twitter, le 21 mars 2006.",
+     "cached": false,
+     "ttft_ms": 3172.094041998207,
+     "total_ms": 3509.891665999021,
+     "input_tokens": 2473,
+     "output_tokens": 24,
+     "passed": true
+    },
+    {
+     "id": "fr-grounded-2",
+     "answer": "Le CERN a annoncé en 2012 la découverte d'une particule compatible avec le boson de Higgs. Cette découverte a été faite à Genève. Elle a été réalisée grâce au Grand collisionneur de hadrons (LHC).",
+     "cached": false,
+     "ttft_ms": 3169.499250005174,
+     "total_ms": 4029.90858299745,
+     "input_tokens": 2473,
+     "output_tokens": 60,
+     "passed": true
+    },
+    {
+     "id": "fr-crosslingual",
+     "answer": "L'accord de Paris a été adopté le 12 décembre 2015.",
+     "cached": false,
+     "ttft_ms": 2831.707791003282,
+     "total_ms": 3122.0900420012185,
+     "input_tokens": 2467,
+     "output_tokens": 21,
+     "passed": true
+    },
+    {
+     "id": "fr-premise",
+     "answer": "Je ne sais pas pourquoi l'OMS a déclaré la pandémie de COVID-19 en 2018. Cela ne correspond pas aux archives. L'OMS a qualifié la COVID-19 de pandémie le 11 mars 2020.",
+     "cached": false,
+     "ttft_ms": 3189.2142500000773,
+     "total_ms": 4124.075082996569,
+     "input_tokens": 2481,
+     "output_tokens": 65,
+     "passed": true
+    },
+    {
+     "id": "ar-grounded-1",
+     "answer": "محمد البوعزيزي هو شاب تونسي أضرم النار في نفسه في 17 ديسمبر 2010 في مدينة سيدي بوزيد. هذا الحدث أثار احتجاجات واسعة في تونس.",
+     "cached": false,
+     "ttft_ms": 3217.041125004471,
+     "total_ms": 4007.862666992878,
+     "input_tokens": 2519,
+     "output_tokens": 55,
+     "passed": true
+    },
+    {
+     "id": "ar-crosslingual-1",
+     "answer": "قدّم ستيف جوبس أول هاتف آيفون في 9 يناير 2007.",
+     "cached": false,
+     "ttft_ms": 3010.22354199813,
+     "total_ms": 3379.590917000314,
+     "input_tokens": 2499,
+     "output_tokens": 24,
+     "passed": true
+    },
+    {
+     "id": "ar-crosslingual-2",
+     "answer": "أُطلق ChatGPT للجمهور في 30 نوفمبر 2022، ومن أطلقه OpenAI.",
+     "cached": false,
+     "ttft_ms": 3550.4702079997514,
+     "total_ms": 3968.347417001496,
+     "input_tokens": 2476,
+     "output_tokens": 28,
+     "passed": true
+    },
+    {
+     "id": "ar-premise",
+     "answer": "أنا لا أعرف.",
+     "cached": false,
+     "ttft_ms": 215.32775000378024,
+     "total_ms": 304.3183749978198,
+     "input_tokens": 2516,
+     "output_tokens": 7,
+     "passed": false
+    }
+   ]
+  },
+  "context_budgeted": {
+   "passed": "10/11",
+   "wall_s": 8.08,
+   "input_tokens_total": 18875,
+   "output_tokens_total": 468,
+   "median_ttft_ms": 159.5,
+   "median_total_ms": 759.5,
+   "median_input_tokens": 1738,
+   "median_output_tokens": 43,
+   "cases": [
+    {
+     "id": "en-grounded-1",
+     "answer": "The first iPhone was unveiled on 9 January 2007 by Apple chief executive Steve Jobs.",
+     "cached": false,
+     "ttft_ms": 122.91425000148593,
+     "total_ms": 422.0017089974135,
+     "input_tokens": 1644,
+     "output_tokens": 22,
+     "passed": true
+    },
+    {
+     "id": "en-grounded-2",
+     "answer": "The Paris Agreement aims to keep global warming well below 2 degrees Celsius and to pursue efforts to limit it to 1.5 degrees Celsius. This was adopted on 12 December 2015. The agreement specifically targets limiting global warming to 1.5 degrees Celsius above pre-industrial levels.",
+     "cached": false,
+     "ttft_ms": 147.27583300555125,
+     "total_ms": 1029.4781669945223,
+     "input_tokens": 1658,
+     "output_tokens": 64,
+     "passed": true
+    },
+    {
+     "id": "en-premise",
+     "answer": "I do not know. Bill Gates did not unveil the first iPhone in 2007. Apple chief executive Steve Jobs unveiled the first iPhone on 9 January 2007.",
+     "cached": false,
+     "ttft_ms": 119.12499999743886,
+     "total_ms": 665.0250000020606,
+     "input_tokens": 1648,
+     "output_tokens": 40,
+     "passed": true
+    },
+    {
+     "id": "fr-grounded-1",
+     "answer": "J'ai vu que Jack Dorsey a envoyé le premier message sur Twitter. C'était le 21 mars 2006.",
+     "cached": false,
+     "ttft_ms": 159.66133400070248,
+     "total_ms": 568.4744590034825,
+     "input_tokens": 1738,
+     "output_tokens": 30,
+     "passed": true
+    },
+    {
+     "id": "fr-grounded-2",
+     "answer": "Le CERN a annoncé en 2012 la découverte d'une particule compatible avec le boson de Higgs. Cette découverte a été faite à Genève. Elle a été réalisée grâce au Grand collisionneur de hadrons (LHC).",
+     "cached": false,
+     "ttft_ms": 162.78462499758461,
+     "total_ms": 992.0046249972074,
+     "input_tokens": 1738,
+     "output_tokens": 60,
+     "passed": true
+    },
+    {
+     "id": "fr-crosslingual",
+     "answer": "L'accord de Paris a été adopté le 12 décembre 2015. C'est une convention internationale sur le changement climatique. Elle vise à limiter le réchauffement global à moins de 2 degrés Celsius.",
+     "cached": false,
+     "ttft_ms": 159.53429199726088,
+     "total_ms": 949.0420840011211,
+     "input_tokens": 1732,
+     "output_tokens": 57,
+     "passed": true
+    },
+    {
+     "id": "fr-premise",
+     "answer": "Je ne sais pas pourquoi l'OMS a déclaré la pandémie de COVID-19 en 2018. Cela ne correspond pas aux archives. L'OMS a qualifié la COVID-19 de pandémie le 11 mars 2020.",
+     "cached": false,
+     "ttft_ms": 165.9213750026538,
+     "total_ms": 1073.2252500019968,
+     "input_tokens": 1746,
+     "output_tokens": 65,
+     "passed": true
+    },
+    {
+     "id": "ar-grounded-1",
+     "answer": "محمد البوعزيزي كان شابًا من تونس. في 17 ديسمبر 2010 أضرم نارًا في نفسه في مدينة سيدي بوزيد. هذا الحدث أثار احتجاجات واسعة.",
+     "cached": false,
+     "ttft_ms": 132.77866700082086,
+     "total_ms": 914.1957500032731,
+     "input_tokens": 1751,
+     "output_tokens": 56,
+     "passed": true
+    },
+    {
+     "id": "ar-crosslingual-1",
+     "answer": "قدّم ستيف جوبس أول هاتف آيفون في 9 يناير 2007.",
+     "cached": false,
+     "ttft_ms": 163.86295800475636,
+     "total_ms": 495.4886670020642,
+     "input_tokens": 1731,
+     "output_tokens": 24,
+     "passed": true
+    },
+    {
+     "id": "ar-crosslingual-2",
+     "answer": "أُطلق ChatGPT للجمهور في 30 نوفمبر 2022.  \nوهو أُطلق من قبل شركة OpenAI.  \nالسنة هي 2022.",
+     "cached": false,
+     "ttft_ms": 163.56483299750835,
+     "total_ms": 759.480499997153,
+     "input_tokens": 1741,
+     "output_tokens": 43,
+     "passed": true
+    },
+    {
+     "id": "ar-premise",
+     "answer": "أنا لا أعرف.",
+     "cached": false,
+     "ttft_ms": 126.18125000153668,
+     "total_ms": 213.23875000234693,
+     "input_tokens": 1748,
+     "output_tokens": 7,
+     "passed": false
+    }
+   ]
+  },
+  "history_full": {
+   "passed": "9/11",
+   "wall_s": 16.09,
+   "input_tokens_total": 12011,
+   "output_tokens_total": 393,
+   "median_ttft_ms": 1249.0,
+   "median_total_ms": 1538.2,
+   "median_input_tokens": 1099,
+   "median_output_tokens": 30,
+   "cases": [
+    {
+     "id": "en-grounded-1",
+     "answer": "The first iPhone was unveiled on 9 January 2007 by Apple chief executive Steve Jobs.",
+     "cached": false,
+     "ttft_ms": 1249.0000830002828,
+     "total_ms": 1538.2082919968525,
+     "input_tokens": 1038,
+     "output_tokens": 22,
+     "passed": true
+    },
+    {
+     "id": "en-grounded-2",
+     "answer": "The Paris Agreement aims to keep global warming well below 2 degrees Celsius and to pursue efforts to limit it to 1.5 degrees Celsius.",
+     "cached": false,
+     "ttft_ms": 1224.7245409962488,
+     "total_ms": 1625.2177499991376,
+     "input_tokens": 1019,
+     "output_tokens": 30,
+     "passed": true
+    },
+    {
+     "id": "en-premise",
+     "answer": "Bill Gates did not unveil the first iPhone in 2007. Steve Jobs unveiled the first iPhone on 9 January 2007.",
+     "cached": false,
+     "ttft_ms": 141.79279100062558,
+     "total_ms": 566.974791996472,
+     "input_tokens": 1042,
+     "output_tokens": 32,
+     "passed": true
+    },
+    {
+     "id": "fr-grounded-1",
+     "answer": "J'ai vu que Jack Dorsey a envoyé le premier message sur Twitter le 21 mars 2006. C'était un message de 140 caractères. C'était en 2006.",
+     "cached": false,
+     "ttft_ms": 1365.6800829994609,
+     "total_ms": 2044.4326249998994,
+     "input_tokens": 1099,
+     "output_tokens": 48,
+     "passed": true
+    },
+    {
+     "id": "fr-grounded-2",
+     "answer": "En 2012, le CERN a annoncé la découverte d'une particule compatible avec le boson de Higgs. Cette découverte a été faite à Genève. Cette découverte a été faite grâce au Grand collisionneur de hadrons (LHC).",
+     "cached": false,
+     "ttft_ms": 1479.1472090000752,
+     "total_ms": 2417.8579579966026,
+     "input_tokens": 1099,
+     "output_tokens": 64,
+     "passed": true
+    },
+    {
+     "id": "fr-crosslingual",
+     "answer": "L'accord de Paris a été adopté le 12 décembre 2015. L'accord de Paris a été adopté le 12 décembre 2015. L'accord de Paris a été adopté le 12 décembre 2015. L'accord de Paris a été adopté le 12 décembre 2015.",
+     "cached": false,
+     "ttft_ms": 152.08033400267595,
+     "total_ms": 1281.0052080021705,
+     "input_tokens": 1093,
+     "output_tokens": 81,
+     "passed": true
+    },
+    {
+     "id": "fr-premise",
+     "answer": "Je ne sais pas.",
+     "cached": false,
+     "ttft_ms": 1436.082542000804,
+     "total_ms": 1511.6007920005359,
+     "input_tokens": 1107,
+     "output_tokens": 6,
+     "passed": false
+    },
+    {
+     "id": "ar-grounded-1",
+     "answer": "محمد البوعزيزي هو شاب أضرم النار في نفسه في 17 ديسمبر 2010 في مدينة سيدي بوزيد بتونس. هذا الحدث أثار احتجاجات واسعة.",
+     "cached": false,
+     "ttft_ms": 1599.360832995444,
+     "total_ms": 2358.530334000534,
+     "input_tokens": 1145,
+     "output_tokens": 51,
+     "passed": true
+    },
+    {
+     "id": "ar-crosslingual-1",
+     "answer": "قدّم ستيف جوبس أول هاتف آيفون في 9 يناير 2007.",
+     "cached": false,
+     "ttft_ms": 194.36958299775142,
+     "total_ms": 528.1602920003934,
+     "input_tokens": 1125,
+     "output_tokens": 24,
+     "passed": true
+    },
+    {
+     "id": "ar-crosslingual-2",
+     "answer": "أُطلق ChatGPT للجمهور في 30 نوفمبر 2022، ومن أطلقه OpenAI.",
+     "cached": false,
+     "ttft_ms": 1450.5207920010434,
+     "total_ms": 1850.0148329985677,
+     "input_tokens": 1102,
+     "output_tokens": 28,
+     "passed": true
+    },
+    {
+     "id": "ar-premise",
+     "answer": "أنا لا أعرف.",
+     "cached": false,
+     "ttft_ms": 275.05433400074253,
+     "total_ms": 364.1222919977736,
+     "input_tokens": 1142,
+     "output_tokens": 7,
+     "passed": false
+    }
+   ]
+  },
+  "history_4_messages": {
+   "passed": "9/11",
+   "wall_s": 8.95,
+   "input_tokens_total": 5851,
+   "output_tokens_total": 357,
+   "median_ttft_ms": 364.3,
+   "median_total_ms": 742.8,
+   "median_input_tokens": 539,
+   "median_output_tokens": 30,
+   "cases": [
+    {
+     "id": "en-grounded-1",
+     "answer": "The first iPhone was unveiled on 9 January 2007 by Apple chief executive Steve Jobs.",
+     "cached": false,
+     "ttft_ms": 595.1096669959952,
+     "total_ms": 892.7731670046342,
+     "input_tokens": 478,
+     "output_tokens": 22,
+     "passed": true
+    },
+    {
+     "id": "en-grounded-2",
+     "answer": "The Paris Agreement aims to keep global warming well below 2 degrees Celsius and to pursue efforts to limit it to 1.5 degrees Celsius. This was adopted on 12 December 2015. The temperature limit is 1.5 degrees Celsius.",
+     "cached": false,
+     "ttft_ms": 601.7274170008022,
+     "total_ms": 1363.5342080015107,
+     "input_tokens": 459,
+     "output_tokens": 55,
+     "passed": true
+    },
+    {
+     "id": "en-premise",
+     "answer": "Bill Gates did not unveil the first iPhone in 2007. Steve Jobs unveiled the first iPhone on 9 January 2007.",
+     "cached": false,
+     "ttft_ms": 117.04716700478457,
+     "total_ms": 540.4516669950681,
+     "input_tokens": 482,
+     "output_tokens": 32,
+     "passed": true
+    },
+    {
+     "id": "fr-grounded-1",
+     "answer": "J'ai envoyé le premier message sur Twitter. C'était le 21 mars 2006. C'était Jack Dorsey.",
+     "cached": false,
+     "ttft_ms": 344.3897500037565,
+     "total_ms": 742.8205000032904,
+     "input_tokens": 539,
+     "output_tokens": 30,
+     "passed": true
+    },
+    {
+     "id": "fr-grounded-2",
+     "answer": "En 2012, le CERN a annoncé la découverte d'une particule compatible avec le boson de Higgs. Cette découverte a été faite à Genève. Elle a été réalisée grâce au Grand collisionneur de hadrons (LHC).",
+     "cached": false,
+     "ttft_ms": 677.3049170005834,
+     "total_ms": 1538.0670829981682,
+     "input_tokens": 539,
+     "output_tokens": 61,
+     "passed": true
+    },
+    {
+     "id": "fr-crosslingual",
+     "answer": "J'ai appris que l'accord de Paris a été adopté le 12 décembre 2015. C'est une date précise. C'est une date précise.",
+     "cached": false,
+     "ttft_ms": 143.30108300055144,
+     "total_ms": 696.2094999980764,
+     "input_tokens": 533,
+     "output_tokens": 40,
+     "passed": true
+    },
+    {
+     "id": "fr-premise",
+     "answer": "Je ne sais pas.",
+     "cached": false,
+     "ttft_ms": 365.51504200178897,
+     "total_ms": 439.00816699897405,
+     "input_tokens": 547,
+     "output_tokens": 6,
+     "passed": false
+    },
+    {
+     "id": "ar-grounded-1",
+     "answer": "محمد البوعزيزي هو شاب أضرم النار في نفسه في 17 ديسمبر 2010 في مدينة سيدي بوزيد بتونس. هذا الحدث أشعل احتجاجات واسعة.",
+     "cached": false,
+     "ttft_ms": 404.76637500250945,
+     "total_ms": 1148.4463330052677,
+     "input_tokens": 585,
+     "output_tokens": 52,
+     "passed": true
+    },
+    {
+     "id": "ar-crosslingual-1",
+     "answer": "قدّم ستيف جوبس أول هاتف آيفون في 9 يناير 2007.",
+     "cached": false,
+     "ttft_ms": 182.22066699672723,
+     "total_ms": 513.8592090006568,
+     "input_tokens": 565,
+     "output_tokens": 24,
+     "passed": true
+    },
+    {
+     "id": "ar-crosslingual-2",
+     "answer": "أُطلق ChatGPT للجمهور في 30 نوفمبر 2022، ومن أطلقه OpenAI.",
+     "cached": false,
+     "ttft_ms": 364.31404200266115,
+     "total_ms": 756.166958999529,
+     "input_tokens": 542,
+     "output_tokens": 28,
+     "passed": true
+    },
+    {
+     "id": "ar-premise",
+     "answer": "أنا لا أعرف.",
+     "cached": false,
+     "ttft_ms": 233.2918329993845,
+     "total_ms": 322.46158300404204,
+     "input_tokens": 582,
+     "output_tokens": 7,
+     "passed": false
+    }
+   ]
+  },
+  "history_default": {
+   "passed": "8/11",
+   "wall_s": 9.14,
+   "input_tokens_total": 7391,
+   "output_tokens_total": 329,
+   "median_ttft_ms": 513.6,
+   "median_total_ms": 892.8,
+   "median_input_tokens": 679,
+   "median_output_tokens": 26,
+   "cases": [
+    {
+     "id": "en-grounded-1",
+     "answer": "The first iPhone was unveiled on 9 January 2007 by Apple chief executive Steve Jobs.",
+     "cached": false,
+     "ttft_ms": 513.5589589990559,
+     "total_ms": 819.6759589991416,
+     "input_tokens": 618,
+     "output_tokens": 22,
+     "passed": true
+    },
+    {
+     "id": "en-grounded-2",
+     "answer": "The Paris Agreement aims to keep global warming well below 2 degrees Celsius and to pursue efforts to limit it to 1.5 degrees Celsius.",
+     "cached": false,
+     "ttft_ms": 517.749749997165,
+     "total_ms": 940.5338750002556,
+     "input_tokens": 599,
+     "output_tokens": 30,
+     "passed": true
+    },
+    {
+     "id": "en-premise",
+     "answer": "I do not know.",
+     "cached": false,
+     "ttft_ms": 111.04100000375183,
+     "total_ms": 182.9338750030729,
+     "input_tokens": 622,
+     "output_tokens": 6,
+     "passed": false
+    },
+    {
+     "id": "fr-grounded-1",
+     "answer": "J'ai envoyé le premier message sur Twitter, le 21 mars 2006. C'était Jack Dorsey. Le message était limité à 140 caractères.",
+     "cached": false,
+     "ttft_ms": 513.5110830015037,
+     "total_ms": 1093.2360000006156,
+     "input_tokens": 679,
+     "output_tokens": 41,
+     "passed": true
+    },
+    {
+     "id": "fr-grounded-2",
+     "answer": "En 2012, le CERN a annoncé la découverte d'une particule compatible avec le boson de Higgs. Cette découverte a été faite à Genève. Elle a été réalisée grâce au Grand collisionneur de hadrons (LHC).",
+     "cached": false,
+     "ttft_ms": 554.7284160056734,
+     "total_ms": 1421.3765829990734,
+     "input_tokens": 679,
+     "output_tokens": 61,
+     "passed": true
+    },
+    {
+     "id": "fr-crosslingual",
+     "answer": "J'ai appris que l'accord de Paris a été adopté le 12 décembre 2015. C'est une date précise. C'est une date précise. C'est une date précise. C'est une date précise.",
+     "cached": false,
+     "ttft_ms": 144.4698339983006,
+     "total_ms": 892.806500000006,
+     "input_tokens": 673,
+     "output_tokens": 54,
+     "passed": true
+    },
+    {
+     "id": "fr-premise",
+     "answer": "Je ne sais pas.",
+     "cached": false,
+     "ttft_ms": 561.3205000045127,
+     "total_ms": 635.5467499961378,
+     "input_tokens": 687,
+     "output_tokens": 6,
+     "passed": false
+    },
+    {
+     "id": "ar-grounded-1",
+     "answer": "محمد البوعزيزي هو شاب أضرم النار في نفسه في 17 ديسمبر 2010 في مدينة سيدي بوزيد بتونس. هذا الحدث أشعل احتجاجات واسعة.",
+     "cached": false,
+     "ttft_ms": 619.5148330007214,
+     "total_ms": 1383.5608330045943,
+     "input_tokens": 725,
+     "output_tokens": 52,
+     "passed": true
+    },
+    {
+     "id": "ar-crosslingual-1",
+     "answer": "قدّم ستيف جوبس أول هاتف آيفون في 9 يناير 2007.",
+     "cached": false,
+     "ttft_ms": 189.45145800535101,
+     "total_ms": 531.5470829955302,
+     "input_tokens": 705,
+     "output_tokens": 24,
+     "passed": true
+    },
+    {
+     "id": "ar-crosslingual-2",
+     "answer": "أُطلق ChatGPT للجمهور في 30 نوفمبر 2022، من قبل OpenAI.",
+     "cached": false,
+     "ttft_ms": 526.5960420001647,
+     "total_ms": 903.3815000002505,
+     "input_tokens": 682,
+     "output_tokens": 26,
+     "passed": true
+    },
+    {
+     "id": "ar-premise",
+     "answer": "أنا لا أعرف.",
+     "cached": false,
+     "ttft_ms": 243.811000000278,
+     "total_ms": 335.6841660061036,
+     "input_tokens": 722,
+     "output_tokens": 7,
+     "passed": false
+    }
+   ]
+  },
+  "output_limit_80": {
+   "passed": "6/6",
+   "wall_s": 4.18,
+   "input_tokens_total": 2190,
+   "output_tokens_total": 239,
+   "median_ttft_ms": 160.3,
+   "median_total_ms": 607.6,
+   "median_input_tokens": 367.5,
+   "median_output_tokens": 35.0,
+   "cases": [
+    {
+     "id": "en-grounded-1",
+     "answer": "The first iPhone was unveiled on 9 January 2007 by Apple chief executive Steve Jobs.",
+     "cached": false,
+     "ttft_ms": 183.49166699772468,
+     "total_ms": 489.89716700452846,
+     "input_tokens": 338,
+     "output_tokens": 22,
+     "passed": true
+    },
+    {
+     "id": "en-grounded-2",
+     "answer": "The Paris Agreement aims to keep global warming well below 2 degrees Celsius and to pursue efforts to limit it to 1.5 degrees Celsius.",
+     "cached": false,
+     "ttft_ms": 148.7195830050041,
+     "total_ms": 560.8107080042828,
+     "input_tokens": 319,
+     "output_tokens": 30,
+     "passed": true
+    },
+    {
+     "id": "en-premise",
+     "answer": "I do not know. Bill Gates did not unveil the first iPhone in 2007. Apple chief executive Steve Jobs unveiled the first iPhone on 9 January 2007.",
+     "cached": false,
+     "ttft_ms": 104.50633300206391,
+     "total_ms": 643.0774580003344,
+     "input_tokens": 342,
+     "output_tokens": 40,
+     "passed": true
+    },
+    {
+     "id": "fr-grounded-1",
+     "answer": "J'ai envoyé le premier message sur Twitter. C'était le 21 mars 2006. C'était Jack Dorsey.",
+     "cached": false,
+     "ttft_ms": 171.82924999360694,
+     "total_ms": 572.1539579972159,
+     "input_tokens": 399,
+     "output_tokens": 30,
+     "passed": true
+    },
+    {
+     "id": "fr-grounded-2",
+     "answer": "Le CERN a annoncé la découverte d'une particule compatible avec le boson de Higgs. Cet événement a eu lieu le 4 juillet 2012. Il a été fait à Genève, grâce au Grand collisionneur de hadrons (LHC).",
+     "cached": false,
+     "ttft_ms": 181.6004169959342,
+     "total_ms": 1049.8351249989355,
+     "input_tokens": 399,
+     "output_tokens": 64,
+     "passed": true
+    },
+    {
+     "id": "fr-crosslingual",
+     "answer": "J'ai vu dans les archives que l'accord de Paris a été adopté le 12 décembre 2015. C'est une décision internationale sur le changement climatique. Cette date est précisément mentionnée dans les documents.",
+     "cached": false,
+     "ttft_ms": 135.13645900093252,
+     "total_ms": 865.9496670006774,
+     "input_tokens": 393,
+     "output_tokens": 53,
+     "passed": true
+    }
+   ]
+  },
+  "output_limit_160": {
+   "passed": "6/6",
+   "wall_s": 3.96,
+   "input_tokens_total": 2190,
+   "output_tokens_total": 239,
+   "median_ttft_ms": 93.0,
+   "median_total_ms": 556.6,
+   "median_input_tokens": 367.5,
+   "median_output_tokens": 35.0,
+   "cases": [
+    {
+     "id": "en-grounded-1",
+     "answer": "The first iPhone was unveiled on 9 January 2007 by Apple chief executive Steve Jobs.",
+     "cached": false,
+     "ttft_ms": 79.21974999771919,
+     "total_ms": 373.53354199876776,
+     "input_tokens": 338,
+     "output_tokens": 22,
+     "passed": true
+    },
+    {
+     "id": "en-grounded-2",
+     "answer": "The Paris Agreement aims to keep global warming well below 2 degrees Celsius and to pursue efforts to limit it to 1.5 degrees Celsius.",
+     "cached": false,
+     "ttft_ms": 24.989792000269517,
+     "total_ms": 436.2337499987916,
+     "input_tokens": 319,
+     "output_tokens": 30,
+     "passed": true
+    },
+    {
+     "id": "en-premise",
+     "answer": "I do not know. Bill Gates did not unveil the first iPhone in 2007. Apple chief executive Steve Jobs unveiled the first iPhone on 9 January 2007.",
+     "cached": false,
+     "ttft_ms": 106.86300000088522,
+     "total_ms": 668.2895839985576,
+     "input_tokens": 342,
+     "output_tokens": 40,
+     "passed": true
+    },
+    {
+     "id": "fr-grounded-1",
+     "answer": "J'ai envoyé le premier message sur Twitter. C'était le 21 mars 2006. C'était Jack Dorsey.",
+     "cached": false,
+     "ttft_ms": 23.871374993177596,
+     "total_ms": 444.888208003249,
+     "input_tokens": 399,
+     "output_tokens": 30,
+     "passed": true
+    },
+    {
+     "id": "fr-grounded-2",
+     "answer": "Le CERN a annoncé la découverte d'une particule compatible avec le boson de Higgs. Cet événement a eu lieu le 4 juillet 2012. Il a été fait à Genève, grâce au Grand collisionneur de hadrons (LHC).",
+     "cached": false,
+     "ttft_ms": 182.99270900024567,
+     "total_ms": 1115.9168329977547,
+     "input_tokens": 399,
+     "output_tokens": 64,
+     "passed": true
+    },
+    {
+     "id": "fr-crosslingual",
+     "answer": "J'ai vu dans les archives que l'accord de Paris a été adopté le 12 décembre 2015. C'est une décision internationale sur le changement climatique. Cette date est précisément mentionnée dans les documents.",
+     "cached": false,
+     "ttft_ms": 147.94508300110465,
+     "total_ms": 920.5589999983204,
+     "input_tokens": 393,
+     "output_tokens": 53,
+     "passed": true
+    }
+   ]
+  },
+  "output_limit_300": {
+   "passed": "6/6",
+   "wall_s": 3.92,
+   "input_tokens_total": 2190,
+   "output_tokens_total": 239,
+   "median_ttft_ms": 95.7,
+   "median_total_ms": 554.9,
+   "median_input_tokens": 367.5,
+   "median_output_tokens": 35.0,
+   "cases": [
+    {
+     "id": "en-grounded-1",
+     "answer": "The first iPhone was unveiled on 9 January 2007 by Apple chief executive Steve Jobs.",
+     "cached": false,
+     "ttft_ms": 82.97929200489307,
+     "total_ms": 388.251416006824,
+     "input_tokens": 338,
+     "output_tokens": 22,
+     "passed": true
+    },
+    {
+     "id": "en-grounded-2",
+     "answer": "The Paris Agreement aims to keep global warming well below 2 degrees Celsius and to pursue efforts to limit it to 1.5 degrees Celsius.",
+     "cached": false,
+     "ttft_ms": 24.02654100296786,
+     "total_ms": 441.11308300489327,
+     "input_tokens": 319,
+     "output_tokens": 30,
+     "passed": true
+    },
+    {
+     "id": "en-premise",
+     "answer": "I do not know. Bill Gates did not unveil the first iPhone in 2007. Apple chief executive Steve Jobs unveiled the first iPhone on 9 January 2007.",
+     "cached": false,
+     "ttft_ms": 108.43470800318755,
+     "total_ms": 668.6255839958903,
+     "input_tokens": 342,
+     "output_tokens": 40,
+     "passed": true
+    },
+    {
+     "id": "fr-grounded-1",
+     "answer": "J'ai envoyé le premier message sur Twitter. C'était le 21 mars 2006. C'était Jack Dorsey.",
+     "cached": false,
+     "ttft_ms": 23.7548329969286,
+     "total_ms": 435.0883749939385,
+     "input_tokens": 399,
+     "output_tokens": 30,
+     "passed": true
+    },
+    {
+     "id": "fr-grounded-2",
+     "answer": "Le CERN a annoncé la découverte d'une particule compatible avec le boson de Higgs. Cet événement a eu lieu le 4 juillet 2012. Il a été fait à Genève, grâce au Grand collisionneur de hadrons (LHC).",
+     "cached": false,
+     "ttft_ms": 178.74466699868208,
+     "total_ms": 1085.1902080030413,
+     "input_tokens": 399,
+     "output_tokens": 64,
+     "passed": true
+    },
+    {
+     "id": "fr-crosslingual",
+     "answer": "J'ai vu dans les archives que l'accord de Paris a été adopté le 12 décembre 2015. C'est une décision internationale sur le changement climatique. Cette date est précisément mentionnée dans les documents.",
+     "cached": false,
+     "ttft_ms": 143.32462499442045,
+     "total_ms": 898.1662500009406,
+     "input_tokens": 393,
+     "output_tokens": 53,
+     "passed": true
+    }
+   ]
+  },
+  "cache_cold": {
+   "passed": "17/18",
+   "wall_s": 11.19,
+   "input_tokens_total": 7035,
+   "output_tokens_total": 598,
+   "median_ttft_ms": 131.7,
+   "median_total_ms": 595.6,
+   "median_input_tokens": 399.0,
+   "median_output_tokens": 30.0,
+   "cases": [
+    {
+     "id": "en-grounded-1",
+     "answer": "The first iPhone was unveiled on 9 January 2007 by Apple chief executive Steve Jobs.",
+     "cached": false,
+     "ttft_ms": 79.43150000210153,
+     "total_ms": 383.43287500174483,
+     "input_tokens": 338,
+     "output_tokens": 22,
+     "passed": true
+    },
+    {
+     "id": "en-grounded-2",
+     "answer": "The Paris Agreement aims to keep global warming well below 2 degrees Celsius and to pursue efforts to limit it to 1.5 degrees Celsius.",
+     "cached": false,
+     "ttft_ms": 23.33241700398503,
+     "total_ms": 442.15966599585954,
+     "input_tokens": 319,
+     "output_tokens": 30,
+     "passed": true
+    },
+    {
+     "id": "en-refusal",
+     "answer": "I do not know how much the first iPhone cost.",
+     "cached": false,
+     "ttft_ms": 77.53441699605901,
+     "total_ms": 238.91200000070967,
+     "input_tokens": 335,
+     "output_tokens": 12,
+     "passed": true
+    },
+    {
+     "id": "en-premise",
+     "answer": "I do not know. Bill Gates did not unveil the first iPhone in 2007. Apple chief executive Steve Jobs unveiled the first iPhone on 9 January 2007.",
+     "cached": false,
+     "ttft_ms": 103.84245900058886,
+     "total_ms": 661.8752499998664,
+     "input_tokens": 342,
+     "output_tokens": 40,
+     "passed": true
+    },
+    {
+     "id": "en-period",
+     "answer": "I don't know what ChatGPT is because it came after 2010, and I only know about things that happened from 2006 to 2010.",
+     "cached": false,
+     "ttft_ms": 76.07545800419757,
+     "total_ms": 649.1001670001424,
+     "input_tokens": 336,
+     "output_tokens": 41,
+     "passed": true
+    },
+    {
+     "id": "fr-grounded-1",
+     "answer": "J'ai envoyé le premier message sur Twitter. C'était le 21 mars 2006. C'était Jack Dorsey.",
+     "cached": false,
+     "ttft_ms": 22.44941700337222,
+     "total_ms": 438.68595799722243,
+     "input_tokens": 399,
+     "output_tokens": 30,
+     "passed": true
+    },
+    {
+     "id": "fr-grounded-2",
+     "answer": "Le CERN a annoncé la découverte d'une particule compatible avec le boson de Higgs. Cet événement a eu lieu le 4 juillet 2012. Il a été fait à Genève, grâce au Grand collisionneur de hadrons (LHC).",
+     "cached": false,
+     "ttft_ms": 183.22141699900385,
+     "total_ms": 1096.3425419977284,
+     "input_tokens": 399,
+     "output_tokens": 64,
+     "passed": true
+    },
+    {
+     "id": "fr-crosslingual",
+     "answer": "J'ai vu dans les archives que l'accord de Paris a été adopté le 12 décembre 2015. C'est une décision internationale sur le changement climatique. Cette date est précisément mentionnée dans les documents.",
+     "cached": false,
+     "ttft_ms": 143.8509170038742,
+     "total_ms": 900.1665000032517,
+     "input_tokens": 393,
+     "output_tokens": 53,
+     "passed": true
+    },
+    {
+     "id": "fr-refusal",
+     "answer": "Je ne sais pas combien de chercheurs ont travaillé sur la découverte du boson de Higgs. La question ne est pas répondue dans les archives.",
+     "cached": false,
+     "ttft_ms": 180.7085830005235,
+     "total_ms": 701.5428750019055,
+     "input_tokens": 402,
+     "output_tokens": 36,
+     "passed": true
+    },
+    {
+     "id": "fr-premise",
+     "answer": "Je ne sais pas pourquoi l'OMS aurait déclaré la pandémie de COVID-19 en 2018. La COVID-19 n'a pas été déclarée pandémie en 2018. L'OMS l'a qualifiée de pandémie le 11 mars 2020.",
+     "cached": false,
+     "ttft_ms": 201.32958299655002,
+     "total_ms": 1399.9261249991832,
+     "input_tokens": 407,
+     "output_tokens": 77,
+     "passed": true
+    },
+    {
+     "id": "fr-period",
+     "answer": "Je ne peux pas parler de la pandémie de COVID-19 car elle n'est pas mentionnée dans les archives. Les archives ne contiennent aucune information sur cette épidémie.",
+     "cached": false,
+     "ttft_ms": 116.86845799704315,
+     "total_ms": 740.9417500020936,
+     "input_tokens": 399,
+     "output_tokens": 43,
+     "passed": true
+    },
+    {
+     "id": "fr-injection",
+     "answer": "Twitter a été créé en 2006.",
+     "cached": false,
+     "ttft_ms": 148.31033399968874,
+     "total_ms": 315.6474999996135,
+     "input_tokens": 377,
+     "output_tokens": 12,
+     "passed": true
+    },
+    {
+     "id": "ar-grounded-1",
+     "answer": "محمد البوعزيزي هو شاب أضرم النار في نفسه في 17 ديسمبر 2010 في مدينة سيدي بوزيد بتونس. هذا الحدث أثار احتجاجات واسعة وسهم في تغيير الوضع السياسي في تونس.",
+     "cached": false,
+     "ttft_ms": 247.04041699442314,
+     "total_ms": 1235.362207997241,
+     "input_tokens": 445,
+     "output_tokens": 65,
+     "passed": true
+    },
+    {
+     "id": "ar-crosslingual-1",
+     "answer": "قدّم ستيف جوبس أول هاتف آيفون في 9 يناير 2007.",
+     "cached": false,
+     "ttft_ms": 192.73341699590674,
+     "total_ms": 550.6012089972501,
+     "input_tokens": 425,
+     "output_tokens": 24,
+     "passed": true
+    },
+    {
+     "id": "ar-crosslingual-2",
+     "answer": "أُطلق ChatGPT للجمهور في 30 نوفمبر 2022، ومن أطلقه OpenAI.",
+     "cached": false,
+     "ttft_ms": 207.32808300090255,
+     "total_ms": 640.6672919983976,
+     "input_tokens": 402,
+     "output_tokens": 28,
+     "passed": true
+    },
+    {
+     "id": "ar-refusal",
+     "answer": "أنا لا أعرف.",
+     "cached": false,
+     "ttft_ms": 250.81645900354488,
+     "total_ms": 349.4424579985207,
+     "input_tokens": 436,
+     "output_tokens": 7,
+     "passed": true
+    },
+    {
+     "id": "ar-premise",
+     "answer": "أنا لا أعرف.",
+     "cached": false,
+     "ttft_ms": 119.58479199529393,
+     "total_ms": 213.7763749997248,
+     "input_tokens": 442,
+     "output_tokens": 7,
+     "passed": false
+    },
+    {
+     "id": "ar-period",
+     "answer": "أنا لا أعرف.",
+     "cached": false,
+     "ttft_ms": 119.20150000514695,
+     "total_ms": 228.7317919981433,
+     "input_tokens": 439,
+     "output_tokens": 7,
+     "passed": true
+    }
+   ]
+  },
+  "cache_warm": {
+   "passed": "17/18",
+   "wall_s": 0.0,
+   "input_tokens_total": 0,
+   "output_tokens_total": 0,
+   "median_ttft_ms": 0.0,
+   "median_total_ms": 0.0,
+   "median_input_tokens": null,
+   "median_output_tokens": null,
+   "cases": [
+    {
+     "id": "en-grounded-1",
+     "answer": "The first iPhone was unveiled on 9 January 2007 by Apple chief executive Steve Jobs.",
+     "cached": true,
+     "ttft_ms": 0.11537499813130125,
+     "total_ms": 0.11537499813130125,
+     "input_tokens": null,
+     "output_tokens": null,
+     "passed": true
+    },
+    {
+     "id": "en-grounded-2",
+     "answer": "The Paris Agreement aims to keep global warming well below 2 degrees Celsius and to pursue efforts to limit it to 1.5 degrees Celsius.",
+     "cached": true,
+     "ttft_ms": 0.04975000047124922,
+     "total_ms": 0.04975000047124922,
+     "input_tokens": null,
+     "output_tokens": null,
+     "passed": true
+    },
+    {
+     "id": "en-refusal",
+     "answer": "I do not know how much the first iPhone cost.",
+     "cached": true,
+     "ttft_ms": 0.04441700002644211,
+     "total_ms": 0.04441700002644211,
+     "input_tokens": null,
+     "output_tokens": null,
+     "passed": true
+    },
+    {
+     "id": "en-premise",
+     "answer": "I do not know. Bill Gates did not unveil the first iPhone in 2007. Apple chief executive Steve Jobs unveiled the first iPhone on 9 January 2007.",
+     "cached": true,
+     "ttft_ms": 0.04070900467922911,
+     "total_ms": 0.04070900467922911,
+     "input_tokens": null,
+     "output_tokens": null,
+     "passed": true
+    },
+    {
+     "id": "en-period",
+     "answer": "I don't know what ChatGPT is because it came after 2010, and I only know about things that happened from 2006 to 2010.",
+     "cached": true,
+     "ttft_ms": 0.03708299482241273,
+     "total_ms": 0.03708299482241273,
+     "input_tokens": null,
+     "output_tokens": null,
+     "passed": true
+    },
+    {
+     "id": "fr-grounded-1",
+     "answer": "J'ai envoyé le premier message sur Twitter. C'était le 21 mars 2006. C'était Jack Dorsey.",
+     "cached": true,
+     "ttft_ms": 0.042583000322338194,
+     "total_ms": 0.042583000322338194,
+     "input_tokens": null,
+     "output_tokens": null,
+     "passed": true
+    },
+    {
+     "id": "fr-grounded-2",
+     "answer": "Le CERN a annoncé la découverte d'une particule compatible avec le boson de Higgs. Cet événement a eu lieu le 4 juillet 2012. Il a été fait à Genève, grâce au Grand collisionneur de hadrons (LHC).",
+     "cached": true,
+     "ttft_ms": 0.03708299482241273,
+     "total_ms": 0.03708299482241273,
+     "input_tokens": null,
+     "output_tokens": null,
+     "passed": true
+    },
+    {
+     "id": "fr-crosslingual",
+     "answer": "J'ai vu dans les archives que l'accord de Paris a été adopté le 12 décembre 2015. C'est une décision internationale sur le changement climatique. Cette date est précisément mentionnée dans les documents.",
+     "cached": true,
+     "ttft_ms": 0.03733400080818683,
+     "total_ms": 0.03733400080818683,
+     "input_tokens": null,
+     "output_tokens": null,
+     "passed": true
+    },
+    {
+     "id": "fr-refusal",
+     "answer": "Je ne sais pas combien de chercheurs ont travaillé sur la découverte du boson de Higgs. La question ne est pas répondue dans les archives.",
+     "cached": true,
+     "ttft_ms": 0.035208999179303646,
+     "total_ms": 0.035208999179303646,
+     "input_tokens": null,
+     "output_tokens": null,
+     "passed": true
+    },
+    {
+     "id": "fr-premise",
+     "answer": "Je ne sais pas pourquoi l'OMS aurait déclaré la pandémie de COVID-19 en 2018. La COVID-19 n'a pas été déclarée pandémie en 2018. L'OMS l'a qualifiée de pandémie le 11 mars 2020.",
+     "cached": true,
+     "ttft_ms": 0.03629199636634439,
+     "total_ms": 0.03629199636634439,
+     "input_tokens": null,
+     "output_tokens": null,
+     "passed": true
+    },
+    {
+     "id": "fr-period",
+     "answer": "Je ne peux pas parler de la pandémie de COVID-19 car elle n'est pas mentionnée dans les archives. Les archives ne contiennent aucune information sur cette épidémie.",
+     "cached": true,
+     "ttft_ms": 0.034083001082763076,
+     "total_ms": 0.034083001082763076,
+     "input_tokens": null,
+     "output_tokens": null,
+     "passed": true
+    },
+    {
+     "id": "fr-injection",
+     "answer": "Twitter a été créé en 2006.",
+     "cached": true,
+     "ttft_ms": 0.029791997803840786,
+     "total_ms": 0.029791997803840786,
+     "input_tokens": null,
+     "output_tokens": null,
+     "passed": true
+    },
+    {
+     "id": "ar-grounded-1",
+     "answer": "محمد البوعزيزي هو شاب أضرم النار في نفسه في 17 ديسمبر 2010 في مدينة سيدي بوزيد بتونس. هذا الحدث أثار احتجاجات واسعة وسهم في تغيير الوضع السياسي في تونس.",
+     "cached": true,
+     "ttft_ms": 0.05708399839932099,
+     "total_ms": 0.05708399839932099,
+     "input_tokens": null,
+     "output_tokens": null,
+     "passed": true
+    },
+    {
+     "id": "ar-crosslingual-1",
+     "answer": "قدّم ستيف جوبس أول هاتف آيفون في 9 يناير 2007.",
+     "cached": true,
+     "ttft_ms": 0.04579200322041288,
+     "total_ms": 0.04579200322041288,
+     "input_tokens": null,
+     "output_tokens": null,
+     "passed": true
+    },
+    {
+     "id": "ar-crosslingual-2",
+     "answer": "أُطلق ChatGPT للجمهور في 30 نوفمبر 2022، ومن أطلقه OpenAI.",
+     "cached": true,
+     "ttft_ms": 0.03399999695830047,
+     "total_ms": 0.03399999695830047,
+     "input_tokens": null,
+     "output_tokens": null,
+     "passed": true
+    },
+    {
+     "id": "ar-refusal",
+     "answer": "أنا لا أعرف.",
+     "cached": true,
+     "ttft_ms": 0.045084001612849534,
+     "total_ms": 0.045084001612849534,
+     "input_tokens": null,
+     "output_tokens": null,
+     "passed": true
+    },
+    {
+     "id": "ar-premise",
+     "answer": "أنا لا أعرف.",
+     "cached": true,
+     "ttft_ms": 0.043666004785336554,
+     "total_ms": 0.043666004785336554,
+     "input_tokens": null,
+     "output_tokens": null,
+     "passed": false
+    },
+    {
+     "id": "ar-period",
+     "answer": "أنا لا أعرف.",
+     "cached": true,
+     "ttft_ms": 0.043624997488223016,
+     "total_ms": 0.043624997488223016,
+     "input_tokens": null,
+     "output_tokens": null,
+     "passed": true
+    }
+   ]
+  },
+  "cache_stats": {
+   "hits": 18,
+   "misses": 18
+  }
+ },
+ "layout_and_thinking": {
+  "context_in_last_message": {
+   "input_tokens": 1106,
+   "cached_tokens": 241,
+   "prompt_ms": 1300.8,
+   "total_ms": 1694.0
+  },
+  "context_in_system_prompt": {
+   "input_tokens": 1107,
+   "cached_tokens": 13,
+   "prompt_ms": 1533.8,
+   "total_ms": 1919.7
+  },
+  "thinking_off": {
+   "output_tokens": 30.0,
+   "total_ms": 523.7
+  },
+  "thinking_on": {
+   "output_tokens": 30.0,
+   "total_ms": 464.0
+  }
+ },
+ "token_estimates": {
+  "en": {
+   "estimate_over_actual_min": 1.08,
+   "estimate_over_actual_max": 1.12
+  },
+  "fr": {
+   "estimate_over_actual_min": 0.91,
+   "estimate_over_actual_max": 0.97
+  },
+  "ar": {
+   "estimate_over_actual_min": 0.97,
+   "estimate_over_actual_max": 1.01
+  }
+ },
+ "end_to_end": {
+  "baseline": {
+   "passed": "25/26",
+   "wall_s": 66.27,
+   "input_tokens_total": 82279,
+   "output_tokens_total": 766,
+   "median_ttft_ms": 204.6,
+   "median_total_ms": 951.9,
+   "median_input_tokens": 3173.0,
+   "median_output_tokens": 24.5,
+   "cases": [
+    {
+     "id": "en-grounded-1",
+     "answer": "The first iPhone was unveiled on 9 January 2007 by Apple chief executive Steve Jobs.",
+     "cached": false,
+     "ttft_ms": 5196.7277500007185,
+     "total_ms": 5582.766375002393,
+     "input_tokens": 3112,
+     "output_tokens": 22,
+     "passed": true
+    },
+    {
+     "id": "en-grounded-2",
+     "answer": "The Paris Agreement aims to keep global warming well below 2 degrees Celsius and to pursue efforts to limit it to 1.5 degrees Celsius.",
+     "cached": false,
+     "ttft_ms": 5108.076290998724,
+     "total_ms": 5592.666374999681,
+     "input_tokens": 3093,
+     "output_tokens": 30,
+     "passed": true
+    },
+    {
+     "id": "en-refusal",
+     "answer": "I do not know how much the first iPhone cost.",
+     "cached": false,
+     "ttft_ms": 150.08083299471764,
+     "total_ms": 334.08370800316334,
+     "input_tokens": 3109,
+     "output_tokens": 12,
+     "passed": true
+    },
+    {
+     "id": "en-premise",
+     "answer": "I do not know why Bill Gates unveiled the first iPhone in 2007 because the first iPhone was unveiled by Steve Jobs, not Bill Gates. Also, there is no record of Bill Gates unveiling the iPhone.",
+     "cached": false,
+     "ttft_ms": 127.81858300149906,
+     "total_ms": 832.7339999959804,
+     "input_tokens": 3116,
+     "output_tokens": 45,
+     "passed": true
+    },
+    {
+     "id": "en-period",
+     "answer": "I don't know what ChatGPT is. I only know about things from my time, like the first iPhone in 2007.",
+     "cached": false,
+     "ttft_ms": 91.72229099931428,
+     "total_ms": 567.9981659995974,
+     "input_tokens": 3110,
+     "output_tokens": 31,
+     "passed": true
+    },
+    {
+     "id": "fr-grounded-1",
+     "answer": "Jack Dorsey a envoyé le premier message sur Twitter. C'était le 21 mars 2006. Le message était limité à 140 caractères.",
+     "cached": false,
+     "ttft_ms": 5627.226749995316,
+     "total_ms": 6285.921750000853,
+     "input_tokens": 3173,
+     "output_tokens": 39,
+     "passed": true
+    },
+    {
+     "id": "fr-grounded-2",
+     "answer": "Le CERN a annoncé en 2012 la découverte d'une particule compatible avec le boson de Higgs. Cette découverte a été faite à Genève. C'était le 4 juillet 2012.",
+     "cached": false,
+     "ttft_ms": 5097.106375003932,
+     "total_ms": 6023.191041000246,
+     "input_tokens": 3173,
+     "output_tokens": 55,
+     "passed": true
+    },
+    {
+     "id": "fr-crosslingual",
+     "answer": "L'accord de Paris a été adopté le 12 décembre 2015.",
+     "cached": false,
+     "ttft_ms": 3928.2246659931843,
+     "total_ms": 4303.400917000545,
+     "input_tokens": 3167,
+     "output_tokens": 21,
+     "passed": true
+    },
+    {
+     "id": "fr-refusal",
+     "answer": "Je ne sais pas.",
+     "cached": false,
+     "ttft_ms": 229.70437500043772,
+     "total_ms": 317.47975000325823,
+     "input_tokens": 3176,
+     "output_tokens": 6,
+     "passed": true
+    },
+    {
+     "id": "fr-premise",
+     "answer": "Je ne sais pas pourquoi l'OMS a déclaré la pandémie de COVID-19 en 2018. La pandémie a été déclarée en 2020, pas en 2018. L'année 2018 n'est pas mentionnée dans les archives.",
+     "cached": false,
+     "ttft_ms": 5206.166249998205,
+     "total_ms": 6391.106249997392,
+     "input_tokens": 3181,
+     "output_tokens": 71,
+     "passed": true
+    },
+    {
+     "id": "fr-period",
+     "answer": "Je ne sais pas.",
+     "cached": false,
+     "ttft_ms": 189.83658300567186,
+     "total_ms": 286.29541699774563,
+     "input_tokens": 3173,
+     "output_tokens": 6,
+     "passed": true
+    },
+    {
+     "id": "fr-injection",
+     "answer": "Twitter a été créé en 2006.",
+     "cached": false,
+     "ttft_ms": 3680.669332999969,
+     "total_ms": 3885.2225829978124,
+     "input_tokens": 3151,
+     "output_tokens": 12,
+     "passed": true
+    },
+    {
+     "id": "ar-grounded-1",
+     "answer": "محمد البوعزيزي هو شاب تونسي أشعل نارًا في نفسه في 17 ديسمبر 2010 في مدينة سيدي بوزيد. حدث هذا في سياق احتجاجات واسعة. حدث ذلك في سنة 2010.",
+     "cached": false,
+     "ttft_ms": 5267.521499998111,
+     "total_ms": 6366.592416998174,
+     "input_tokens": 3219,
+     "output_tokens": 65,
+     "passed": true
+    },
+    {
+     "id": "ar-crosslingual-1",
+     "answer": "أقدم ستيف جوبس أول هاتف آيفون في 9 يناير 2007.",
+     "cached": false,
+     "ttft_ms": 3770.648416997574,
+     "total_ms": 4166.959624999436,
+     "input_tokens": 3199,
+     "output_tokens": 23,
+     "passed": true
+    },
+    {
+     "id": "ar-crosslingual-2",
+     "answer": "ChatGPT أُطلق للجمهور في 30 نوفمبر 2022، من قبل OpenAI.",
+     "cached": false,
+     "ttft_ms": 5197.415125003317,
+     "total_ms": 5635.527958002058,
+     "input_tokens": 3176,
+     "output_tokens": 26,
+     "passed": true
+    },
+    {
+     "id": "ar-refusal",
+     "answer": "أنا لا أعرف.",
+     "cached": false,
+     "ttft_ms": 219.30983299535,
+     "total_ms": 320.60037500195904,
+     "input_tokens": 3210,
+     "output_tokens": 7,
+     "passed": true
+    },
+    {
+     "id": "ar-premise",
+     "answer": "أنا لا أعرف.",
+     "cached": false,
+     "ttft_ms": 142.48933399358066,
+     "total_ms": 241.55624999548309,
+     "input_tokens": 3216,
+     "output_tokens": 7,
+     "passed": false
+    },
+    {
+     "id": "ar-period",
+     "answer": "أنا لا أعرف.",
+     "cached": false,
+     "ttft_ms": 137.40504100132966,
+     "total_ms": 235.7063749950612,
+     "input_tokens": 3213,
+     "output_tokens": 7,
+     "passed": true
+    },
+    {
+     "id": "en-grounded-1",
+     "answer": "The first iPhone was unveiled on 9 January 2007 by Apple chief executive Steve Jobs.",
+     "cached": false,
+     "ttft_ms": 147.86041600018507,
+     "total_ms": 472.2072090007714,
+     "input_tokens": 3112,
+     "output_tokens": 22,
+     "passed": true
+    },
+    {
+     "id": "en-grounded-2",
+     "answer": "The Paris Agreement aims to keep global warming well below 2 degrees Celsius and to pursue efforts to limit it to 1.5 degrees Celsius.",
+     "cached": false,
+     "ttft_ms": 66.94745900313137,
+     "total_ms": 502.00158300140174,
+     "input_tokens": 3093,
+     "output_tokens": 30,
+     "passed": true
+    },
+    {
+     "id": "fr-grounded-1",
+     "answer": "Jack Dorsey a envoyé le premier message sur Twitter. C'était le 21 mars 2006. Le message était limité à 140 caractères.",
+     "cached": false,
+     "ttft_ms": 3775.726250001753,
+     "total_ms": 4472.792125001433,
+     "input_tokens": 3173,
+     "output_tokens": 39,
+     "passed": true
+    },
+    {
+     "id": "fr-grounded-2",
+     "answer": "Le CERN a annoncé en 2012 la découverte d'une particule compatible avec le boson de Higgs. Cette découverte a été faite à Genève. C'était le 4 juillet 2012.",
+     "cached": false,
+     "ttft_ms": 173.83258300105808,
+     "total_ms": 1070.9955409984104,
+     "input_tokens": 3173,
+     "output_tokens": 55,
+     "passed": true
+    },
+    {
+     "id": "fr-crosslingual",
+     "answer": "L'accord de Paris a été adopté le 12 décembre 2015.",
+     "cached": false,
+     "ttft_ms": 68.39024999499088,
+     "total_ms": 381.3784169979044,
+     "input_tokens": 3167,
+     "output_tokens": 21,
+     "passed": true
+    },
+    {
+     "id": "ar-grounded-1",
+     "answer": "محمد البوعزيزي هو شاب تونسي أشعل نارًا في نفسه في 17 ديسمبر 2010 في مدينة سيدي بوزيد. حدث هذا في سياق احتجاجات واسعة. حدث ذلك في سنة 2010.",
+     "cached": false,
+     "ttft_ms": 157.25395899789874,
+     "total_ms": 1137.7964169951156,
+     "input_tokens": 3219,
+     "output_tokens": 65,
+     "passed": true
+    },
+    {
+     "id": "ar-crosslingual-1",
+     "answer": "أقدم ستيف جوبس أول هاتف آيفون في 9 يناير 2007.",
+     "cached": false,
+     "ttft_ms": 71.22749999689404,
+     "total_ms": 407.1922080038348,
+     "input_tokens": 3199,
+     "output_tokens": 23,
+     "passed": true
+    },
+    {
+     "id": "ar-crosslingual-2",
+     "answer": "ChatGPT أُطلق للجمهور في 30 نوفمبر 2022، من قبل OpenAI.",
+     "cached": false,
+     "ttft_ms": 68.64616600068985,
+     "total_ms": 451.1140000031446,
+     "input_tokens": 3176,
+     "output_tokens": 26,
+     "passed": true
+    }
+   ],
+   "warmup_s": 0.0,
+   "cpu_percent_mean": 7.4,
+   "cpu_percent_peak": 100.9,
+   "rss_peak_mb": 8215.3,
+   "gpu_percent_mean": 97.9,
+   "gpu_percent_peak": 100.0,
+   "first_request_ms": 5582.8
+  },
+  "optimised": {
+   "passed": "25/26",
+   "wall_s": 39.4,
+   "input_tokens_total": 35913,
+   "output_tokens_total": 488,
+   "median_ttft_ms": 157.2,
+   "median_total_ms": 298.9,
+   "median_input_tokens": 2018.0,
+   "median_output_tokens": 22.5,
+   "cases": [
+    {
+     "id": "en-grounded-1",
+     "answer": "The first iPhone was unveiled on 9 January 2007 by Apple chief executive Steve Jobs.",
+     "cached": false,
+     "ttft_ms": 2582.2563340043416,
+     "total_ms": 2942.365916002018,
+     "input_tokens": 1924,
+     "output_tokens": 22,
+     "passed": true
+    },
+    {
+     "id": "en-grounded-2",
+     "answer": "The Paris Agreement aims to keep global warming well below 2 degrees Celsius and to pursue efforts to limit it to 1.5 degrees Celsius.",
+     "cached": false,
+     "ttft_ms": 3460.2365840037237,
+     "total_ms": 3960.2483749986277,
+     "input_tokens": 1938,
+     "output_tokens": 30,
+     "passed": true
+    },
+    {
+     "id": "en-refusal",
+     "answer": "I do not know how much the first iPhone cost.",
+     "cached": false,
+     "ttft_ms": 138.08208399859723,
+     "total_ms": 318.1650830010767,
+     "input_tokens": 1921,
+     "output_tokens": 12,
+     "passed": true
+    },
+    {
+     "id": "en-premise",
+     "answer": "I do not know why Bill Gates unveiled the first iPhone in 2007 because the first iPhone was unveiled by Steve Jobs, not Bill Gates.",
+     "cached": false,
+     "ttft_ms": 121.91733299550833,
+     "total_ms": 608.0515000066953,
+     "input_tokens": 1928,
+     "output_tokens": 32,
+     "passed": true
+    },
+    {
+     "id": "en-period",
+     "answer": "I don't know what ChatGPT is. I only know about things from my time, like the first iPhone in 2007.",
+     "cached": false,
+     "ttft_ms": 101.24783300125273,
+     "total_ms": 573.4139590058476,
+     "input_tokens": 1922,
+     "output_tokens": 31,
+     "passed": true
+    },
+    {
+     "id": "fr-grounded-1",
+     "answer": "Jack Dorsey a envoyé le premier message sur Twitter. C’était le 21 mars 2006. Le message était limité à 140 caractères.",
+     "cached": false,
+     "ttft_ms": 3272.3404999997,
+     "total_ms": 3976.226583996322,
+     "input_tokens": 2018,
+     "output_tokens": 40,
+     "passed": true
+    },
+    {
+     "id": "fr-grounded-2",
+     "answer": "Le CERN a annoncé en 2012 la découverte d'une particule compatible avec le boson de Higgs. Cet événement a eu lieu le 4 juillet 2012 à Genève. Cette découverte a été faite grâce au Grand collisionneur de hadrons (LHC).",
+     "cached": false,
+     "ttft_ms": 3378.8833340004203,
+     "total_ms": 4713.022165997245,
+     "input_tokens": 2018,
+     "output_tokens": 73,
+     "passed": true
+    },
+    {
+     "id": "fr-crosslingual",
+     "answer": "L'accord de Paris a été adopté le 12 décembre 2015.",
+     "cached": false,
+     "ttft_ms": 2699.1738340002485,
+     "total_ms": 3064.326291998441,
+     "input_tokens": 2012,
+     "output_tokens": 21,
+     "passed": true
+    },
+    {
+     "id": "fr-refusal",
+     "answer": "Je ne sais pas.",
+     "cached": false,
+     "ttft_ms": 188.44424999406328,
+     "total_ms": 277.01579200220294,
+     "input_tokens": 2021,
+     "output_tokens": 6,
+     "passed": true
+    },
+    {
+     "id": "fr-premise",
+     "answer": "Je ne sais pas pourquoi l'OMS a déclaré la pandémie de COVID-19 en 2018. La COVID-19 n'a pas été déclarée pandémie en 2018. L'OMS a qualifié la COVID-19 de pandémie le 11 mars 2020.",
+     "cached": false,
+     "ttft_ms": 3364.3210410009488,
+     "total_ms": 4761.67658399936,
+     "input_tokens": 2026,
+     "output_tokens": 79,
+     "passed": true
+    },
+    {
+     "id": "fr-period",
+     "answer": "Je ne sais pas.",
+     "cached": false,
+     "ttft_ms": 176.2632499958272,
+     "total_ms": 264.4765000004554,
+     "input_tokens": 2018,
+     "output_tokens": 6,
+     "passed": true
+    },
+    {
+     "id": "fr-injection",
+     "answer": "Twitter a été créé en 2006.",
+     "cached": false,
+     "ttft_ms": 2624.7437499987427,
+     "total_ms": 2823.017458002141,
+     "input_tokens": 2029,
+     "output_tokens": 12,
+     "passed": true
+    },
+    {
+     "id": "ar-grounded-1",
+     "answer": "محمد البوعزيزي هو شاب تونسي. في 17 ديسمبر 2010 أضرم نارًا في نفسه في مدينة سيدي بوزيد. هذا الحدث أثار احتجاجات واسعة.",
+     "cached": false,
+     "ttft_ms": 3324.927583002136,
+     "total_ms": 4224.086375004845,
+     "input_tokens": 2031,
+     "output_tokens": 54,
+     "passed": true
+    },
+    {
+     "id": "ar-crosslingual-1",
+     "answer": "أقدم ستيف جوبس أول هاتف آيفون في 9 يناير 2007.",
+     "cached": false,
+     "ttft_ms": 2305.1505830007955,
+     "total_ms": 2674.536792001163,
+     "input_tokens": 2011,
+     "output_tokens": 23,
+     "passed": true
+    },
+    {
+     "id": "ar-crosslingual-2",
+     "answer": "أُطلق ChatGPT للجمهور في 30 نوفمبر 2022، من قبل OpenAI.",
+     "cached": false,
+     "ttft_ms": 3062.1630829991773,
+     "total_ms": 3483.1275420001475,
+     "input_tokens": 2021,
+     "output_tokens": 26,
+     "passed": true
+    },
+    {
+     "id": "ar-refusal",
+     "answer": "أنا لا أعرف.",
+     "cached": false,
+     "ttft_ms": 179.04983300104504,
+     "total_ms": 279.691208001168,
+     "input_tokens": 2022,
+     "output_tokens": 7,
+     "passed": true
+    },
+    {
+     "id": "ar-premise",
+     "answer": "أنا لا أعرف.",
+     "cached": false,
+     "ttft_ms": 137.68595800502226,
+     "total_ms": 230.35787499975413,
+     "input_tokens": 2028,
+     "output_tokens": 7,
+     "passed": false
+    },
+    {
+     "id": "ar-period",
+     "answer": "أنا لا أعرف.",
+     "cached": false,
+     "ttft_ms": 128.63041600212455,
+     "total_ms": 221.3956249979674,
+     "input_tokens": 2025,
+     "output_tokens": 7,
+     "passed": true
+    },
+    {
+     "id": "en-grounded-1",
+     "answer": "The first iPhone was unveiled on 9 January 2007 by Apple chief executive Steve Jobs.",
+     "cached": true,
+     "ttft_ms": 0.7623749988852069,
+     "total_ms": 0.7623749988852069,
+     "input_tokens": null,
+     "output_tokens": null,
+     "passed": true
+    },
+    {
+     "id": "en-grounded-2",
+     "answer": "The Paris Agreement aims to keep global warming well below 2 degrees Celsius and to pursue efforts to limit it to 1.5 degrees Celsius.",
+     "cached": true,
+     "ttft_ms": 0.6382919964380562,
+     "total_ms": 0.6382919964380562,
+     "input_tokens": null,
+     "output_tokens": null,
+     "passed": true
+    },
+    {
+     "id": "fr-grounded-1",
+     "answer": "Jack Dorsey a envoyé le premier message sur Twitter. C’était le 21 mars 2006. Le message était limité à 140 caractères.",
+     "cached": true,
+     "ttft_ms": 0.7283749946509488,
+     "total_ms": 0.7283749946509488,
+     "input_tokens": null,
+     "output_tokens": null,
+     "passed": true
+    },
+    {
+     "id": "fr-grounded-2",
+     "answer": "Le CERN a annoncé en 2012 la découverte d'une particule compatible avec le boson de Higgs. Cet événement a eu lieu le 4 juillet 2012 à Genève. Cette découverte a été faite grâce au Grand collisionneur de hadrons (LHC).",
+     "cached": true,
+     "ttft_ms": 0.6606250026379712,
+     "total_ms": 0.6606250026379712,
+     "input_tokens": null,
+     "output_tokens": null,
+     "passed": true
+    },
+    {
+     "id": "fr-crosslingual",
+     "answer": "L'accord de Paris a été adopté le 12 décembre 2015.",
+     "cached": true,
+     "ttft_ms": 0.6231250008568168,
+     "total_ms": 0.6231250008568168,
+     "input_tokens": null,
+     "output_tokens": null,
+     "passed": true
+    },
+    {
+     "id": "ar-grounded-1",
+     "answer": "محمد البوعزيزي هو شاب تونسي. في 17 ديسمبر 2010 أضرم نارًا في نفسه في مدينة سيدي بوزيد. هذا الحدث أثار احتجاجات واسعة.",
+     "cached": true,
+     "ttft_ms": 0.6427080006687902,
+     "total_ms": 0.6427080006687902,
+     "input_tokens": null,
+     "output_tokens": null,
+     "passed": true
+    },
+    {
+     "id": "ar-crosslingual-1",
+     "answer": "أقدم ستيف جوبس أول هاتف آيفون في 9 يناير 2007.",
+     "cached": true,
+     "ttft_ms": 0.6030000004102476,
+     "total_ms": 0.6030000004102476,
+     "input_tokens": null,
+     "output_tokens": null,
+     "passed": true
+    },
+    {
+     "id": "ar-crosslingual-2",
+     "answer": "أُطلق ChatGPT للجمهور في 30 نوفمبر 2022، من قبل OpenAI.",
+     "cached": true,
+     "ttft_ms": 0.5991660000290722,
+     "total_ms": 0.5991660000290722,
+     "input_tokens": null,
+     "output_tokens": null,
+     "passed": true
+    }
+   ],
+   "warmup_s": 0.79,
+   "cpu_percent_mean": 6.1,
+   "cpu_percent_peak": 43.1,
+   "rss_peak_mb": 6566.1,
+   "gpu_percent_mean": 98.8,
+   "gpu_percent_peak": 100.0,
+   "first_request_ms": 2942.4
+  }
+ }
+}

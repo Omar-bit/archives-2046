@@ -1,0 +1,125 @@
+# The AI service and its model runtime. No port is published: this file is what the
+# main project includes. For development, docker-compose.override.yml (loaded
+# automatically) publishes a port on this machine only.
+#
+#   docker compose build
+#   docker compose --profile provision run --rm ollama-provision   # once, needs internet
+#   docker compose up -d
+name: museum-ai
+
+x-model: &model ${MUSEUM_LLM_LOCAL_MODEL:-qwen3:4b-instruct-2507-q4_K_M}
+x-ollama-image: &ollama-image ollama/ollama:${OLLAMA_VERSION:-0.40.3}
+x-logging: &logging
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+
+services:
+  ai-service:
+    build: .
+    image: museum-ai-service:0.1.0
+    restart: unless-stopped
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_URL: http://ollama:11434
+      MUSEUM_LLM_MODE: ${MUSEUM_LLM_MODE:-local}
+      MUSEUM_LLM_LOCAL_MODEL: *model
+      MUSEUM_LLM_NUM_THREAD: ${MUSEUM_LLM_NUM_THREAD:-4}
+      MUSEUM_LLM_NUM_CTX: ${MUSEUM_LLM_NUM_CTX:-}
+      MUSEUM_LLM_NUM_GPU: ${MUSEUM_LLM_NUM_GPU:-}
+      MUSEUM_LLM_KEEP_ALIVE: ${MUSEUM_LLM_KEEP_ALIVE:-24h}
+      MUSEUM_LLM_MAX_CONCURRENCY: ${MUSEUM_LLM_MAX_CONCURRENCY:-}
+      MUSEUM_LLM_PRIME_ON_WARMUP: ${MUSEUM_LLM_PRIME_ON_WARMUP:-}
+      # Generation
+      MUSEUM_LLM_TEMPERATURE: ${MUSEUM_LLM_TEMPERATURE:-}
+      MUSEUM_LLM_TOP_P: ${MUSEUM_LLM_TOP_P:-}
+      MUSEUM_LLM_TOP_K: ${MUSEUM_LLM_TOP_K:-}
+      MUSEUM_LLM_REPEAT_PENALTY: ${MUSEUM_LLM_REPEAT_PENALTY:-}
+      MUSEUM_LLM_MAX_OUTPUT_TOKENS: ${MUSEUM_LLM_MAX_OUTPUT_TOKENS:-}
+      MUSEUM_LLM_SEED: ${MUSEUM_LLM_SEED:-}
+      MUSEUM_LLM_REPLACE_UNVERIFIED: ${MUSEUM_LLM_REPLACE_UNVERIFIED:-}
+      # Timeouts and retries
+      MUSEUM_LLM_CONNECT_TIMEOUT_S: ${MUSEUM_LLM_CONNECT_TIMEOUT_S:-}
+      MUSEUM_LLM_LOCAL_TIMEOUT_S: ${MUSEUM_LLM_LOCAL_TIMEOUT_S:-}
+      MUSEUM_LLM_CLOUD_TIMEOUT_S: ${MUSEUM_LLM_CLOUD_TIMEOUT_S:-}
+      MUSEUM_LLM_QUEUE_TIMEOUT_S: ${MUSEUM_LLM_QUEUE_TIMEOUT_S:-}
+      MUSEUM_LLM_LOCAL_RETRIES: ${MUSEUM_LLM_LOCAL_RETRIES:-}
+      # Budgets and cache
+      MUSEUM_LLM_CONTEXT_TOKEN_BUDGET: ${MUSEUM_LLM_CONTEXT_TOKEN_BUDGET:-}
+      MUSEUM_LLM_HISTORY_TOKEN_BUDGET: ${MUSEUM_LLM_HISTORY_TOKEN_BUDGET:-}
+      MUSEUM_LLM_MAX_HISTORY_MESSAGES: ${MUSEUM_LLM_MAX_HISTORY_MESSAGES:-}
+      MUSEUM_LLM_CACHE_ENABLED: ${MUSEUM_LLM_CACHE_ENABLED:-}
+      MUSEUM_LLM_CACHE_MAX_ENTRIES: ${MUSEUM_LLM_CACHE_MAX_ENTRIES:-}
+      MUSEUM_LLM_CACHE_TTL_S: ${MUSEUM_LLM_CACHE_TTL_S:-}
+      MUSEUM_LLM_NPC_DIR: ${MUSEUM_LLM_NPC_DIR:-}
+      # Optional cloud provider. Never required to start or to answer offline.
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      MUSEUM_LLM_GROQ_MODEL: ${MUSEUM_LLM_GROQ_MODEL:-}
+      MUSEUM_LLM_GROQ_BASE_URL: ${MUSEUM_LLM_GROQ_BASE_URL:-}
+      MUSEUM_LLM_GROQ_REASONING_EFFORT: ${MUSEUM_LLM_GROQ_REASONING_EFFORT:-}
+      MUSEUM_LLM_CLOUD_COOLDOWN_S: ${MUSEUM_LLM_CLOUD_COOLDOWN_S:-}
+      # HTTP service
+      AI_REQUEST_TIMEOUT_S: ${AI_REQUEST_TIMEOUT_S:-200}
+      AI_WARMUP_RETRY_S: ${AI_WARMUP_RETRY_S:-5}
+      AI_MAX_BODY_KB: ${AI_MAX_BODY_KB:-512}
+      AI_LOG_LEVEL: ${AI_LOG_LEVEL:-INFO}
+    expose: ["8000"]
+    networks: [museum-backend, ai-internal]
+    mem_limit: ${AI_MEMORY_LIMIT:-256m}
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 40s
+    logging: *logging
+
+  ollama:
+    image: *ollama-image
+    restart: unless-stopped
+    environment:
+      OLLAMA_NOPRUNE: "true"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      # The model server keeps processed prompts in RAM, up to 8 GB by default: with
+      # several characters it ran out of memory. In MiB; about 190 per character kept.
+      LLAMA_ARG_CACHE_RAM: ${OLLAMA_PROMPT_CACHE_MB:-512}
+    volumes:
+      - ollama-models:/root/.ollama
+    networks: [ai-internal]  # no route to the internet, no published port
+    cpus: ${OLLAMA_CPUS:-4}
+    mem_limit: ${OLLAMA_MEMORY_LIMIT:-5g}
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+    logging: *logging
+
+  # Run once, with internet access. Models stay in the volume across restarts.
+  ollama-provision:
+    image: *ollama-image
+    profiles: [provision]
+    environment:
+      MODEL: *model
+    volumes:
+      - ollama-models:/root/.ollama
+    networks: [provision]
+    entrypoint: ["/bin/sh", "-c"]
+    # A pull needs a running server, so start one for the duration of the download.
+    command:
+      - >-
+        ollama serve >/tmp/serve.log 2>&1 &
+        until ollama list >/dev/null 2>&1; do sleep 1; done;
+        ollama pull "$$MODEL" && ollama list
+
+networks:
+  museum-backend:
+    name: ${MUSEUM_NETWORK:-museum-backend}  # the main backend joins this one
+  ai-internal:
+    internal: true
+  provision: {}
+
+volumes:
+  ollama-models:
+    name: ${OLLAMA_VOLUME:-museum-ai-models}

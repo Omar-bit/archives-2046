@@ -1,0 +1,130 @@
+{
+ "environment": {
+  "date": "2026-12-03T19:28:03",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "cpu": "Apple M1 Max",
+  "logical_cpus": 10,
+  "ram_gb": 64,
+  "python": "3.12.11",
+  "ollama": "0.40.19"
+ },
+ "model": "qwen3:1.7b",
+ "context_and_memory": {
+  "context_full": {
+   "passed": "2/4",
+   "wall_s": 42.93,
+   "input_tokens_total": 9726,
+   "output_tokens_total": 102,
+   "median_ttft_ms": 12407.7,
+   "median_total_ms": 13208.0,
+   "median_input_tokens": 2422.0,
+   "median_output_tokens": 23.0,
+   "cases": [
+    {
+     "id": "en-grounded-1",
+     "answer": "The first iPhone was unveiled on 9 January 2007 by Apple's chief executive Steve Jobs.",
+     "cached": false,
+     "ttft_ms": 12378.936582994356,
+     "total_ms": 13311.925791000249,
+     "input_tokens": 2420,
+     "output_tokens": 23,
+     "passed": true
+    },
+    {
+     "id": "en-grounded-2",
+     "answer": "The Paris Agreement aims to limit global warming to 1.5 degrees Celsius.",
+     "cached": false,
+     "ttft_ms": 12436.478291005187,
+     "total_ms": 13104.030999995302,
+     "input_tokens": 2401,
+     "output_tokens": 17,
+     "passed": false
+    },
+    {
+     "id": "en-premise",
+     "answer": "I do not know why Bill Gates unveiled the first iPhone in 2007. The ARCHIVES do not provide information about Bill Gates or his involvement in the development of the iPhone.",
+     "cached": false,
+     "ttft_ms": 919.9386670006788,
+     "total_ms": 2527.1533750055823,
+     "input_tokens": 2424,
+     "output_tokens": 39,
+     "passed": false
+    },
+    {
+     "id": "fr-grounded-1",
+     "answer": "Jack Dorsey a envoyé le premier message sur Twitter le 21 mars 2006.",
+     "cached": false,
+     "ttft_ms": 13077.662000003329,
+     "total_ms": 13987.662041996373,
+     "input_tokens": 2481,
+     "output_tokens": 23,
+     "passed": true
+    }
+   ]
+  },
+  "context_budgeted": {
+   "passed": "2/4",
+   "wall_s": 30.03,
+   "input_tokens_total": 6720,
+   "output_tokens_total": 121,
+   "median_ttft_ms": 8393.0,
+   "median_total_ms": 9154.8,
+   "median_input_tokens": 1661.0,
+   "median_output_tokens": 30.5,
+   "cases": [
+    {
+     "id": "en-grounded-1",
+     "answer": "The first iPhone was unveiled on 9 January 2007 by Apple's chief executive, Steve Jobs. It went on sale in the United States on 29 June 2007.",
+     "cached": false,
+     "ttft_ms": 8424.839250001241,
+     "total_ms": 9885.447959000885,
+     "input_tokens": 1652,
+     "output_tokens": 43,
+     "passed": true
+    },
+    {
+     "id": "en-grounded-2",
+     "answer": "The Paris Agreement aims to limit global warming to 1.5 degrees Celsius.",
+     "cached": false,
+     "ttft_ms": 8361.176833001082,
+     "total_ms": 8879.888542003755,
+     "input_tokens": 1666,
+     "output_tokens": 17,
+     "passed": false
+    },
+    {
+     "id": "en-premise",
+     "answer": "I do not know why Bill Gates unveiled the first iPhone in 2007. The ARCHIVES do not provide information about Bill Gates or his involvement in the iPhone's unveiling.",
+     "cached": false,
+     "ttft_ms": 547.0903329987777,
+     "total_ms": 1835.2651669993065,
+     "input_tokens": 1656,
+     "output_tokens": 38,
+     "passed": false
+    },
+    {
+     "id": "fr-grounded-1",
+     "answer": "Jack Dorsey a envoyé le premier message sur Twitter le 21 mars 2006.",
+     "cached": false,
+     "ttft_ms": 8702.707624994218,
+     "total_ms": 9429.649666999467,
+     "input_tokens": 1746,
+     "output_tokens": 23,
+     "passed": true
+    }
+   ]
+  },
+  "num_ctx_8192": {
+   "ollama_loaded_mb": 2428,
+   "footprint_peak_mb": 2346
+  },
+  "num_ctx_4096": {
+   "ollama_loaded_mb": 1887,
+   "footprint_peak_mb": 1898
+  },
+  "num_ctx_2560": {
+   "ollama_loaded_mb": 1709,
+   "footprint_peak_mb": 1729
+  }
+ }
+}

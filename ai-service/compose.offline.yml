@@ -1,0 +1,5 @@
+# Proves offline operation: no container has a route to the internet.
+#   docker compose -f docker-compose.yml -f compose.offline.yml up -d
+networks:
+  museum-backend:
+    internal: true

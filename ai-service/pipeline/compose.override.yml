@@ -1,0 +1,5 @@
+# Added on top of the retrieval repo's docker-compose.yml for local runs.
+services:
+  weaviate:
+    environment:
+      DISABLE_TELEMETRY: 'true'  # no usage reports sent out

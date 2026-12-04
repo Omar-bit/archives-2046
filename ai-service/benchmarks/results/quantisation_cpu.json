@@ -1,0 +1,155 @@
+{
+ "environment": {
+  "date": "2026-12-03T19:31:02",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "cpu": "Apple M1 Max",
+  "logical_cpus": 10,
+  "ram_gb": 64,
+  "python": "3.12.11",
+  "ollama": "0.40.19"
+ },
+ "cpu_only": true,
+ "threads": 4,
+ "models": [
+  {
+   "model": "museum-quant-test:q8",
+   "load_ms": 1627,
+   "perf": {
+    "ttft_ms": 603.7,
+    "total_ms": 1342.7,
+    "tokens_per_second": 77.7,
+    "input_tokens": 341.0,
+    "output_tokens": 59.0,
+    "cpu_percent_mean": 392.5,
+    "cpu_percent_peak": 402.0,
+    "rss_peak_mb": 1532.0,
+    "gpu_percent_mean": 2.4,
+    "gpu_percent_peak": 22.0,
+    "samples": [
+     {
+      "language": "en",
+      "ttft_ms": 581.9089999931748,
+      "total_ms": 1369.4508749977103,
+      "tokens_per_second": 77.40065752493,
+      "input_tokens": 310,
+      "output_tokens": 61
+     },
+     {
+      "language": "fr",
+      "ttft_ms": 697.4788750012522,
+      "total_ms": 1159.828165997169,
+      "tokens_per_second": 76.156987838817,
+      "input_tokens": 341,
+      "output_tokens": 35
+     },
+     {
+      "language": "ar",
+      "ttft_ms": 610.7671669960837,
+      "total_ms": 1363.7847499994677,
+      "tokens_per_second": 77.94726537212553,
+      "input_tokens": 353,
+      "output_tokens": 59
+     },
+     {
+      "language": "en",
+      "ttft_ms": 542.9477079960634,
+      "total_ms": 1321.5698750063893,
+      "tokens_per_second": 78.43691935784594,
+      "input_tokens": 310,
+      "output_tokens": 61
+     },
+     {
+      "language": "fr",
+      "ttft_ms": 596.639208997658,
+      "total_ms": 1040.461790995323,
+      "tokens_per_second": 79.62834040888015,
+      "input_tokens": 341,
+      "output_tokens": 35
+     },
+     {
+      "language": "ar",
+      "ttft_ms": 612.0533339999383,
+      "total_ms": 1371.2588330017752,
+      "tokens_per_second": 77.46899598868164,
+      "input_tokens": 353,
+      "output_tokens": 59
+     }
+    ]
+   },
+   "disk_mb": 812,
+   "ollama_loaded_mb": 1184,
+   "ollama_vram_mb": 0,
+   "footprint_peak_mb": 1458
+  },
+  {
+   "model": "museum-quant-test:q4",
+   "load_ms": 1305,
+   "perf": {
+    "ttft_ms": 783.7,
+    "total_ms": 1195.3,
+    "tokens_per_second": 91.1,
+    "input_tokens": 341.0,
+    "output_tokens": 35.0,
+    "cpu_percent_mean": 389.5,
+    "cpu_percent_peak": 402.2,
+    "rss_peak_mb": 1187.0,
+    "gpu_percent_mean": 1.9,
+    "gpu_percent_peak": 22.0,
+    "samples": [
+     {
+      "language": "en",
+      "ttft_ms": 728.691666998202,
+      "total_ms": 1491.9477500006906,
+      "tokens_per_second": 79.92641528717168,
+      "input_tokens": 310,
+      "output_tokens": 61
+     },
+     {
+      "language": "fr",
+      "ttft_ms": 845.6212500022957,
+      "total_ms": 1229.396499998984,
+      "tokens_per_second": 91.61392322229726,
+      "input_tokens": 341,
+      "output_tokens": 35
+     },
+     {
+      "language": "ar",
+      "ttft_ms": 809.3142500001704,
+      "total_ms": 878.8271250014077,
+      "tokens_per_second": 104.30014602020442,
+      "input_tokens": 353,
+      "output_tokens": 7
+     },
+     {
+      "language": "en",
+      "ttft_ms": 699.5960829954129,
+      "total_ms": 1394.4301250012359,
+      "tokens_per_second": 90.5847895197712,
+      "input_tokens": 310,
+      "output_tokens": 63
+     },
+     {
+      "language": "fr",
+      "ttft_ms": 773.2879999966826,
+      "total_ms": 1161.2568749987986,
+      "tokens_per_second": 90.32654335803119,
+      "input_tokens": 341,
+      "output_tokens": 35
+     },
+     {
+      "language": "ar",
+      "ttft_ms": 794.1015000033076,
+      "total_ms": 861.6633749988978,
+      "tokens_per_second": 107.70887994628221,
+      "input_tokens": 353,
+      "output_tokens": 7
+     }
+    ]
+   },
+   "disk_mb": 529,
+   "ollama_loaded_mb": 839,
+   "ollama_vram_mb": 0,
+   "footprint_peak_mb": 1130
+  }
+ ]
+}

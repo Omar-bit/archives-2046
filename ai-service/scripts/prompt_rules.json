@@ -1,0 +1,7 @@
+{
+  "_note": "Lines added to the module's French rules. The other global_rules of npcs.json are covered by the template in src/museum_llm/prompts.py.",
+  "source_rules_digest": "22012b01229e",
+  "rules": [
+    "Personnes réelles : uniquement des faits de tes sources, aucune citation inventée."
+  ]
+}
