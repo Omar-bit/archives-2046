@@ -94,7 +94,9 @@ function AtriumFloor() {
   const high = useStore((s) => s.settings.quality !== "low");
   const tiles = useMemo(() => surface("tiles", [7.5, 5.5]), []);
   return (
-    <mesh rotation-x={-Math.PI / 2} position={[0, 0, AD / 2]} receiveShadow material={high ? undefined : floor}>
+    // keyed: a fresh mesh on each quality switch (swapping the material prop to undefined left the
+    // floor without any material and crashed every frame)
+    <mesh key={high ? "mirror" : "plain"} rotation-x={-Math.PI / 2} position={[0, 0, AD / 2]} receiveShadow {...(high ? {} : { material: floor })}>
       <planeGeometry args={[HW * 2, AD]} />
       {high && <MeshReflectorMaterial {...tiles} color="#8f99ad" blur={[400, 120]} resolution={512} mixBlur={1} mixStrength={2.2} mixContrast={1}
         roughness={0.4} metalness={0.4} depthScale={1.1} minDepthThreshold={0.4} maxDepthThreshold={1.4} mirror={0.6} />}
