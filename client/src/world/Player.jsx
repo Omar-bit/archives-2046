@@ -12,6 +12,8 @@ import { buildColliders, resolve, segmentClear } from "./colliders.js";
 import { dispatch, onEnterRoom, sendMove, localTick } from "../net/net.js";
 import { Body, MUZZLE, animateBody } from "./Body.jsx";
 import { openNpcChat } from "../ui/npcChatOpen.js";
+import { puff, sparkBurst } from "./Particles.jsx";
+import { combat } from "./combat.js";
 import { sfx, setListener } from "../audio/sfx.js";
 import { stepPhysics, setPhysicsColliders, rayBodies, impulse } from "./Physics.jsx";
 import { award, discover } from "../game/progress.js";
@@ -60,6 +62,7 @@ export default function Player() {
       if (e.code === "KeyE" || e.code === "Enter") input.interact = true;
       if (e.code === "KeyF") { input.fire = true; input.fireFromKeys = true; }
       if (e.code === "Space") input.jump = true;
+      if (e.code === "KeyC") input.dodge = true;
       if (e.code === "KeyV" && !useStore.getState().cinematic) { document.exitPointerLock?.(); useStore.setState((s) => ({ showTravel: !s.showTravel })); }
       if (e.code === "KeyJ" && !useStore.getState().encounter) useStore.setState((s) => ({ showJournal: !s.showJournal }));
       if (e.code === "KeyK") { document.exitPointerLock?.(); useStore.setState((s) => ({ showHowTo: !s.showHowTo })); }
@@ -176,6 +179,23 @@ export default function Player() {
     // knockback (drone hits, explosions)
     m.vx += camFx.kx || 0; m.vz += camFx.kz || 0; camFx.kx = camFx.kz = 0;
 
+    // dodge roll (C): a short burst in the move direction (or forward); drone bolts miss during it
+    m.dodgeCd = Math.max(0, (m.dodgeCd || 0) - dt);
+    if (input.dodge) {
+      input.dodge = false;
+      if (m.grounded && !m.swim && !blocked && playing && m.dodgeCd === 0) {
+        const mx = len > 0.1 ? (-sin * f + cos * s) : -sin, mz = len > 0.1 ? (-cos * f - sin * s) : -cos, ml = Math.hypot(mx, mz) || 1;
+        m.dodge = 0.42; m.dodgeX = mx / ml; m.dodgeZ = mz / ml; m.dodgeCd = 0.75;
+        combat.invulnUntil = performance.now() + 480;
+        sfx("whoosh", { vol: 0.5, pitch: 1.3 }); puff(p.x, m.y, p.z, 8, { spread: 1.6 });
+      }
+    }
+    if (m.dodge > 0) {
+      m.dodge = Math.max(0, m.dodge - dt);
+      const v = 4 + 9 * Math.sin((m.dodge / 0.42) * Math.PI);
+      m.vx = m.dodgeX * v; m.vz = m.dodgeZ * v;
+    }
+
     // only what is taller than our feet blocks us: we can jump onto desks and crates
     const blocking = list.filter((c) => c.h > m.y + 0.45);
     const ox = p.x, oz = p.z;
@@ -184,12 +204,22 @@ export default function Player() {
     if (dt > 0) { m.vx = (p.x - ox) / dt; m.vz = (p.z - oz) / dt; } // walls eat velocity
 
     // jump + gravity + landing on furniture
+    // forgiving jumps: a short "coyote" window after leaving a ledge, and a jump pressed just
+    // before landing still fires; releasing Space early makes a smaller hop
+    m.coyote = m.grounded ? 0.12 : Math.max(0, (m.coyote || 0) - dt);
+    m.buffer = Math.max(0, (m.buffer || 0) - dt);
     if (input.jump) {
       input.jump = false;
       if (m.swim && !blocked && playing) { // swimming: a strong stroke forward
         m.vx += -sin * 4; m.vz += -cos * 4; sfx("whoosh", { vol: 0.35, pitch: 1.6 });
-      } else if (m.grounded && !blocked && playing) { m.vy = JUMP; m.grounded = false; sfx("jump", { vol: 0.6 }); }
+      } else m.buffer = 0.14;
     }
+    if (m.buffer > 0 && (m.grounded || m.coyote > 0) && !m.swim && !blocked && playing) {
+      m.vy = JUMP; m.grounded = false; m.coyote = 0; m.buffer = 0; m.jumpKey = k.has("Space");
+      sfx("jump", { vol: 0.6 }); puff(p.x, m.y, p.z, 5, { spread: 0.9, size: 0.3 });
+    }
+    if (m.jumpKey && m.vy > 0 && !k.has("Space")) { m.vy *= 0.5; m.jumpKey = false; }
+    if (m.vy <= 0) m.jumpKey = false;
     let ground = place.terrain && state.escale ? place.terrain(p.x, p.z) : 0;
     for (const c of list) {
       if (c.h > 3 || c.h > m.y + 0.45) continue;
@@ -213,6 +243,7 @@ export default function Player() {
       if (!m.grounded && m.vy < -3) {
         m.land = Math.min(1, -m.vy / 12);
         sfx("land", { force: Math.min(1, -m.vy / 11), vol: 0.8 });
+        puff(p.x, ground, p.z, Math.round(4 + Math.min(10, -m.vy)), { spread: 1 + Math.min(2, -m.vy / 6), size: 0.4 });
         if (m.vy < -9) camFx.shake = Math.max(camFx.shake, 0.25);
       }
       m.y = ground; m.vy = 0; m.grounded = true;
@@ -231,12 +262,16 @@ export default function Player() {
     if (m.grounded && hspeed > 0.8 && Math.floor(walkT.current / Math.PI) !== Math.floor(prevPhase / Math.PI)) {
       step.current = !step.current;
       sfx("step", { vol: 0.35 + run * 0.25, pitch: step.current ? 1 : 0.85, wet: 0.15 });
+      if (run > 0.4 && !m.swim) puff(p.x - Math.cos(yaw.current) * (step.current ? 0.12 : -0.12), m.y, p.z + Math.sin(yaw.current) * (step.current ? 0.12 : -0.12), 2, { spread: 0.5, size: 0.22, up: 0.3, life: 0.6 });
     }
     m.recoil = Math.max(0, m.recoil - dt * 6);
     if (avatar.current) {
       avatar.current.position.set(p.x, m.y, p.z);
       avatar.current.rotation.y = yaw.current;
-      animateBody(avatar.current, { t: performance.now() / 1000, phase: walkT.current, move, run, air: !m.grounded && !m.swim, vy: m.vy, recoil: m.recoil, land: m.land, reduced, swim: m.swim });
+      const yawRate = (yaw.current - (m.lastYaw ?? yaw.current)) / Math.max(dt, 1e-4); m.lastYaw = yaw.current;
+      m.lean = (m.lean || 0) + (THREE.MathUtils.clamp(yawRate * hspeed * 0.035, -0.28, 0.28) - (m.lean || 0)) * Math.min(1, dt * 8);
+      animateBody(avatar.current, { t: performance.now() / 1000, phase: walkT.current, move, run, air: !m.grounded && !m.swim, vy: m.vy, recoil: m.recoil, land: m.land, reduced, swim: m.swim,
+        lean: reduced ? 0 : m.lean, roll: m.dodge > 0 ? 1 - m.dodge / 0.42 : 0, aim: pitch.current });
     }
 
     // physics props: the player shoves them, they tumble and settle
@@ -267,7 +302,7 @@ export default function Player() {
       yaw.current = Math.atan2(vx, vz); // the hero turns to face the character
       tmp.set(fx + vx * 1.45 - vz * 0.42, fy + 0.02, fz + vz * 1.45 + vx * 0.42);
       camera.position.lerp(tmp, camera.position.distanceTo(tmp) > 6 ? 1 : Math.min(1, dt * 4));
-      camTarget.set(fx + vz * 0.12, fy - 0.06, fz - vx * 0.12);
+      camTarget.set(fx + vz * 0.12, fy - 0.2, fz - vx * 0.12); // face in the upper third, above the subtitles
       camera.lookAt(camTarget);
       if (Math.abs(camera.fov - 42) > 0.05) { camera.fov += (42 - camera.fov) * Math.min(1, dt * 5); camera.updateProjectionMatrix(); }
     } else {
@@ -281,7 +316,7 @@ export default function Player() {
       camTarget.copy(head).addScaledVector(dir, 12).addScaledVector(right, SHOULDER * 0.6);
       camera.lookAt(camTarget);
       // speed adds a touch of FOV, shots kick it
-      const fov = 70 + run * 6 + camFx.fovKick;
+      const fov = 70 + run * 6 + camFx.fovKick + (m.dodge > 0 && !reduced ? Math.sin((m.dodge / 0.42) * Math.PI) * 7 : 0);
       if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 8); camera.updateProjectionMatrix(); }
     }
     camFx.fovKick = Math.max(0, camFx.fovKick - dt * 20);
@@ -291,6 +326,7 @@ export default function Player() {
       camera.rotation.z += (Math.random() - 0.5) * sh * 0.3;
     }
     camFx.shake = Math.max(0, camFx.shake - dt * 1.8);
+    if (avatar.current) avatar.current.visible = !state.npcChat; // the close-up films the character, not our back
     if (avatar.current) {
       // fade the avatar when the camera is squeezed against it
       const near = !cine.active && camera.position.distanceTo(head) < 1.1;
@@ -347,6 +383,7 @@ export default function Player() {
         } else if (shot) {
           beamFx.to = shot.t.pos.toArray();
           beamFx.hit = true;
+          sparkBurst(shot.t.pos.x, shot.t.pos.y, shot.t.pos.z, 10, 5);
           shot.t.hit();
           award(40, "Tir");
           sfx("hit", { x: shot.t.pos.x, z: shot.t.pos.z, vol: 0.8 });

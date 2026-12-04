@@ -98,7 +98,7 @@ export default function HUD() {
           <ul>
             <li><kbd>Z Q S D</kbd> / <kbd>W A S D</kbd> / flèches : se déplacer</li>
             <li>Souris (clic pour verrouiller) ou <kbd>←</kbd><kbd>→</kbd> <kbd>PgUp</kbd><kbd>PgDn</kbd> : viser</li>
-            <li><kbd>F</kbd> / clic gauche : chrono-rayon (visée assistée au clavier) · <kbd>Espace</kbd> : sauter</li>
+            <li><kbd>F</kbd> / clic gauche : chrono-rayon (visée assistée au clavier) · <kbd>Espace</kbd> : sauter (maintenir = plus haut) · <kbd>C</kbd> : roulade d'esquive (les tirs ratent)</li>
             <li>Le rayon pousse les objets : caisses, bidons et débris réagissent aux tirs et aux explosions</li>
             <li><kbd>J</kbd> : carnet d'époque (cultures, personnalités, innovations, mentalités découvertes)</li>
             <li><kbd>Maj</kbd> : courir · <kbd>E</kbd> / <kbd>Entrée</kbd> : interagir, lire une plaque</li>
@@ -361,7 +361,7 @@ function KeyLegend() {
   const hidden = useStore((s) => !!s.cinematic || s.showHowTo);
   if (hidden) return null;
   return <div className="key-legend" aria-hidden>
-    <span><kbd>ZQSD</kbd> bouger</span><span><kbd>Espace</kbd> sauter</span><span><kbd>E</kbd> parler / utiliser</span>
+    <span><kbd>ZQSD</kbd> bouger</span><span><kbd>Espace</kbd> sauter</span><span><kbd>C</kbd> esquiver</span><span><kbd>E</kbd> parler / utiliser</span>
     <span><kbd>F</kbd> rayon</span><span><kbd>V</kbd> voyager</span><span><kbd>P</kbd> photo</span><span><kbd>H</kbd> aide</span>
   </div>;
 }

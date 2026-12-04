@@ -53,7 +53,7 @@ function EncounterBody({ encounter: e }) {
         <blockquote className="encounter-line">« {line} »</blockquote>
         <div className="dialogue-choices">
           <button onClick={() => setQuestion(!question)}><span>?</span>{question ? "Revenons à la mission." : npc.question}</button>
-          <button className="ask-ai" onClick={() => openNpcChat({ name: npc.name, role: npc.role, year: def.year, hello: line, fallback: npc.answer, color: def.color, focus: ((q) => [q[0], 1.6, q[1]])(expeditionPoint(e.era, npc.pos)) })}><span>...</span>Parler librement avec {npc.name.replace(/^Dr /, "")} (IA)</button>
+          <button className="ask-ai" onClick={() => openNpcChat({ name: npc.name, role: npc.role, year: def.year, hello: line, fallback: npc.answer, color: def.color, focus: ((q) => [q[0], 1.68, q[1]])(expeditionPoint(e.era, npc.pos)) })}><span>...</span>Parler librement avec {npc.name.replace(/^Dr /, "")} (IA)</button>
           {e.npc === 0 && !progress.started && <>
             <button onClick={() => { send({ kind: "accept", approach: "listen" }); setQuestion(false); }}><span>01</span>Expliquez-moi. Je veux vous aider.</button>
             <button onClick={() => { send({ kind: "accept", approach: "direct" }); setQuestion(false); }}><span>02</span>Allons-y. Dites-moi où commencer.</button>

@@ -23,6 +23,7 @@ import Finale from "./Finale.jsx";
 import EraActivities from "./EraActivities.jsx";
 import { EXPEDITIONS } from "@shared/expeditions.js";
 import Sentinels from "./Sentinels.jsx";
+import Particles from "./Particles.jsx";
 
 function AlertLight() {
   const alert = useStore((s) => s.alert);
@@ -59,6 +60,7 @@ export default function Scene() {
         <Echoes />
         <Beam />
         <Sentinels />
+        <Particles />
         <RemotePlayers />
       </Suspense>
       <Player />

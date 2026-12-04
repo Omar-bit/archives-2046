@@ -13,9 +13,11 @@ import { useStore } from "../state/store.js";
 import { playerPos } from "./targets.js";
 import { PhysBody } from "./Physics.jsx";
 import { lipLevel } from "./lipsync.js";
+import { makeRig, animateRig } from "./charAnim.js";
 import { npcIdOf } from "../ui/npcChatOpen.js";
 
 const FONT = "/fonts/inter-400.woff";
+const wp = new THREE.Vector3(), wq = new THREE.Quaternion(), fwd = new THREE.Vector3();
 const TITLE = "/fonts/orbitron-700.woff";
 export const BUILDING_SLOTS = [[-27, -19, 0], [-27, 5, 0], [27, -19, Math.PI], [27, 5, Math.PI], [-13, -34, 0], [13, -34, 0]];
 
@@ -26,9 +28,9 @@ export class ModelBoundary extends Component {
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
-export function Model({ name, height = 1.8, character = false, talking = false, speakerId = null }) {
+export function Model({ name, height = 1.8, character = false, talking = false, speakerId = null, walk = 0 }) {
   const { scene } = useGLTF(`/models/${name}.glb`);
-  const { object, scale, offset, bones, mouth } = useMemo(() => {
+  const { object, scale, offset, bones, mouth, rig } = useMemo(() => {
     const object = clone(scene);
     object.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(object), size = box.getSize(new THREE.Vector3());
@@ -72,9 +74,12 @@ export function Model({ name, height = 1.8, character = false, talking = false, 
       headBone.attach(mouth);
       mouth.userData.w = w;
     }
-    return { object, scale, offset: [-center.x * scale, -box.min.y * scale, -center.z * scale], bones, mouth };
+    const rig = character ? makeRig(object) : null;
+    return { object, scale, offset: [-center.x * scale, -box.min.y * scale, -center.z * scale], bones, mouth, rig };
   }, [scene, height, character, speakerId]);
-  const mouthOpen = useRef(0);
+  const mouthOpen = useRef(0), animState = useRef({}), walkRef = useRef(walk);
+  walkRef.current = walk;
+  const seed = useMemo(() => Math.random() * 10, []);
   const reduced = useStore((s) => s.settings.reducedMotion);
   useFrame(({ clock }, dt) => {
     if (!character) return;
@@ -90,6 +95,17 @@ export function Model({ name, height = 1.8, character = false, talking = false, 
       speaking = o;
     }
     talking = talking || speaking > 0.02;
+    if (rig) {
+      // where is the player relative to this character? (head tracking)
+      object.getWorldPosition(wp); object.getWorldQuaternion(wq);
+      const dx = playerPos.x - wp.x, dz = playerPos.z - wp.z, d = Math.hypot(dx, dz);
+      fwd.set(0, 0, 1).applyQuaternion(wq);
+      const rel = Math.atan2(dx, dz) - Math.atan2(fwd.x, fwd.z);
+      const near = d < 7;
+      animateRig(rig, animState.current, { t, dt, walk: typeof walkRef.current === "function" ? walkRef.current() : walkRef.current, talk: speaking, talking,
+        lookYaw: near ? Math.atan2(Math.sin(rel), Math.cos(rel)) : 0, lookPitch: near ? Math.atan2((playerPos.y || 0) + 1.6 - 1.65, d) : 0, seed, reduced });
+      return;
+    }
     for (const [name, b] of Object.entries(bones)) {
       b.node.rotation.copy(b.rotation);
       if (/UpperArm/.test(name)) b.node.rotateZ(Math.sin(t * 1.8) * (talking ? 0.18 : 0.02));
@@ -336,16 +352,24 @@ function Discovery({ d, era, seen }) {
 
 const CROWD_MODELS = ["scientist", "engineer", "astronomer", "archivist"];
 function Passerby({ era, index, line, color }) {
-  const g = useRef(), said = useRef(false);
+  const g = useRef(), said = useRef(false), clockT = useRef(0), pace = useRef(0), yawR = useRef(0);
   const reduced = useStore((s) => s.settings.reducedMotion);
-  const side = index % 2 ? -1 : 1, x = side * (9.6 + (index % 3) * 0.6), speed = 0.9 + (index % 3) * 0.25, phase = index * 1.7;
-  useFrame(({ clock }) => {
+  const side = index % 2 ? -1 : 1, x = side * (9.6 + (index % 3) * 0.6), speed = 0.5 + (index % 3) * 0.12, phase = index * 1.7;
+  useFrame((_, dt) => {
     if (!g.current) return;
-    const t = reduced ? phase : clock.elapsedTime * speed / 26 + phase;
+    const [ox, oz] = expeditionOrigin(era), cur = g.current.position;
+    const d = Math.hypot(playerPos.x - ox - cur.x, playerPos.z - oz - cur.z);
+    // walk the pavement; slow down and stop to face the player when they come close
+    const want = reduced || d < 3 ? 0 : 1;
+    pace.current += (want - pace.current) * Math.min(1, dt * 3);
+    clockT.current += dt * pace.current;
+    const t = reduced ? phase : clockT.current * speed / 26 + phase;
     const u = (t % 2 + 2) % 2, z = -26 + (u < 1 ? u : 2 - u) * 52, dir = u < 1 ? 1 : -1;
-    g.current.position.set(x, Math.abs(Math.sin(clock.elapsedTime * speed * 5)) * (reduced ? 0 : 0.04), z);
-    const [ox, oz] = expeditionOrigin(era), dx = playerPos.x - ox - x, dz = playerPos.z - oz - z, d = Math.hypot(dx, dz);
-    g.current.rotation.y = d < 3 ? Math.atan2(dx, dz) : dir > 0 ? 0 : Math.PI;
+    g.current.position.set(x, 0, z);
+    const dx = playerPos.x - ox - x, dz = playerPos.z - oz - z;
+    const wantYaw = d < 3 ? Math.atan2(dx, dz) : dir > 0 ? 0 : Math.PI;
+    yawR.current += Math.atan2(Math.sin(wantYaw - yawR.current), Math.cos(wantYaw - yawR.current)) * Math.min(1, dt * 5);
+    g.current.rotation.y = yawR.current;
     if (d < 2.6 && !said.current && !useStore.getState().cinematic) {
       said.current = true;
       useStore.getState().say(line, `Passant·e, ${EXPEDITIONS[era].year}`, null, { append: true, mood: "warm", source: "script" });
@@ -354,7 +378,7 @@ function Passerby({ era, index, line, color }) {
   });
   return <group ref={g}>
     <ModelBoundary fallback={<FallbackPerson color={color} />}><Suspense fallback={<FallbackPerson color={color} />}>
-      <Model name={CROWD_MODELS[(index + era) % 4]} character height={1.7 + (index % 3) * 0.08} />
+      <Model name={CROWD_MODELS[(index + era) % 4]} character height={1.7 + (index % 3) * 0.08} walk={() => pace.current * speed * 2} />
     </Suspense></ModelBoundary>
   </group>;
 }

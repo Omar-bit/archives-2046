@@ -91,7 +91,7 @@ export default function Tunisia() {
       const ts = [];
       const add = (lx, lz, t) => { const [x, z] = W(lx, lz); ts.push({ x, z, ...t }); };
       add(0, -40.5, { type: "tn", id: "tn-exit", label: "Revenir aux Archives", act: () => { sfx("portal"); useStore.setState({ escale: false, tnObjective: null }); } });
-      const chat = (k) => { const p = TN_PEOPLE[k]; return { id: k, name: p.name, role: `${p.role}  |  Sidi Bou Saïd`, year: "Aujourd'hui", focus: [W(...p.pos)[0], terrainLocal(...p.pos) + 1.55, W(...p.pos)[1]], hello: p.hello, fallback: "Pardon, avec le bruit des vagues je n'ai pas bien entendu. Tu peux répéter ?", color: "#38bdf8" }; };
+      const chat = (k) => { const p = TN_PEOPLE[k]; return { id: k, name: p.name, role: `${p.role}  |  Sidi Bou Saïd`, year: "Aujourd'hui", focus: [W(...p.pos)[0], terrainLocal(...p.pos) + 1.62, W(...p.pos)[1]], hello: p.hello, fallback: "Pardon, avec le bruit des vagues je n'ai pas bien entendu. Tu peux répéter ?", color: "#38bdf8" }; };
       add(...TN_PEOPLE.amine.pos, { type: "tn", id: "tn-amine", label: "Parler à Amine, maître-nageur  (T : discuter librement)", act: talkAmine, chat: chat("amine") });
       add(...TN_PEOPLE.sana.pos, { type: "tn", id: "tn-sana", label: "Parler à Coach Sana : le défi Mellouli  (T : discuter)", act: talkSana, chat: chat("sana") });
       add(...TN_PEOPLE.hedi.pos, { type: "tn", id: "tn-hedi", label: "Parler à Am Hédi, le cafetier  (T : discuter)", act: talkHedi, chat: chat("hedi") });

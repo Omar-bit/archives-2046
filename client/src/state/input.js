@@ -9,7 +9,8 @@ export const input = {
   interact: false, // one-shot
   fire: false,     // one-shot: chrono-beam
   fireFromKeys: false,
-  jump: false,     // one-shot // keyboard/touch fire → wider aim assist
+  jump: false,
+  dodge: false,     // one-shot: dodge roll (C)     // one-shot // keyboard/touch fire → wider aim assist
   fireHeld: false, // mouse button held: automatic fire
   respawnAt: null, // optional [x, z] for the next respawn (shield broken)
   respawn: false   // one-shot: back to the entrance (game restart)

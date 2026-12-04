@@ -217,4 +217,14 @@ export function animateBody(root, s) {
     }
     p.head.rotation.x = -0.9;
   }
+  // banking into turns, and the dodge: a low forward dive that springs back up
+  if (!s.swim) {
+    p.rig.rotation.z = THREE.MathUtils.lerp(p.rig.rotation.z, -(s.lean || 0), 0.3);
+    if (s.roll > 0) {
+      const k = Math.sin(s.roll * Math.PI);
+      p.rig.rotation.x = -k * 0.75;
+      p.rig.position.y -= k * 0.35;
+      p.armL.rotation.x = -1.4 * k; p.thighL.rotation.x = -1.1 * k; p.thighR.rotation.x = 0.3 * k; p.shinL.rotation.x = p.shinR.rotation.x = 1.3 * k;
+    }
+  }
 }

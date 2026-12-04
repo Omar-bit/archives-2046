@@ -27,7 +27,9 @@ export default function Effects() {
     cur.current += (target - cur.current) * Math.min(1, dt * 1.5);
     if (sat.current) sat.current.saturation = cur.current;
     if (noise.current) noise.current.blendMode.opacity.value = settings.reducedMotion || expedition != null ? 0 : (lit ? 0.04 : 0.22) + alert * 0.2;
-    const g = settings.reducedMotion ? 0 : alert * (0.004 + Math.max(0, Math.sin(clock.elapsedTime * 17)) * 0.008);
+    // a hit splits the colours for a moment (the shield flickers)
+    const hurt = Math.max(0, 1 - (performance.now() - (useStore.getState().hurtAt || 0)) / 350);
+    const g = settings.reducedMotion ? 0 : alert * (0.004 + Math.max(0, Math.sin(clock.elapsedTime * 17)) * 0.008) + hurt * 0.006;
     offset.set(g, g * 0.6);
   });
   return (

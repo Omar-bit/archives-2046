@@ -16,6 +16,7 @@ import { input } from "../state/input.js";
 import { roomCenterZ, LAYOUT } from "@shared/game.js";
 import { expeditionOrigin } from "@shared/expeditions.js";
 import { combat } from "./combat.js";
+import { debris } from "./Particles.jsx";
 
 const POOL = 4, BOLTS = 14, BOLT_SPEED = 11;
 const drones = Array.from({ length: POOL }, (_, i) => ({ i, alive: false, hp: 3, pos: new THREE.Vector3(), vel: new THREE.Vector3(), t: 0, fireIn: 2, flash: 0, die: 0, home: new THREE.Vector3() }));
@@ -54,7 +55,7 @@ function spawn(d, z) {
 
 function hurtPlayer(dmg) {
   const s = useStore.getState();
-  if (s.hp <= 0) return;
+  if (s.hp <= 0 || performance.now() < (combat.invulnUntil || 0)) return; // dodging: the bolt misses
   const hp = Math.max(0, s.hp - dmg);
   combat.lastHurt = performance.now(); camFx.shake = Math.max(camFx.shake, 0.6);
   sfx("hurt", { vol: 0.6 });
@@ -82,6 +83,7 @@ export default function Sentinels() {
         d.hp--; d.flash = 1; combat.hitAt = performance.now();
         if (d.hp > 0) { sfx("glitch", { vol: 0.35, x: d.pos.x, z: d.pos.z }); return; }
         d.die = 0.001; combat.killAt = performance.now(); combat.kills++; combat.killStreak++;
+        debris(d.pos.x, d.pos.y, d.pos.z, 10, playerPos.y || 0);
         sfx("explode", { x: d.pos.x, z: d.pos.z, vol: 0.8 }); camFx.shake = Math.max(camFx.shake, 0.35);
         award(d.train ? 50 : 250, d.train ? "Entraînement" : combat.killStreak >= 3 ? `Série x${combat.killStreak}` : "Drone abattu");
         if (d.train) { combat.killStreak = 0; return; }
