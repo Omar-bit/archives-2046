@@ -7,7 +7,7 @@ import { DESTINATIONS, travelTo } from "../world/travel.js";
 import { leave } from "../net/net.js";
 import AccordionGallery from "./bits/AccordionGallery.jsx";
 
-export const WORLDS = DESTINATIONS.filter((d) => d.id && d.kind !== "museum");
+export const WORLDS = DESTINATIONS.filter((d) => d.id && d.kind !== "museum" && !d.hidden);
 const YEARS = [...new Set(WORLDS.map((w) => w.year))].sort((a, b) => a - b);
 
 // ── routes ──

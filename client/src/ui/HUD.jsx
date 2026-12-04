@@ -350,7 +350,7 @@ function TravelMenu() {
       <div style={{ fontSize: 12, letterSpacing: 2, color: "#67e8f9", fontWeight: 700 }}>VOYAGER</div>
       <h2 style={{ margin: "6px 0 14px" }}>Où voulez-vous aller ?</h2>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 10 }}>
-        {DESTINATIONS.map((d, i) => d.section ? <div key={d.section} style={{ gridColumn: "1 / -1", fontSize: 11, letterSpacing: 2, color: "#fde68a", fontWeight: 700, marginTop: 6 }}>{d.section}</div> : <button key={d.id} autoFocus={i === 2} disabled={d.id === here} onClick={() => travelTo(d.id)}
+        {DESTINATIONS.filter((d) => !d.hidden && !(d.section && /SAUVER/.test(d.section))).map((d, i) => d.section ? <div key={d.section} style={{ gridColumn: "1 / -1", fontSize: 11, letterSpacing: 2, color: "#fde68a", fontWeight: 700, marginTop: 6 }}>{d.section}</div> : <button key={d.id} autoFocus={i === 2} disabled={d.id === here} onClick={() => travelTo(d.id)}
           style={{ textAlign: "left", padding: "12px 14px", lineHeight: 1.35, opacity: d.id === here ? 0.5 : 1 }}>
           <strong>{d.label}</strong>{d.id === here ? "  (vous êtes ici)" : ""}<br />
           <span style={{ fontSize: 13, opacity: 0.8 }}>{d.sub}{d.kind === "era" && !unlocked(d.era) ? " | visite libre" : ""}</span>

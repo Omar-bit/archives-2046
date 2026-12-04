@@ -6,7 +6,7 @@
 import { unlockLetter } from "../game/letters.js";
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Billboard, Text } from "@react-three/drei";
+import { Billboard, Text, MeshReflectorMaterial, Sparkles } from "@react-three/drei";
 import * as THREE from "three";
 import { useStore } from "../state/store.js";
 import { sfx, audioOut } from "../audio/sfx.js";
@@ -143,9 +143,13 @@ export default function Concert() {
 
   return <group>
     <color attach="background" args={["#05030a"]} />
-    <hemisphereLight args={["#6d28d9", "#0f0a1a", 0.5]} />
+    <hemisphereLight args={["#6d28d9", "#0f0a1a", 0.7]} />
+    <fog attach="fog" args={["#0a0614", 25, 70]} />
     <Arena />
     <Stage />
+    <LedScreen />
+    <StageRig />
+    <Lasers />
     <Crowd />
     <Lights />
     <Facts />
@@ -165,11 +169,98 @@ function openFact(f) {
   } else sfx("click");
 }
 
+// glossy black arena floor (real reflections in high quality), tiered stands, roof trusses
 function Arena() {
+  const high = useStore((st) => st.settings.quality !== "low");
+  const seats = useRef();
+  useEffect(() => {
+    const m = seats.current; if (!m) return;
+    const d = new THREE.Object3D(); let i = 0;
+    for (const side of [-1, 1]) for (let row = 0; row < 8; row++) for (let k = 0; k < 26; k++) {
+      d.position.set(OX + side * (19 + row * 0.9), 0.4 + row * 0.55, OZ - 6 + k * 1.5); d.rotation.set(0, 0, 0); d.updateMatrix(); m.setMatrixAt(i++, d.matrix);
+    }
+    m.count = i; m.instanceMatrix.needsUpdate = true;
+  }, []);
   return <>
-    <mesh rotation-x={-Math.PI / 2} position={[OX, 0, OZ + 6]} receiveShadow><planeGeometry args={[46, 54]} /><meshStandardMaterial color="#111018" roughness={0.6} metalness={0.3} /></mesh>
-    {[-1, 1].map((s) => <mesh key={s} position={[OX + s * 23, 6, OZ + 6]}><boxGeometry args={[1, 12, 54]} /><meshStandardMaterial color="#1c1530" /></mesh>)}
-    <mesh position={[OX, 6, OZ + 33]}><boxGeometry args={[46, 12, 1]} /><meshStandardMaterial color="#1c1530" /></mesh>
+    <mesh key={high ? "mirror" : "plain"} rotation-x={-Math.PI / 2} position={[OX, 0, OZ + 6]} receiveShadow>
+      <planeGeometry args={[46, 54]} />
+      {high ? <MeshReflectorMaterial color="#0d0b14" blur={[300, 80]} resolution={512} mixBlur={1} mixStrength={3} roughness={0.35} metalness={0.6} mirror={0.7} depthScale={0.6} minDepthThreshold={0.4} maxDepthThreshold={1.2} />
+        : <meshStandardMaterial color="#111018" roughness={0.35} metalness={0.5} />}
+    </mesh>
+    {[-1, 1].map((s) => <mesh key={s} position={[OX + s * 23, 6, OZ + 6]}><boxGeometry args={[1, 12, 54]} /><meshStandardMaterial color="#120d22" roughness={0.9} /></mesh>)}
+    <mesh position={[OX, 6, OZ + 33]}><boxGeometry args={[46, 12, 1]} /><meshStandardMaterial color="#120d22" roughness={0.9} /></mesh>
+    {/* stands: stepped concrete + seats */}
+    {[-1, 1].map((s) => Array.from({ length: 8 }, (_, r) => <mesh key={`${s}${r}`} position={[OX + s * (19 + r * 0.9), r * 0.55 + 0.1, OZ + 13]} receiveShadow><boxGeometry args={[0.9, 0.2 + r * 1.1, 40]} /><meshStandardMaterial color="#1f1a2e" roughness={0.95} /></mesh>))}
+    <instancedMesh ref={seats} args={[null, null, 2 * 8 * 26]} frustumCulled={false}><boxGeometry args={[0.5, 0.35, 0.5]} /><meshStandardMaterial color="#7c1d3f" roughness={0.8} /></instancedMesh>
+    {/* LED ribbons along the stands */}
+    {[-1, 1].map((s) => <mesh key={`rb${s}`} position={[OX + s * 18.4, 0.55, OZ + 13]}><boxGeometry args={[0.05, 0.12, 40]} /><meshBasicMaterial color={s > 0 ? "#22d3ee" : "#f472b6"} toneMapped={false} /></mesh>)}
+    {/* roof trusses */}
+    {[-8, 2, 12, 22].map((z) => <mesh key={z} position={[OX, 12.5, OZ + z]}><boxGeometry args={[46, 0.5, 0.5]} /><meshStandardMaterial color="#3f3f46" metalness={0.8} roughness={0.4} /></mesh>)}
+  </>;
+}
+
+// the big screen: a live, beat-reactive equaliser drawn on a canvas
+function LedScreen() {
+  const { tex, draw } = useMemo(() => {
+    const c = document.createElement("canvas"); c.width = 512; c.height = 170;
+    const g = c.getContext("2d"), tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    const bars = Array.from({ length: 32 }, () => Math.random());
+    const draw = (t, pulse) => {
+      const grd = g.createLinearGradient(0, 0, 512, 170); grd.addColorStop(0, "#1e1b4b"); grd.addColorStop(1, "#4c1d95");
+      g.fillStyle = grd; g.fillRect(0, 0, 512, 170);
+      for (let i = 0; i < 32; i++) {
+        const h = (0.25 + 0.75 * Math.abs(Math.sin(t * 2.2 + i * 0.7 + bars[i] * 6))) * (0.45 + pulse * 0.55) * 120;
+        g.fillStyle = `hsl(${(i * 11 + t * 40) % 360},90%,60%)`; g.fillRect(8 + i * 15.6, 160 - h, 11, h);
+      }
+      g.fillStyle = "rgba(255,255,255,.9)"; g.font = "bold 30px sans-serif"; g.textAlign = "center"; g.fillText("HOMMAGE  ·  1958 - 2009", 256, 40);
+      tex.needsUpdate = true;
+    };
+    return { tex, draw };
+  }, []);
+  const reduced = useStore((st) => st.settings.reducedMotion);
+  useFrame(({ clock }) => draw(reduced ? 0 : clock.elapsedTime, Math.max(0, 1 - (co.beatPhase ?? 0) * 3)));
+  return <>
+    <mesh position={[OX, 6, OZ - 19.1]}><planeGeometry args={[24, 8]} /><meshBasicMaterial map={tex} toneMapped={false} /></mesh>
+    {/* side screens */}
+    {[-1, 1].map((sd) => <mesh key={sd} position={[OX + sd * 16.5, 6.5, OZ - 17]} rotation-y={-sd * 0.35}><planeGeometry args={[6, 3.6]} /><meshBasicMaterial map={tex} toneMapped={false} /></mesh>)}
+  </>;
+}
+
+// lasers fanning from the stage, sweeping on the beat
+function Lasers() {
+  const g = useRef();
+  const reduced = useStore((st) => st.settings.reducedMotion);
+  useFrame(({ clock }) => {
+    if (!g.current) return;
+    const t = clock.elapsedTime, pulse = Math.max(0, 1 - (co.beatPhase ?? 0) * 3);
+    g.current.children.forEach((l, i) => {
+      if (!reduced) l.rotation.y = Math.sin(t * 0.9 + i * 0.6) * 0.7;
+      l.children[0].material.opacity = 0.25 + pulse * 0.5;
+    });
+  });
+  const cols = ["#22c55e", "#ef4444", "#22d3ee", "#22c55e", "#ef4444", "#22d3ee", "#a855f7"];
+  return <group ref={g}>{cols.map((c, i) => <group key={i} position={[OX - 9 + i * 3, 2.2, OZ - 18]} rotation-x={-0.08}>
+    <mesh position={[0, 0, 22]} rotation-x={Math.PI / 2}><cylinderGeometry args={[0.025, 0.025, 44, 4]} /><meshBasicMaterial color={c} transparent opacity={0.4} toneMapped={false} depthWrite={false} blending={THREE.AdditiveBlending} /></mesh>
+  </group>)}</group>;
+}
+
+// stage furniture: truss frame, speaker stacks, footlights, haze
+function StageRig() {
+  const lights = useRef([]);
+  useFrame(() => { const p = Math.max(0, 1 - (co.beatPhase ?? 0) * 3); lights.current.forEach((l, i) => l && (l.intensity = 25 + p * 60 * (i % 2 ? 0.6 : 1))); });
+  const metal = <meshStandardMaterial color="#52525b" metalness={0.9} roughness={0.3} />;
+  return <>
+    {[-1, 1].map((s) => <mesh key={`tp${s}`} position={[OX + s * 13.5, 6, OZ - 17]}><boxGeometry args={[0.4, 12, 0.4]} />{metal}</mesh>)}
+    <mesh position={[OX, 11.8, OZ - 17]}><boxGeometry args={[27.4, 0.5, 0.5]} />{metal}</mesh>
+    {[-1, 1].map((s) => <group key={`sp${s}`} position={[OX + s * 11.8, 1.2, OZ - 14.5]}>
+      {[0, 1, 2].map((k) => <group key={k} position={[0, 0.8 + k * 1.3, 0]}>
+        <mesh castShadow><boxGeometry args={[1.6, 1.25, 1.1]} /><meshStandardMaterial color="#09090b" roughness={0.7} /></mesh>
+        <mesh position={[0, 0, 0.56]}><circleGeometry args={[0.45, 24]} /><meshStandardMaterial color="#27272a" metalness={0.6} /></mesh>
+      </group>)}
+    </group>)}
+    {Array.from({ length: 12 }, (_, i) => <mesh key={`fl${i}`} position={[OX - 13 + i * 2.36, 1.25, OZ - 13.05]}><boxGeometry args={[0.5, 0.12, 0.1]} /><meshBasicMaterial color={i % 2 ? "#fde68a" : "#f472b6"} toneMapped={false} /></mesh>)}
+    {["#f472b6", "#22d3ee", "#a78bfa"].map((c, i) => <pointLight key={c} ref={(el) => (lights.current[i] = el)} position={[OX - 8 + i * 8, 7, OZ - 12]} color={c} intensity={40} distance={30} decay={1.6} />)}
+    <Sparkles count={140} scale={[26, 8, 10]} position={[OX, 4, OZ - 12]} size={6} speed={0.25} opacity={0.35} color="#c4b5fd" />
   </>;
 }
 
@@ -184,8 +275,7 @@ function Stage() {
   return <>
     <mesh position={[OX, 0.6, OZ - 16]} receiveShadow><boxGeometry args={[28, 1.2, 6]} /><meshStandardMaterial color="#18181b" metalness={0.6} roughness={0.3} /></mesh>
     <mesh ref={screen} position={[OX, 6, OZ - 19.2]}><planeGeometry args={[24, 8]} /><meshStandardMaterial color="#1e1b4b" emissive="#7c3aed" emissiveIntensity={1} /></mesh>
-    <Text font={TITLE} position={[OX, 7.2, OZ - 19]} fontSize={1.4} color="#fef3c7" outlineWidth={0.05} outlineColor="#7c3aed">HOMMAGE</Text>
-    <Text font={TITLE} position={[OX, 5.2, OZ - 19]} fontSize={0.6} color="#fff">AU ROI DE LA POP  |  1958 - 2009</Text>
+    <Text font={TITLE} position={[OX, 10.9, OZ - 17]} fontSize={0.7} color="#fef3c7" outlineWidth={0.04} outlineColor="#7c3aed">HOMMAGE AU ROI DE LA POP</Text>
     {/* a single spotlight on an empty microphone stand: the artist is remembered, not imitated */}
     <group position={[OX, 1.2, OZ - 15]}>
       <mesh position={[0, 0.8, 0]}><cylinderGeometry args={[0.02, 0.02, 1.6, 6]} /><meshStandardMaterial color="#d4d4d8" metalness={1} /></mesh>
@@ -200,27 +290,34 @@ function Stage() {
 }
 
 function Crowd() {
-  const ref = useRef(), N = 700;
-  const data = useMemo(() => Array.from({ length: N }, (_, i) => ({ x: (Math.random() - 0.5) * 40, z: 2 + Math.random() * 26, ph: Math.random() })), []);
+  const body = useRef(), head = useRef(), glow = useRef(), N = 700;
+  const data = useMemo(() => Array.from({ length: N }, (_, i) => ({ x: (Math.random() - 0.5) * 34, z: 2 + Math.random() * 26, ph: Math.random(), h: 0.9 + Math.random() * 0.2, phone: Math.random() < 0.25 })), []);
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const reduced = useStore((s) => s.settings.reducedMotion);
   useEffect(() => {
-    const m = ref.current; if (!m) return;
+    const m = body.current; if (!m) return;
     const c = new THREE.Color(), cols = new Float32Array(N * 3);
-    for (let i = 0; i < N; i++) { c.setHSL(Math.random(), 0.5, 0.45); cols.set([c.r, c.g, c.b], i * 3); }
+    for (let i = 0; i < N; i++) { c.setHSL(Math.random(), 0.35 + Math.random() * 0.3, 0.25 + Math.random() * 0.25); cols.set([c.r, c.g, c.b], i * 3); }
     m.instanceColor = new THREE.InstancedBufferAttribute(cols, 3);
   }, []);
-  useFrame(() => {
-    const m = ref.current; if (!m) return;
-    const p = co.beatPhase ?? 0;
+  useFrame(({ clock }) => {
+    const p = co.beatPhase ?? 0, t = clock.elapsedTime;
     data.forEach((f, i) => {
-      if (Math.abs(f.x) < 3.5 && f.z < 10 && f.z > 2) { dummy.position.set(0, -10, 0); } // keep the dance floor clear
-      else dummy.position.set(OX + f.x, 0.85 + (reduced ? 0 : Math.max(0, Math.sin((p + f.ph * 0.2) * Math.PI)) * 0.35), OZ + f.z);
-      dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix);
+      const hidden = Math.abs(f.x) < 3.5 && f.z < 10 && f.z > 2; // keep the dance floor clear
+      const jump = reduced ? 0 : Math.max(0, Math.sin((p + f.ph * 0.2) * Math.PI)) * 0.35;
+      const y = hidden ? -10 : jump;
+      dummy.position.set(OX + f.x, y + 0.75 * f.h, OZ + f.z); dummy.scale.set(1, f.h, 1); dummy.rotation.set(0, 0, 0); dummy.updateMatrix(); body.current.setMatrixAt(i, dummy.matrix);
+      dummy.position.set(OX + f.x, y + 1.62 * f.h, OZ + f.z); dummy.scale.setScalar(1); dummy.updateMatrix(); head.current.setMatrixAt(i, dummy.matrix);
+      // a raised phone (or lighter) swaying above some heads
+      dummy.position.set(OX + f.x + (reduced ? 0 : Math.sin(t * 1.5 + f.ph * 6) * 0.25), f.phone && !hidden ? y + 2.25 * f.h : -10, OZ + f.z); dummy.updateMatrix(); glow.current.setMatrixAt(i, dummy.matrix);
     });
-    m.instanceMatrix.needsUpdate = true;
+    body.current.instanceMatrix.needsUpdate = head.current.instanceMatrix.needsUpdate = glow.current.instanceMatrix.needsUpdate = true;
   });
-  return <instancedMesh ref={ref} args={[null, null, N]}><capsuleGeometry args={[0.22, 1.1, 3, 6]} /><meshStandardMaterial roughness={0.8} /></instancedMesh>;
+  return <>
+    <instancedMesh ref={body} args={[null, null, N]} castShadow frustumCulled={false}><capsuleGeometry args={[0.22, 0.95, 3, 8]} /><meshStandardMaterial roughness={0.85} /></instancedMesh>
+    <instancedMesh ref={head} args={[null, null, N]} frustumCulled={false}><sphereGeometry args={[0.15, 10, 8]} /><meshStandardMaterial color="#8d5a3b" roughness={0.7} /></instancedMesh>
+    <instancedMesh ref={glow} args={[null, null, N]} frustumCulled={false}><boxGeometry args={[0.07, 0.13, 0.02]} /><meshBasicMaterial color="#e0f2fe" toneMapped={false} /></instancedMesh>
+  </>;
 }
 
 function Lights() {
