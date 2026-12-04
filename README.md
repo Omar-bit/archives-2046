@@ -133,3 +133,14 @@ Rendering uses Three.js, React Three Fiber, Drei and the existing postprocessing
 See `client/public/models/manifest.json` for source URLs and file hashes, and `UPSTREAM-LICENSES.md` for the upstream attribution record. Original packs: [Modular Men](https://quaternius.com/packs/ultimatemodularcharacters.html), [Modular Women](https://quaternius.com/packs/ultimatemodularwomen.html), [Buildings](https://quaternius.com/packs/buildings.html), [Nature](https://quaternius.com/packs/ultimatenature.html). GLB conversions: [quaternius-showcase](https://github.com/trebeljahr/quaternius-showcase).
 
 This is a stylized browser adventure foundation, not a photorealistic console production. The field operations are simplified educational reconstructions rather than scientific instrument simulations.
+
+## Service IA des PNJ (`ai-service/`)
+
+Le service qui fait parler les personnages (FastAPI, Groq ou modèle local) vit dans `ai-service/`, importé avec son historique depuis `museum-ai-service`. Le serveur du jeu l'appelle via `AI_SERVICE_URL` (par défaut `http://127.0.0.1:8000`) ; sans lui, les PNJ répondent avec leurs répliques écrites à l'avance.
+
+```bash
+cd ai-service
+cp .env.example .env   # puis renseigner la clé du fournisseur
+python -m venv .venv && .venv/Scripts/pip install -e ".[api]"
+.venv/Scripts/python -m uvicorn museum_llm.api:app --host 127.0.0.1 --port 8000
+```
