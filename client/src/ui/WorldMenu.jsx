@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useStore } from "../state/store.js";
 import { DESTINATIONS, travelTo } from "../world/travel.js";
 import { leave } from "../net/net.js";
+import AccordionGallery from "./bits/AccordionGallery.jsx";
 
 export const WORLDS = DESTINATIONS.filter((d) => d.id && d.kind !== "museum");
 const YEARS = [...new Set(WORLDS.map((w) => w.year))].sort((a, b) => a - b);
@@ -57,6 +58,8 @@ export default function WorldMenu() {
   useEffect(() => { const pop = () => setYear(readYear()); window.addEventListener("popstate", pop); return () => window.removeEventListener("popstate", pop); }, []);
   const pick = (y) => { setYear(y); go(y == null ? "/mondes" : `/mondes?annee=${y}`); };
   const shown = WORLDS.filter((w) => year == null || w.year <= year).sort((a, b) => a.year - b.year);
+  const [activeIdx, setActive] = useState(0);
+  const cur = shown[Math.min(activeIdx, shown.length - 1)];
   const seen = (w) => w.kind === "era" ? s.game.expeditions?.[w.era]?.completed : false;
   return (
     <main className="worlds">
@@ -73,21 +76,33 @@ export default function WorldMenu() {
         {YEARS.map((y) => <button key={y} aria-pressed={year === y} onClick={() => pick(y)}>{y}</button>)}
       </nav>
       {year != null && <p className="muted worlds-note">Jusqu'à {year} : {shown.length} monde{shown.length > 1 ? "s" : ""}. Lien à partager : <code>{location.origin}/mondes?annee={year}</code></p>}
-      <ul className="worlds-grid">
-        {shown.map((w) => (
-          <li key={w.id}>
-            <a className="world-card" href={`/monde/${w.id}${year != null ? `?annee=${year}` : ""}`} style={{ "--c": w.color }}
-              onClick={(e) => { e.preventDefault(); travelTo(w.id); }}>
-              <span className="world-year">{w.yearLabel}</span>
-              {year != null && <span className="world-tag">{w.year === year ? "Époque actuelle" : "Passé"}</span>}
-              {seen(w) && <span className="world-tag done">Mission accomplie</span>}
-              <span className="world-title">{w.label}</span>
-              <span className="world-sub">{w.sub}</span>
-              <span className="world-go">Entrer →</span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      {shown.length > 0 && <>
+        <AccordionGallery
+          key={year ?? "all"}
+          items={shown.map((w) => ({ key: w.id, image: `/previews/${w.id}.jpg`, label: `${w.yearLabel} · ${w.label}`, alt: `Aperçu du monde : ${w.label}`, link: `/monde/${w.id}${year != null ? `?annee=${year}` : ""}` }))}
+          defaultIndex={Math.max(0, shown.length - 1)}
+          onActiveChange={setActive}
+          onOpen={(i, e) => { e.preventDefault(); travelTo(shown[i].id); }}
+          ariaLabel="Mondes à explorer"
+          accentColor={cur?.color || "#67e8f9"}
+          overlayColor="#05070d"
+          height={440}
+          expandRatio={shown.length > 6 ? 0.42 : 0.52}
+          trigger="hover"
+          className="worlds-gallery"
+        />
+        {cur && <section className="world-detail" style={{ "--c": cur.color }} aria-live="polite">
+          <div>
+            <span className="world-year">{cur.yearLabel}</span>
+            {year != null && <span className="world-tag inline">{cur.year === year ? "Époque actuelle" : "Passé"}</span>}
+            {seen(cur) && <span className="world-tag inline done">Mission accomplie</span>}
+            <h2 className="world-title">{cur.label}</h2>
+            <p className="world-sub">{cur.sub}</p>
+          </div>
+          <button className="primary world-enter" onClick={() => travelTo(cur.id)}>Entrer dans ce monde →</button>
+        </section>}
+        <p className="muted worlds-note">Survolez ou parcourez les cartes avec les flèches ; cliquez sur la carte ouverte (ou sur Entrer) pour y aller.</p>
+      </>}
       {!shown.length && <p className="muted">Aucun monde avant {year}.</p>}
     </main>
   );

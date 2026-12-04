@@ -52,7 +52,7 @@ export default function Player() {
   const cooldown = useRef(0), lastAimKeys = useRef(false), walkT = useRef(0);
   const lastEra = useRef(undefined);
   const color = useStore((s) => s.players[s.myId]?.color || "#38bdf8");
-  if (import.meta.env.DEV || location.search.includes("debug")) window.__a2046 = { pos: pos.current, yaw, pitch, avatar, scene, store: useStore, dispatch, drive, input };
+  if (import.meta.env.DEV || location.search.includes("debug")) window.__a2046 = { pos: pos.current, yaw, pitch, avatar, scene, store: useStore, dispatch, drive, input, gl, camera };
 
   // Keyboard + mouse wiring
   useEffect(() => {

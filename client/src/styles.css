@@ -498,3 +498,10 @@ body.cine-on .hud > :not(.cine), body.cine-on .expedition-overlay, body.cine-on 
 .world-tag { position: absolute; top: 14px; right: 14px; font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #0b1020cc; border: 1px solid var(--c); }
 .world-tag.done { top: 40px; border-color: #34d399; color: #34d399; }
 .reduced-motion .world-card { transition: none; }
+.worlds-gallery { max-width: 1200px; margin: 16px auto 0; }
+.world-detail { max-width: 1200px; margin: 18px auto 0; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;
+  padding: 18px 22px; border-radius: 16px; background: linear-gradient(120deg, color-mix(in srgb, var(--c) 22%, #0f172a), #0b1020 70%); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); }
+.world-detail h2 { margin: 4px 0; }
+.world-detail p { margin: 0; }
+.world-tag.inline { position: static; margin-left: 10px; vertical-align: middle; }
+.world-enter { flex: none; }
