@@ -9,6 +9,7 @@ import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import * as THREE from "three";
 import { EXPEDITIONS, expeditionOrigin, expeditionPoint } from "@shared/expeditions.js";
 import { Interiors } from "./Interiors.jsx";
+import { Drivable, Traffic, RoadSigns } from "./Cars.jsx";
 import { roomCenterZ } from "@shared/game.js";
 import { useStore } from "../state/store.js";
 import { playerPos } from "./targets.js";
@@ -20,11 +21,13 @@ import { npcIdOf } from "../ui/npcChatOpen.js";
 const FONT = "/fonts/inter-400.woff";
 const wp = new THREE.Vector3(), wq = new THREE.Quaternion(), fwd = new THREE.Vector3();
 const TITLE = "/fonts/orbitron-700.woff";
-// each era has a home you can enter: its door on the street side of the first building
+// each era has two homes you can enter: doors on the street side of the first building on each side
 function eraDoors(era) {
-  const [x, z] = expeditionPoint(era, [-20, -19]);
-  return [{ key: `era-${era}`, x: x + 0.3, z, floor: 0, frame: true, center: expeditionPoint(era, [0, -150]), out: [x + 1.5, z], outYaw: -Math.PI / 2 }];
+  const [x, z] = expeditionPoint(era, [-20, -19]), [x2, z2] = expeditionPoint(era, [20, 5]);
+  return [{ key: `era-${era}`, x: x + 0.3, z, floor: 0, frame: true, center: expeditionPoint(era, [0, -150]), out: [x + 1.5, z], outYaw: -Math.PI / 2 },
+    { key: `era-${era}b`, x: x2 - 0.3, z: z2, floor: 0, frame: true, center: expeditionPoint(era, [30, -150]), out: [x2 - 1.5, z2], outYaw: Math.PI / 2 }];
 }
+const DRIVE_PAINT = ["#0ea5e9", "#facc15", "#34d399", "#b45309"];
 export const BUILDING_SLOTS = [[-27, -19, 0], [-27, 5, 0], [27, -19, Math.PI], [27, 5, Math.PI], [-13, -34, 0], [13, -34, 0]];
 
 // A failed optional model must never prevent the level or its interactions from loading.
@@ -227,6 +230,9 @@ export default function Expedition({ era }) {
   return <>
   <RoadProps era={era} origin={origin} />
   <Interiors list={doors} />
+  <Drivable id={`era-${era}`} at={expeditionPoint(era, DRIVE_SPOT)} yaw={0} color={DRIVE_PAINT[era]} ev={era === 2} night={night} />
+  <Traffic era={era} origin={origin} />
+  <RoadSigns era={era} origin={origin} />
   <group position={[origin[0], 0, origin[1]]}>
     <mesh position={[next[0], 4, next[1]]} rotation-x={Math.PI}><coneGeometry args={[0.35, 0.8, 4]} /><meshStandardMaterial color="#ffdc8b" emissive="#ffcc7e" emissiveIntensity={1.5} /></mesh>
     <hemisphereLight args={[night ? "#93add3" : "#fff4dc", "#434c43", night ? 1.3 : 2]} />
@@ -406,7 +412,9 @@ export function eraDiscoveryTargets(era, add) {
 
 // ── Era street dressing: what makes the street look like its year ──
 const CAR_Z = [-31, -14, -6, 4, 12, 21];
-export const carSpots = () => CAR_Z.map((z, i) => [i % 2 ? -4.4 : 4.4, z]);
+// spot 3 is the car you can drive (Cars.jsx); the others stay parked
+const DRIVE_SPOT = [-4.4, 4];
+export const carSpots = () => CAR_Z.map((z, i) => [i % 2 ? -4.4 : 4.4, z]).filter((_, i) => i !== 3);
 const PAINT = [["#dc2626", "#e5e7eb", "#1e3a8a", "#525252", "#f59e0b", "#0f766e"], ["#1f2937", "#6b7280", "#7f1d1d", "#1e3a8a", "#e5e7eb", "#374151"],
   ["#f8fafc", "#a7f3d0", "#bae6fd", "#fde68a", "#f8fafc", "#c4b5fd"], ["#78716c", "#57534e", "#a8a29e", "#44403c", "#78716c", "#57534e"]];
 

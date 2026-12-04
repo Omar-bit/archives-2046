@@ -15,6 +15,7 @@ import { playerPos } from "./targets.js";
 import { place } from "./place.js";
 import { KINDS } from "../game/eraCulture.js";
 import { TIMELINE, TIMELINE_FACTS } from "../game/timeline.js";
+import { Interiors } from "./Interiors.jsx";
 
 const FONT = "/fonts/inter-400.woff", TITLE = "/fonts/orbitron-700.woff";
 export const TL_ORIGIN = [900, 400];
@@ -29,6 +30,8 @@ const Z20 = zOf(2020), Z19 = zOf(2019);
 const DISHES = [[-9, Z19 + 2], [-9, Z19 - 2], [-12, Z19 + 2], [-12, Z19 - 2]];
 const DOORS = [[11, Z20 - 2], [11, Z20 + 2], [11, Z20 - 6], [11, Z20 + 6]];
 const BAGS_AT = [8.6, Z20 + 3.2];
+// a neighbour's flat in lockdown, on the other side of the 2020 street
+const TL_DOORS = [{ key: "tl-2020", x: OX - 13.8, z: OZ + Z20 - 4, floor: 0, frame: true, center: [OX, OZ - 150], out: [OX - 12.3, OZ + Z20 - 4], outYaw: -Math.PI / 2 }];
 
 // playable "insolite" moments, on the far side of their year
 const FUN = { paul: [11.5, zOf(2010)], bucket: [11.5, zOf(2014)], dress: [-11.5, zOf(2015)], ship: [-11.2, zOf(2021)] };
@@ -73,6 +76,7 @@ export default function Timeline() {
     <Avenue />
     {TIMELINE.map((y) => <Station key={y.year} y={y} />)}
     <Facts />
+    <Interiors list={TL_DOORS} />
     <Eht />
     <Fun />
     <Covid />

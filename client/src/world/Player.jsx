@@ -24,6 +24,7 @@ import { targets, beamFx, playerPos } from "./targets.js";
 import { EXPEDITIONS, expeditionPoint } from "@shared/expeditions.js";
 import { expeditionColliders, expeditionTarget } from "./Expedition.jsx";
 import { interiorTarget, interiorColliders, interiorsRev } from "./Interiors.jsx";
+import { drive, parkCar, stepDrive, driveTarget, drivableColliders, trafficBoxes } from "./Cars.jsx";
 
 const WALK = 4.2, RUN = 7.2, TURN = 2.2, SENS = 0.0022;
 const GRAVITY = 22, JUMP = 7.4;
@@ -50,7 +51,7 @@ export default function Player() {
   const cooldown = useRef(0), lastAimKeys = useRef(false), walkT = useRef(0);
   const lastEra = useRef(undefined);
   const color = useStore((s) => s.players[s.myId]?.color || "#38bdf8");
-  if (import.meta.env.DEV || location.search.includes("debug")) window.__a2046 = { pos: pos.current, yaw, pitch, avatar, scene, store: useStore, dispatch };
+  if (import.meta.env.DEV || location.search.includes("debug")) window.__a2046 = { pos: pos.current, yaw, pitch, avatar, scene, store: useStore, dispatch, drive, input };
 
   // Keyboard + mouse wiring
   useEffect(() => {
@@ -114,6 +115,7 @@ export default function Player() {
 
     if (input.respawn) {
       input.respawn = false;
+      if (drive.active) parkCar();
       const at = input.respawnAt; input.respawnAt = null;
       p.x = at ? at[0] : SPAWN[0]; p.z = at ? at[1] : SPAWN[1]; m.y = 0; m.vy = 0; m.vx = m.vz = 0; yaw.current = input.respawnYaw ?? 0; input.respawnYaw = null; pitch.current = -0.12;
       if (!at) lastEra.current = undefined;
@@ -135,13 +137,15 @@ export default function Player() {
     }
 
     // Rebuild colliders only when doors change
-    const key = `${where}:${state.game.doors.join()}:${!!place.colliders}:${interiorsRev.v}`;
+    const key = `${where}:${state.game.doors.join()}:${!!place.colliders}:${interiorsRev.v}:${drive.rev}`;
     if (colliders.current.key !== key) {
-      colliders.current = { key, list: [...(state.escale ? (place.colliders || []) : state.expedition == null ? buildColliders(state.game.doors) : expeditionColliders(state.expedition)), ...interiorColliders()] };
+      colliders.current = { key, list: [...(state.escale ? (place.colliders || []) : state.expedition == null ? buildColliders(state.game.doors) : expeditionColliders(state.expedition)), ...interiorColliders(), ...drivableColliders()] };
       setPhysicsColliders(colliders.current.list);
     }
     const list = colliders.current.list;
     const playing = !cine.active;
+    if (drive.active && cine.active) parkCar(); // a cinematic (portal, cutscene) takes the hero out of the car
+    const driving = drive.active;
 
     // Look
     if (playing) {
@@ -149,7 +153,7 @@ export default function Player() {
       pitch.current -= input.lookDY * SENS;
     }
     input.lookDX = input.lookDY = 0;
-    if (playing) {
+    if (playing && !driving) {
       if (k.has("ArrowLeft")) yaw.current += TURN * dt;
       if (k.has("ArrowRight")) yaw.current -= TURN * dt;
       if (k.has("PageUp")) pitch.current += TURN * 0.5 * dt;
@@ -159,7 +163,7 @@ export default function Player() {
 
     // Move relative to the camera (KeyW/A/S/D are physical positions → Z/Q/S/D on AZERTY)
     let f = 0, s = 0;
-    if (!blocked && playing) {
+    if (!blocked && playing && !driving) {
       if (k.has("KeyW") || k.has("ArrowUp")) f += 1;
       if (k.has("KeyS") || k.has("ArrowDown")) f -= 1;
       if (k.has("KeyA")) s -= 1;
@@ -184,7 +188,7 @@ export default function Player() {
     m.dodgeCd = Math.max(0, (m.dodgeCd || 0) - dt);
     if (input.dodge) {
       input.dodge = false;
-      if (m.grounded && !m.swim && !blocked && playing && m.dodgeCd === 0) {
+      if (m.grounded && !m.swim && !blocked && playing && !driving && m.dodgeCd === 0) {
         const mx = len > 0.1 ? (-sin * f + cos * s) : -sin, mz = len > 0.1 ? (-cos * f - sin * s) : -cos, ml = Math.hypot(mx, mz) || 1;
         m.dodge = 0.42; m.dodgeX = mx / ml; m.dodgeZ = mz / ml; m.dodgeCd = 0.75;
         combat.invulnUntil = performance.now() + 480;
@@ -199,6 +203,7 @@ export default function Player() {
 
     // only what is taller than our feet blocks us: we can jump onto desks and crates
     const blocking = list.filter((c) => c.h > m.y + 0.45);
+    for (const b of trafficBoxes) if (b.h > m.y + 0.45) blocking.push(b); // cars driving by
     const ox = p.x, oz = p.z;
     p.x += m.vx * dt; resolve(p, LAYOUT.playerR, blocking);
     p.z += m.vz * dt; resolve(p, LAYOUT.playerR, blocking);
@@ -209,6 +214,7 @@ export default function Player() {
     // before landing still fires; releasing Space early makes a smaller hop
     m.coyote = m.grounded ? 0.12 : Math.max(0, (m.coyote || 0) - dt);
     m.buffer = Math.max(0, (m.buffer || 0) - dt);
+    if (input.jump && driving) input.jump = false; // Space is the handbrake in a car
     if (input.jump) {
       input.jump = false;
       if (m.swim && !blocked && playing) { // swimming: a strong stroke forward
@@ -251,6 +257,17 @@ export default function Player() {
     } else if (m.y > ground + 0.05) m.grounded = false;
     }
     m.land = Math.max(0, m.land - dt * 4);
+    if (driving) {
+      // at the wheel: the car moves, the hero sits in it; the camera swings in behind the car
+      const go = !blocked && playing;
+      const throttle = go ? THREE.MathUtils.clamp((k.has("KeyW") || k.has("ArrowUp") ? 1 : 0) - (k.has("KeyS") || k.has("ArrowDown") ? 1 : 0) - input.joyY, -1, 1) : 0;
+      const steer = go ? THREE.MathUtils.clamp((k.has("KeyA") || k.has("ArrowLeft") ? 1 : 0) - (k.has("KeyD") || k.has("ArrowRight") ? 1 : 0) - input.joyX, -1, 1) : 0;
+      stepDrive(dt, { throttle, steer, handbrake: go && k.has("Space"), boost: k.has("ShiftLeft") || k.has("ShiftRight") }, blocking);
+      p.x = drive.x; p.z = drive.z; m.y = 0; m.vy = 0; m.vx = m.vz = 0; m.grounded = true; m.swim = false;
+      const back = drive.speed < -0.5 ? Math.PI : 0;
+      yaw.current += Math.atan2(Math.sin(drive.yaw + back - yaw.current), Math.cos(drive.yaw + back - yaw.current)) * Math.min(1, dt * 2.6);
+      pitch.current += (-0.2 - pitch.current) * Math.min(1, dt * 2);
+    }
     playerPos.x = p.x; playerPos.z = p.z; playerPos.y = m.y; place.yaw = yaw.current;
     setListener(p.x, p.z);
 
@@ -276,7 +293,8 @@ export default function Player() {
     }
 
     // physics props: the player shoves them, they tumble and settle
-    stepPhysics(dt, { x: p.x, y: m.y, z: p.z, vx: m.vx, vz: m.vz, r: 0.45 });
+    stepPhysics(dt, driving ? { x: p.x, y: 0, z: p.z, vx: -Math.sin(drive.yaw) * drive.speed, vz: -Math.cos(drive.yaw) * drive.speed, r: 1.4 }
+      : { x: p.x, y: m.y, z: p.z, vx: m.vx, vz: m.vz, r: 0.45 });
 
     // Camera: a cinematic owns it, otherwise over-the-shoulder, pulled in when a wall is behind
     dir.set(-sin * Math.cos(pitch.current), Math.sin(pitch.current), -cos * Math.cos(pitch.current));
@@ -307,17 +325,18 @@ export default function Player() {
       camera.lookAt(camTarget);
       if (Math.abs(camera.fov - 42) > 0.05) { camera.fov += (42 - camera.fov) * Math.min(1, dt * 5); camera.updateProjectionMatrix(); }
     } else {
-      tmp.copy(dir).multiplyScalar(-CAM_DIST).addScaledVector(right, SHOULDER);
+      if (driving) head.y += 0.6;
+      tmp.copy(dir).multiplyScalar(driving ? -7.5 : -CAM_DIST).addScaledVector(right, driving ? 0 : SHOULDER);
       const want = tmp.length();
       tmp.normalize();
       const clear = Math.max(0.35, segmentClear(head.x, head.y, head.z, tmp.x, tmp.y, tmp.z, want, list, 0.15) - 0.2);
       camera.position.copy(head).addScaledVector(tmp, Math.min(want, clear));
       const ceil = place.ceil ?? (state.escale ? 30 : state.expedition == null ? (p.z > 0 ? 11 : LAYOUT.roomH) - 0.25 : 20);
       camera.position.y = Math.max(0.35, Math.min(ceil, camera.position.y));
-      camTarget.copy(head).addScaledVector(dir, 12).addScaledVector(right, SHOULDER * 0.6);
+      camTarget.copy(head).addScaledVector(dir, 12).addScaledVector(right, driving ? 0 : SHOULDER * 0.6);
       camera.lookAt(camTarget);
       // speed adds a touch of FOV, shots kick it
-      const fov = 70 + run * 6 + camFx.fovKick + (m.dodge > 0 && !reduced ? Math.sin((m.dodge / 0.42) * Math.PI) * 7 : 0);
+      const fov = 70 + run * 6 + (driving ? Math.min(12, Math.abs(drive.speed) * 0.6) : 0) + camFx.fovKick + (m.dodge > 0 && !reduced ? Math.sin((m.dodge / 0.42) * Math.PI) * 7 : 0);
       if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 8); camera.updateProjectionMatrix(); }
     }
     camFx.fovKick = Math.max(0, camFx.fovKick - dt * 20);
@@ -327,7 +346,7 @@ export default function Player() {
       camera.rotation.z += (Math.random() - 0.5) * sh * 0.3;
     }
     camFx.shake = Math.max(0, camFx.shake - dt * 1.8);
-    if (avatar.current) avatar.current.visible = !state.npcChat; // the close-up films the character, not our back
+    if (avatar.current) avatar.current.visible = !state.npcChat && !driving; // the close-up films the character, not our back
     if (avatar.current) {
       // fade the avatar when the camera is squeezed against it
       const near = !cine.active && camera.position.distanceTo(head) < 1.1;
@@ -363,7 +382,7 @@ export default function Player() {
       const fromKeys = input.fireFromKeys;
       input.fire = false;
       lastAimKeys.current = fromKeys;
-      if (!blocked && playing && cooldown.current === 0) {
+      if (!blocked && playing && !driving && cooldown.current === 0) {
         cooldown.current = FIRE_COOLDOWN;
         m.recoil = 1; camFx.fovKick = 2.5;
         sfx("fire", { vol: 0.7, wet: 0.2 });
@@ -397,7 +416,7 @@ export default function Player() {
     }
 
     // Find what the player stands near / faces (E to interact)
-    const target = !playing ? null : interiorTarget(p) || place.targets?.(p, yaw.current) || (state.escale ? null
+    const target = !playing ? null : driveTarget(p) || interiorTarget(p) || place.targets?.(p, yaw.current) || (state.escale ? null
       : state.expedition == null ? (atriumTarget(p) || findTarget(p, yaw.current, room, state.game)) : expeditionTarget(p, state.expedition, yaw.current));
     const prev = state.nearTarget;
     const tk = (t) => (t ? `${t.type}:${t.id}` : null);

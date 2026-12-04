@@ -12,6 +12,7 @@ import { place } from "./place.js";
 import { INTERIORS, ROOM } from "../game/interiors.js";
 import { Model, ModelBoundary, FallbackPerson } from "./Expedition.jsx";
 import { npcIdOf } from "../ui/npcId.js";
+import { KINDS } from "../game/eraCulture.js";
 
 const FONT = "/fonts/inter-400.woff";
 const doors = new Map(); // key -> { key, x, z, center: [x, z], floor, out: [x, z], outYaw }
@@ -70,7 +71,7 @@ function inspect(d, it) {
     const career = { ...s.career, culture: [...(s.career.culture || []), key] };
     useStore.setState({ career });
     try { localStorage.setItem("a2046:career:v1", JSON.stringify(career)); } catch { /* private mode */ }
-    sfx("revive"); award(120, it.kind === "environment" ? "Environnement" : "Culture");
+    sfx("revive"); award(120, KINDS[it.kind]?.label || "Culture");
   }
 }
 
@@ -97,7 +98,9 @@ const THEMES = {
   e2012: { wall: "#d9dde3", floor: "#8a6a4a", ceil: "#eceff3", trim: "#64748b", light: "#fff1d6", window: "#9cc7ef" },
   e2015: { wall: "#2b3448", floor: "#4b3a2c", ceil: "#1e2536", trim: "#93c5fd", light: "#ffc98a", window: "#0b1530" },
   e2030: { wall: "#e8efe2", floor: "#a07c54", ceil: "#f3f6ee", trim: "#16a34a", light: "#f8ffe8", window: "#c8f0d8" },
-  e2034: { wall: "#3a332b", floor: "#5a4632", ceil: "#2b251f", trim: "#f59e0b", light: "#ffb35c", window: "#2b2f3a" }
+  e2034: { wall: "#3a332b", floor: "#5a4632", ceil: "#2b251f", trim: "#f59e0b", light: "#ffb35c", window: "#2b2f3a" },
+  de2006: { wall: "#ece6da", floor: "#7c5a3a", ceil: "#f4efe6", trim: "#dd0000", light: "#ffe2b0", window: "#1b2a4a" },
+  t2020: { wall: "#e9e4dc", floor: "#9a7b5a", ceil: "#f5f2ec", trim: "#0ea5e9", light: "#fff3dc", window: "#bfe3f7" }
 };
 
 let zelligeTex = null;
@@ -145,6 +148,12 @@ const PROPS = {
   workbench: () => <><B p={[0, 0.8, 0]} s={[1.5, 0.08, 0.6]} c="#a16207" />{[-0.65, 0.65].map((x) => <B key={x} p={[x, 0.4, 0]} s={[0.08, 0.8, 0.5]} c="#78350f" />)}<B p={[-0.3, 0.9, 0]} s={[0.4, 0.1, 0.3]} c="#1f2937" /><B p={[0.3, 0.88, 0.05]} s={[0.25, 0.06, 0.05]} c="#dc2626" /><Cyl p={[0.45, 0.9, -0.1]} a={[0.06, 0.06, 0.12, 10]} c="#facc15" /></>,
   books: () => <><B p={[0, 1, 0]} s={[1.6, 2, 0.4]} c="#3f2a1a" />{[0.35, 0.95, 1.55].flatMap((y) => [-0.6, -0.4, -0.2, 0, 0.2, 0.4, 0.6].map((x, i) => <B key={`${y}${x}`} p={[x, y + 0.18, 0.08]} s={[0.15, 0.36 + (i % 3) * 0.04, 0.26]} c={["#7f1d1d", "#1e3a8a", "#365314", "#a16207", "#57534e"][(i + y * 10) % 5 | 0]} />))}</>,
   seeds: () => <><B p={[0, 0.45, 0]} s={[1.1, 0.9, 0.5]} c="#57534e" />{[-0.35, 0, 0.35].flatMap((x) => [0.3, 0.65].map((y) => <B key={`${x}${y}`} p={[x, y, 0.26]} s={[0.28, 0.25, 0.02]} c="#d6d3d1" />))}{[-0.3, 0, 0.3].map((x) => <Cyl key={x} p={[x, 1.02, 0]} a={[0.08, 0.08, 0.2, 10]} c="#fde68a" r={0.2} />)}</>,
+  bike: () => <>{[-0.75, 0.75].map((x) => <mesh key={x} position={[x, 0.35, 0]} rotation-y={Math.PI / 2}><torusGeometry args={[0.32, 0.04, 8, 24]} /><meshStandardMaterial color="#111827" /></mesh>)}<B p={[0.3, 0.45, 0]} s={[0.7, 0.4, 0.6]} c="#16a34a" /><B p={[-0.3, 0.65, 0]} s={[0.9, 0.05, 0.05]} c="#64748b" rot={[0, 0, -0.4]} /><B p={[-0.75, 0.9, 0]} s={[0.05, 0.05, 0.5]} c="#64748b" /><B p={[-0.15, 0.85, 0]} s={[0.25, 0.06, 0.15]} c="#1f2937" /></>,
+  medkit: () => <><B p={[0, 0.45, 0]} s={[1.1, 0.9, 0.5]} c="#57534e" /><B p={[0, 1.05, 0]} s={[0.6, 0.3, 0.35]} c="#f8fafc" /><B p={[0, 1.05, 0.18]} s={[0.22, 0.07, 0.01]} c="#dc2626" /><B p={[0, 1.05, 0.18]} s={[0.07, 0.22, 0.01]} c="#dc2626" /></>,
+  dishcook: () => <><Cyl p={[0, 0.3, 0]} a={[0.05, 0.05, 0.6, 8]} c="#57534e" /><mesh position={[0, 0.75, 0]} rotation-x={-0.6}><sphereGeometry args={[0.6, 24, 10, 0, Math.PI * 2, 0, 0.8]} /><meshStandardMaterial color="#e5e7eb" metalness={0.95} roughness={0.08} side={THREE.DoubleSide} /></mesh><Cyl p={[0, 0.95, 0.1]} a={[0.12, 0.12, 0.14, 12]} c="#111827" /></>,
+  bottles: () => <><B p={[0, 0.2, 0]} s={[0.9, 0.4, 0.6]} c="#facc15" />{[-0.3, -0.1, 0.1, 0.3].flatMap((x) => [-0.15, 0.15].map((z) => <Cyl key={`${x}${z}`} p={[x, 0.6, z]} a={[0.05, 0.06, 0.4, 8]} c={(x + z) > 0 ? "#166534" : "#a16207"} r={0.15} />))}</>,
+  wall: () => <><B p={[0, 1.1, 0]} s={[1.3, 2.2, 0.3]} c="#9ca3af" r={1} /><B p={[0, 1.3, 0.16]} s={[1.1, 0.6, 0.01]} c="#f472b6" /><B p={[-0.2, 0.7, 0.16]} s={[0.6, 0.35, 0.01]} c="#38bdf8" /><B p={[0.3, 1.8, 0.16]} s={[0.4, 0.3, 0.01]} c="#facc15" /></>,
+  laptop: () => <><B p={[0, 0.75, 0]} s={[1.6, 0.06, 0.8]} c="#a16207" />{[-0.7, 0.7].map((x) => <B key={x} p={[x, 0.37, 0]} s={[0.06, 0.75, 0.7]} c="#52525b" />)}<B p={[0, 0.8, 0.1]} s={[0.5, 0.02, 0.35]} c="#d4d4d8" /><B p={[0, 0.97, -0.08]} s={[0.5, 0.33, 0.02]} rot={[-0.2, 0, 0]} c="#0f172a" e="#38bdf8" /><Cyl p={[0.5, 0.83, 0.1]} a={[0.05, 0.05, 0.1, 10]} c="#f8fafc" /></>,
   candle: () => <><Cyl p={[0, 0.4, 0]} a={[0.35, 0.35, 0.8, 16]} c="#57534e" />{[-0.12, 0.1, 0.02].map((x, i) => <group key={i} position={[x, 0.8, (i - 1) * 0.12]}><Cyl p={[0, 0.1 + i * 0.03, 0]} a={[0.035, 0.035, 0.2 + i * 0.06, 8]} c="#fef3c7" /><mesh position={[0, 0.24 + i * 0.06, 0]}><sphereGeometry args={[0.025, 6, 4]} /><meshStandardMaterial color="#ffd27a" emissive="#ff9f1c" emissiveIntensity={3} toneMapped={false} /></mesh></group>)}</>
 };
 
@@ -154,7 +163,9 @@ const FURNITURE = {
   e2012: [["sofa", 0, 1.6, Math.PI], ["desk", 5, 2.5, -Math.PI / 2], ["rug", 0, 0, 0], ["shelf", -5.6, 2, Math.PI / 2]],
   e2015: [["sofa", -4, 2.4, Math.PI / 2], ["desk", 4.8, 2.5, -Math.PI / 2], ["shelf", -5.6, -1, Math.PI / 2]],
   e2030: [["sofa", 0, 1.6, Math.PI], ["plants", -5.2, 2.5, 0], ["plants", 5.2, 2.5, 0], ["rug", 0, 0, 0]],
-  e2034: [["cot", -4.6, 2.3, Math.PI / 2], ["crates", 4.6, 2.6, 0], ["crates", 5, 0.6, 0.4], ["rug", 0, 0.5, 0]]
+  e2034: [["cot", -4.6, 2.3, Math.PI / 2], ["crates", 4.6, 2.6, 0], ["crates", 5, 0.6, 0.4], ["rug", 0, 0.5, 0]],
+  de2006: [["sofa", 0, 1.6, Math.PI], ["rug", 0, 0, 0], ["shelf", 5.6, 2, -Math.PI / 2], ["flags", 0, 0, 0]],
+  t2020: [["sofa", -4, 2.4, Math.PI / 2], ["shelf", 5.6, 2, -Math.PI / 2], ["rug", 0, 0.4, 0], ["plants", 4.6, 0.2, 0]]
 };
 function Furniture({ kind, th }) {
   switch (kind) {
@@ -166,6 +177,7 @@ function Furniture({ kind, th }) {
     case "shelf": return <><B p={[0, 1, 0]} s={[2, 2, 0.35]} c="#78350f" />{[0.4, 1, 1.6].map((y) => <B key={y} p={[0, y + 0.15, 0.05]} s={[1.7, 0.3, 0.25]} c="#a8a29e" />)}</>;
     case "plants": return <>{[-0.6, 0, 0.6].map((x, i) => <group key={x} position={[x, 0, 0]}>{PROPS.plant()}</group>)}</>;
     case "cot": return <><B p={[0, 0.3, 0]} s={[2, 0.15, 0.9]} c="#4d7c0f" /><B p={[-0.8, 0.42, 0]} s={[0.4, 0.12, 0.6]} c="#e7e5e4" /></>;
+    case "flags": return <>{["#000000", "#dd0000", "#ffce00"].map((c, i) => <B key={c} p={[0, ROOM.h - 0.7 - i * 0.25, -ROOM.d / 2 + 0.05]} s={[2.4, 0.25, 0.02]} c={c} r={1} />)}{["#1d4ed8", "#f8fafc", "#dc2626"].map((c, i) => <B key={c} p={[-2 + i * 0.5, ROOM.h - 0.95, ROOM.d / 2 - 0.06]} s={[0.5, 0.75, 0.02]} c={c} r={1} />)}</>;
     case "crates": return <><B p={[0, 0.35, 0]} s={[0.9, 0.7, 0.7]} c="#92400e" /><B p={[0.1, 0.95, 0]} s={[0.7, 0.5, 0.6]} c="#a16207" /></>;
     default: return null;
   }
@@ -202,7 +214,7 @@ function Room({ d }) {
     {(FURNITURE[def.theme] || []).map(([k, x, z, ry], i) => <group key={i} position={[x, 0, z]} rotation-y={ry}><Furniture kind={k} th={th} /></group>)}
     {def.items.map((it) => <group key={it.id} position={[it.pos[0], 0, it.pos[1]]}>
       {PROPS[it.prop]?.()}
-      <mesh position={[0, 0.015, 0]} rotation-x={-Math.PI / 2}><ringGeometry args={[0.72, 0.8, 40]} /><meshBasicMaterial color={it.kind === "environment" ? "#34d399" : it.kind === "mindset" ? "#a3e635" : "#f472b6"} toneMapped={false} /></mesh>
+      <mesh position={[0, 0.015, 0]} rotation-x={-Math.PI / 2}><ringGeometry args={[0.72, 0.8, 40]} /><meshBasicMaterial color={KINDS[it.kind]?.color || "#f472b6"} toneMapped={false} /></mesh>
     </group>)}
     <Host def={def} />
     <pointLight position={[0, h - 0.6, 0]} intensity={18} distance={16} decay={2} color={th.light} />
@@ -214,7 +226,7 @@ function Room({ d }) {
 // the host, standing in the room: looks at you, gestures and moves the lips while speaking
 function Host({ def }) {
   const talking = useStore((s) => s.caption?.speaker === def.host);
-  return <group position={[-2.2, 0, -1.6]} rotation-y={0.35}>
+  return <group position={[-2.2, 0, -1.2]} rotation-y={0.35}>
     <ModelBoundary fallback={<FallbackPerson color="#e2e8f0" />}><Suspense fallback={null}>
       <Model name={def.model} character height={def.model === "archivist" ? 1.72 : 1.78} talking={talking} speakerId={npcIdOf(def.host.split(",")[0])} />
     </Suspense></ModelBoundary>

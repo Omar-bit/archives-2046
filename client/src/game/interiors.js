@@ -120,5 +120,105 @@ export const INTERIORS = {
       { id: "lowtech", kind: "mindset", prop: "candle", pos: [4.4, -3.2], title: "La sobriété, une force",
         text: "Une radio à manivelle, une lampe solaire, un filtre à eau, un jardin : des outils simples, réparables et sans réseau. Ce refuge imagine comment ces « basses technologies » rendent une communauté capable de tenir quand les systèmes complexes s'arrêtent." }
     ]
+  },
+  // ── second homes in the eras (right side of the street) ──
+  "era-0b": {
+    title: "Chez Elias, 2012", theme: "e2012", model: "scientist", host: "Dr Elias Morel",
+    hello: [
+      "Tiens, de la visite ! Assieds-toi où tu peux, entre les revues et les câbles.",
+      "Le soir, je bricole : un petit ordinateur à trente-cinq dollars, une carte, des fils. Comprendre comment marchent les choses, c'est ma façon de me détendre.",
+      "Et cet automne, l'ouragan Sandy a noyé une partie de New York. On sait mesurer le climat. Reste à savoir l'écouter."
+    ],
+    items: [
+      { id: "raspberry", kind: "innovation", prop: "workbench", pos: [-4.4, -3.2], title: "Un ordinateur grand comme une carte",
+        text: "En février 2012 sort le Raspberry Pi, un ordinateur de la taille d'une carte de crédit vendu autour de 35 dollars. Conçu pour apprendre l'informatique à l'école, il devient le terrain de jeu de millions de bricoleurs dans le monde." },
+      { id: "sandy", kind: "environment", prop: "globe", pos: [4.4, -3.2], title: "L'ouragan Sandy",
+        text: "Fin octobre 2012, l'ouragan Sandy frappe les Caraïbes puis la côte est des États-Unis. À New York, la mer envahit le métro et une partie de Manhattan est privée d'électricité pendant plusieurs jours. La ville lance ensuite de grands travaux pour se protéger de la montée des eaux." },
+      { id: "viral", kind: "culture", prop: "tv", pos: [0, -4.2], title: "Un milliard de vues",
+        text: "Le 21 décembre 2012, le clip Gangnam Style du chanteur sud-coréen PSY devient la première vidéo à dépasser un milliard de vues sur YouTube. La culture se partage désormais d'un continent à l'autre en quelques jours." }
+    ]
+  },
+  "era-1b": {
+    title: "Chez Aïcha, 2015", theme: "e2015", model: "astronomer", host: "Dr Aïcha Diallo",
+    hello: [
+      "Bienvenue ! Tu tombes bien, je rentre d'une nuit d'observation. Le café est encore chaud.",
+      "Cette année, l'UNESCO célèbre la lumière. La lumière des étoiles, c'est mon métier. Celle de nos villes, c'est un problème.",
+      "Et les thermomètres l'ont confirmé : 2015 est l'année la plus chaude jamais mesurée. Ce n'est pas une opinion, c'est une mesure."
+    ],
+    items: [
+      { id: "light", kind: "culture", prop: "lamp", pos: [-4.4, -3.2], title: "2015, Année internationale de la lumière",
+        text: "L'ONU et l'UNESCO ont fait de 2015 l'Année internationale de la lumière : la lumière dans la science, l'art, la santé et l'énergie. Elle marque aussi les mille ans des travaux d'optique d'Ibn al-Haytham, savant arabe pionnier de la méthode expérimentale." },
+      { id: "warm2015", kind: "environment", prop: "globe", pos: [4.4, -3.2], title: "Un record de chaleur",
+        text: "Selon la NASA et la NOAA, 2015 est l'année la plus chaude mesurée depuis le début des relevés en 1880, un record battu dès l'année suivante. La tendance de fond, elle, ne faiblit pas : chaque décennie récente est plus chaude que la précédente." },
+      { id: "transition", kind: "environment", prop: "plant", pos: [0, -4.2], title: "La transition énergétique en loi",
+        text: "En août 2015, la France adopte la loi relative à la transition énergétique pour la croissance verte. Elle prévoit notamment de réduire les gaz à effet de serre, de développer les énergies renouvelables et de supprimer les sacs plastiques à usage unique en caisse, interdits en 2016." }
+    ]
+  },
+  "era-2b": {
+    title: "Chez Inès, 2030 (futur imaginé)", theme: "e2030", model: "engineer", host: "Inès Okafor",
+    hello: [
+      "Entre ! Attention au vélo-cargo dans l'entrée, c'est mon véhicule de fonction.",
+      "Cet immeuble avait quarante ans et des fuites partout. On l'a isolé, on a posé des panneaux sur le toit, et la facture a fondu.",
+      "Le climat, ce n'est pas qu'une affaire de grands sommets. C'est aussi une affaire de murs, de fenêtres et de voisins."
+    ],
+    items: [
+      { id: "eu55", kind: "environment", prop: "globe", pos: [-4.4, -3.2], title: "L'objectif européen pour 2030",
+        text: "La loi européenne sur le climat, adoptée en 2021, fixe un objectif : réduire d'au moins 55 % les émissions nettes de gaz à effet de serre d'ici 2030 par rapport à 1990, puis atteindre la neutralité climatique en 2050." },
+      { id: "insulation", kind: "environment", prop: "workbench", pos: [4.4, -3.2], title: "Isoler avant de produire",
+        text: "En Europe, les bâtiments représentent environ 40 % de la consommation d'énergie. Isoler les murs et les toits, changer les fenêtres et mieux régler le chauffage permet de consommer beaucoup moins, avant même de produire de l'énergie propre." },
+      { id: "cargo", kind: "mindset", prop: "bike", pos: [0, -4.2], title: "Le vélo-cargo (futur imaginé)",
+        text: "Dans ce quartier imaginé de 2030, les livraisons et les courses se font en vélo-cargo, et les rues apaisées laissent jouer les enfants. Ce n'est pas de la science-fiction : de nombreuses villes européennes développent déjà pistes cyclables et livraisons à vélo." }
+    ]
+  },
+  "era-3b": {
+    title: "Chez Leïla, 2034 (futur imaginé)", theme: "e2034", model: "engineer", host: "Leïla Haddad",
+    hello: [
+      "Ah, c'est toi. Entre vite, on garde la chaleur. Ne fais pas attention au désordre, c'est un poste de secours, pas un salon.",
+      "Depuis la panne, j'ai appris une chose : quand les réseaux tombent, ce sont les gestes simples qui sauvent. Savoir soigner, savoir purifier l'eau, savoir cuisiner sans gaz.",
+      "Prends ce que tu veux apprendre. Ici, le savoir, on le donne."
+    ],
+    items: [
+      { id: "firstaid", kind: "mindset", prop: "medkit", pos: [-4.4, -3.2], title: "Les gestes qui sauvent",
+        text: "Alerter, protéger, secourir. En France, le 15 appelle le SAMU, le 18 les pompiers, et le 112 est le numéro d'urgence européen, joignable gratuitement depuis n'importe quel téléphone. Des formations courtes aux premiers secours sont proposées à tous." },
+      { id: "water", kind: "environment", prop: "jar", pos: [4.4, -3.2], title: "Rendre l'eau potable",
+        text: "Faire bouillir l'eau à gros bouillons pendant une minute élimine la plupart des microbes : c'est la méthode recommandée par l'Organisation mondiale de la santé en cas d'urgence. Filtrer d'abord l'eau trouble à travers un tissu propre aide encore." },
+      { id: "solarcook", kind: "environment", prop: "dishcook", pos: [0, -4.2], title: "Le four solaire",
+        text: "Un four solaire concentre la lumière du soleil avec des miroirs ou des parois réfléchissantes : il peut cuire des aliments et pasteuriser de l'eau sans bois ni gaz. Il est utilisé dans des régions ensoleillées où le combustible manque." }
+    ]
+  },
+  // ── the stopovers ──
+  "de-home": {
+    title: "Chez Jonas, Berlin 2006", theme: "de2006", model: "scientist", host: "Jonas, supporter berlinois",
+    hello: [
+      "Willkommen ! Tu as vu ce soir ? Toute la ville était dans la rue, avec des drapeaux de tous les pays.",
+      "Le slogan du tournoi, c'était : le monde chez des amis. Pendant un mois, Berlin a vraiment été ça.",
+      "Et tu sais ce que je fais demain ? Je rapporte toutes ces bouteilles au magasin. Ici, une bouteille vide, ça vaut de l'argent."
+    ],
+    items: [
+      { id: "fanmeile", kind: "culture", prop: "tv", pos: [0, -4.2], title: "La Fanmeile de Berlin",
+        text: "Pendant le Mondial 2006, une immense zone de supporters s'étend devant la porte de Brandebourg : des centaines de milliers de personnes y suivent les matchs sur écrans géants. Le slogan du tournoi est « Die Welt zu Gast bei Freunden », le monde chez des amis." },
+      { id: "greengoal", kind: "environment", prop: "globe", pos: [-4.4, -3.2], title: "Green Goal, un Mondial plus vert",
+        text: "Le Mondial 2006 est la première Coupe du monde dotée d'un programme environnemental, Green Goal : économiser l'eau et l'énergie dans les stades, réduire les déchets, encourager les transports publics et compenser une partie des émissions de CO2." },
+      { id: "pfand", kind: "environment", prop: "bottles", pos: [4.4, -3.2], title: "Le Pfand, la consigne allemande",
+        text: "Depuis 2003, l'Allemagne applique une consigne (Pfand) sur la plupart des bouteilles et canettes jetables : on paie quelques centimes en plus à l'achat, récupérés en rapportant l'emballage au magasin. Les taux de retour dépassent 95 %." },
+      { id: "mauer", kind: "culture", prop: "wall", pos: [-4.6, 1.2], title: "Le Mur, 1961 - 1989",
+        text: "De 1961 à 1989, le mur de Berlin coupe la ville en deux. Il tombe dans la nuit du 9 novembre 1989 et l'Allemagne est réunifiée le 3 octobre 1990. En 2006, des morceaux du Mur sont encore debout, devenus des lieux de mémoire et des toiles pour les artistes." }
+    ]
+  },
+  "tl-2020": {
+    title: "Chez Sofia, printemps 2020", theme: "t2020", model: "astronomer", host: "Sofia, voisine confinée",
+    hello: [
+      "Reste sur le seuil, d'accord ? On garde nos distances. Merci pour les courses, vraiment.",
+      "Ça fait des semaines que je travaille depuis cette table. Les réunions en vidéo, le pain maison, les appels à la famille : tout le monde a appris.",
+      "Le plus étrange, c'est le silence dehors. On entend les oiseaux en pleine ville. Et chaque soir, à vingt heures, on applaudit."
+    ],
+    items: [
+      { id: "lockdown", kind: "culture", prop: "laptop", pos: [0, -4.2], title: "Le premier confinement",
+        text: "En France, le premier confinement commence le 17 mars 2020 et dure jusqu'au 11 mai. Écoles, bureaux et commerces non essentiels ferment ; le télétravail et les visioconférences entrent dans le quotidien de millions de personnes." },
+      { id: "applause", kind: "mindset", prop: "lamp", pos: [-4.4, -3.2], title: "Vingt heures, aux fenêtres",
+        text: "Pendant le confinement, chaque soir à 20 heures, des habitants applaudissent à leurs fenêtres et sur leurs balcons pour remercier les soignants et toutes celles et ceux qui continuent de travailler pour les autres." },
+      { id: "co2drop", kind: "environment", prop: "globe", pos: [4.4, -3.2], title: "Une pause, pas une transition",
+        text: "Avec l'arrêt d'une grande partie des transports et de l'industrie, les émissions mondiales de CO2 baissent d'environ 5 % en 2020 et l'air devient plus pur dans de nombreuses villes. Elles repartent à la hausse dès 2021 : une pause forcée ne remplace pas une transition choisie." }
+    ]
   }
 };

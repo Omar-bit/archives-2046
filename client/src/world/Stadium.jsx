@@ -15,6 +15,7 @@ import { playerPos } from "./targets.js";
 import { place } from "./place.js";
 import { KINDS } from "../game/eraCulture.js";
 import { camFx } from "./cinematic.js";
+import { Interiors } from "./Interiors.jsx";
 
 const FONT = "/fonts/inter-400.woff", TITLE = "/fonts/orbitron-700.woff";
 export const DE_ORIGIN = [300, 400];
@@ -23,6 +24,8 @@ const W = (x, z) => [OX + x, OZ + z];
 // pitch (scaled): x -20..20, z -32..32; the shootout goal is at z = -32
 const PX = 20, PZ = 32, GOAL_W = 3.2, GOAL_H = 2.2, SPOT = [0, -23];
 const FR = "#f8fafc", IT = "#1d4ed8"; // France played in white, Italy in blue that night
+// a supporter's flat, through a door at the foot of the west stand
+const DE_DOORS = [{ key: "de-home", x: OX - 27, z: OZ + 20, floor: 0, frame: true, center: [OX, OZ - 150], out: [OX - 25.5, OZ + 20], outYaw: -Math.PI / 2 }];
 
 export const DE_FACTS = [
   { id: "final", kind: "culture", pos: [-24, 30], title: "9 juillet 2006, Berlin",
@@ -91,6 +94,7 @@ export default function Stadium() {
       <Shootout />
       <Header />
       <Facts />
+      <Interiors list={DE_DOORS} />
       <Billboard position={[OX, 3, OZ + 40]}><Text font={FONT} fontSize={0.3} color="#fff" outlineWidth={0.025} outlineColor="#0b1020">RETOUR AUX ARCHIVES  |  E</Text></Billboard>
     </group>
   );
