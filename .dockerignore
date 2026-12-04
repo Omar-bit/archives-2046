@@ -1,0 +1,7 @@
+# Only what the image needs. Nothing else, and never .env, can enter it.
+*
+!requirements.lock
+!src/
+!scripts/offline_check.py
+**/__pycache__
+**/*.pyc

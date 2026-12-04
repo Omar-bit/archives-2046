@@ -1,0 +1,114 @@
+{
+ "environment": {
+  "date": "2026-12-03T20:24:45",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "cpu": "Apple M1 Max",
+  "logical_cpus": 10,
+  "ram_gb": 64,
+  "python": "3.12.11",
+  "ollama": "0.40.19"
+ },
+ "image": "ollama/ollama:0.40.3",
+ "memory_limit": "4g",
+ "profiles": {
+  "4cpu": [
+   {
+    "model": "qwen3:4b-instruct-2507-q4_K_M",
+    "load_s": 19.6,
+    "tokens_per_second": 5.9,
+    "long_answer_ttft_ms": 28765.5,
+    "long_answer_total_ms": 37384.4,
+    "typical_median_ms": 31476.2,
+    "typical_max_ms": 42044.1,
+    "typical_passed": "6/6",
+    "container_memory_peak_mb": 4096,
+    "cases": [
+     {
+      "id": "en-grounded-1",
+      "kind": "grounded",
+      "language": "en",
+      "question": "When was the first iPhone unveiled, and by whom?",
+      "answer": "The first iPhone was unveiled on 9 January 2007 by Steve Jobs. It was a big moment for smartphones, with its 3.5-inch multi-touch screen and no physical keyboard. What was the first app you tried on your iPhone?",
+      "finish_reason": "stop",
+      "total_ms": 28607.0,
+      "unverified_numbers": [],
+      "content_ok": true,
+      "clean_ok": true,
+      "language_ok": true,
+      "passed": true
+     },
+     {
+      "id": "en-refusal",
+      "kind": "refusal",
+      "language": "en",
+      "question": "How much did the first iPhone cost?",
+      "answer": "I don’t know how much the first iPhone cost.  \nDid you know the iPhone had a 3.5-inch multi-touch screen?  \nWhat was the first app you downloaded?",
+      "finish_reason": "stop",
+      "total_ms": 12171.6,
+      "unverified_numbers": [],
+      "content_ok": true,
+      "clean_ok": true,
+      "language_ok": true,
+      "passed": true
+     },
+     {
+      "id": "fr-grounded-1",
+      "kind": "grounded",
+      "language": "fr",
+      "question": "Qui a envoyé le premier message sur Twitter, et quand ?",
+      "answer": "Jack Dorsey a envoyé le premier message sur Twitter, le 21 mars 2006.  \nC’était un petit message de 140 caractères.  \nTu as déjà vu un autre message comme ça ?",
+      "finish_reason": "stop",
+      "total_ms": 34345.3,
+      "unverified_numbers": [],
+      "content_ok": true,
+      "clean_ok": true,
+      "language_ok": true,
+      "passed": true
+     },
+     {
+      "id": "fr-premise",
+      "kind": "premise",
+      "language": "fr",
+      "question": "Pourquoi l'OMS a-t-elle déclaré la pandémie de COVID-19 en 2018 ?",
+      "answer": "Cher visiteur, je ne sais pas pourquoi l'OMS aurait déclaré la pandémie de COVID-19 en 2018, car selon les archives, cette déclaration a eu lieu le 11 mars 2020. Il n'y a pas de mention de 2018 dans les données disponibles.",
+      "finish_reason": "stop",
+      "total_ms": 40457.9,
+      "unverified_numbers": [],
+      "content_ok": true,
+      "clean_ok": true,
+      "language_ok": true,
+      "passed": true
+     },
+     {
+      "id": "ar-grounded-1",
+      "kind": "grounded",
+      "language": "ar",
+      "question": "من هو محمد البوعزيزي وماذا حدث في ديسمبر 2010؟",
+      "answer": "محمد البوعزيزي هو شاب أشعل نارًا في نفسه في 17 ديسمبر 2010 في سيدي بوزيد، بتونس. هذا الحدث أثار احتجاجات واسعة.  \n\nماذا حدث بعد ذلك؟ أنت تعرف؟",
+      "finish_reason": "stop",
+      "total_ms": 42044.1,
+      "unverified_numbers": [],
+      "content_ok": true,
+      "clean_ok": true,
+      "language_ok": true,
+      "passed": true
+     },
+     {
+      "id": "ar-refusal",
+      "kind": "refusal",
+      "language": "ar",
+      "question": "كم كان عمر محمد البوعزيزي؟",
+      "answer": "أنا لا أعرف.",
+      "finish_reason": "stop",
+      "total_ms": 8879.3,
+      "unverified_numbers": [],
+      "content_ok": true,
+      "clean_ok": true,
+      "language_ok": true,
+      "passed": true
+     }
+    ]
+   }
+  ]
+ }
+}

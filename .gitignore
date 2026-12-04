@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.pytest_cache/
+dist/
+*.egg-info/
+.DS_Store
+.venv-rag/
+pipeline/build/
+.env.*
+!.env.example
+*.gguf
+*.safetensors
+*.tar

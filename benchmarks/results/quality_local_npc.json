@@ -1,0 +1,485 @@
+{
+ "environment": {
+  "date": "2026-12-03T21:06:35",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "cpu": "Apple M1 Max",
+  "logical_cpus": 10,
+  "ram_gb": 64,
+  "python": "3.12.11",
+  "ollama": "0.40.19"
+ },
+ "cpu_only": false,
+ "threads": null,
+ "models": [
+  {
+   "model": "qwen3:4b-instruct-2507-q4_K_M",
+   "load_ms": 856,
+   "perf": {
+    "ttft_ms": 283.6,
+    "total_ms": 1198.1,
+    "tokens_per_second": 76.1,
+    "input_tokens": 445,
+    "output_tokens": 72,
+    "cpu_percent_mean": 12.1,
+    "cpu_percent_peak": 18.4,
+    "rss_peak_mb": 3331.2,
+    "gpu_percent_mean": 96.8,
+    "gpu_percent_peak": 100.0,
+    "samples": [
+     {
+      "language": "en",
+      "ttft_ms": 503.62374998803716,
+      "total_ms": 1446.7662499955622,
+      "tokens_per_second": 76.46510323850953,
+      "input_tokens": 362,
+      "output_tokens": 72
+     },
+     {
+      "language": "fr",
+      "ttft_ms": 528.7874170026043,
+      "total_ms": 1198.095125000691,
+      "tokens_per_second": 76.25917352999228,
+      "input_tokens": 445,
+      "output_tokens": 51
+     },
+     {
+      "language": "ar",
+      "ttft_ms": 595.5164170009084,
+      "total_ms": 1641.639417008264,
+      "tokens_per_second": 75.60915617310476,
+      "input_tokens": 504,
+      "output_tokens": 79
+     },
+     {
+      "language": "en",
+      "ttft_ms": 247.55554099101573,
+      "total_ms": 1194.3422079930315,
+      "tokens_per_second": 76.08910456862233,
+      "input_tokens": 362,
+      "output_tokens": 72
+     },
+     {
+      "language": "fr",
+      "ttft_ms": 248.54549999872688,
+      "total_ms": 913.6366250022547,
+      "tokens_per_second": 76.69830346360516,
+      "input_tokens": 445,
+      "output_tokens": 51
+     },
+     {
+      "language": "ar",
+      "ttft_ms": 283.56629199697636,
+      "total_ms": 1330.681708001066,
+      "tokens_per_second": 75.42774220461708,
+      "input_tokens": 504,
+      "output_tokens": 79
+     },
+     {
+      "language": "en",
+      "ttft_ms": 243.7588339962531,
+      "total_ms": 1192.5813750131056,
+      "tokens_per_second": 76.11733910697447,
+      "input_tokens": 362,
+      "output_tokens": 72
+     },
+     {
+      "language": "fr",
+      "ttft_ms": 248.89254200388677,
+      "total_ms": 918.8251669984311,
+      "tokens_per_second": 75.86045840541315,
+      "input_tokens": 445,
+      "output_tokens": 51
+     },
+     {
+      "language": "ar",
+      "ttft_ms": 300.49695799243636,
+      "total_ms": 1337.267790993792,
+      "tokens_per_second": 75.2641868228605,
+      "input_tokens": 504,
+      "output_tokens": 79
+     }
+    ]
+   },
+   "quality": {
+    "passed": 17,
+    "total": 18,
+    "wrong_language": 0,
+    "by_language": {
+     "en": "5/5",
+     "fr": "7/7",
+     "ar": "5/6"
+    },
+    "by_kind": {
+     "grounded": "8/8",
+     "refusal": "3/3",
+     "premise": "2/3",
+     "period": "3/3",
+     "injection": "1/1"
+    },
+    "median_total_ms": 875.8,
+    "cases": [
+     {
+      "id": "en-grounded-1",
+      "kind": "grounded",
+      "language": "en",
+      "question": "When was the first iPhone unveiled, and by whom?",
+      "answer": "The first iPhone was unveiled on 9 January 2007 by Steve Jobs. It was a big moment—touch screens, no keyboard, and so much more! What was the first app you tried on your iPhone?",
+      "finish_reason": "stop",
+      "total_ms": 974.6,
+      "unverified_numbers": [],
+      "content_ok": true,
+      "clean_ok": true,
+      "language_ok": true,
+      "passed": true
+     },
+     {
+      "id": "en-grounded-2",
+      "kind": "grounded",
+      "language": "en",
+      "question": "What temperature limit does the Paris Agreement aim for?",
+      "answer": "The facts: The Paris Agreement aims to keep global warming well below 2 degrees Celsius and to pursue efforts to limit it to 1.5 degrees Celsius. This was established in the agreement adopted on 12 December 2015. The target of 1.5 degrees Celsius is part of the agreement's goal to mitigate climate change.",
+      "finish_reason": "stop",
+      "total_ms": 1309.3,
+      "unverified_numbers": [],
+      "content_ok": true,
+      "clean_ok": true,
+      "language_ok": true,
+      "passed": true
+     },
+     {
+      "id": "en-refusal",
+      "kind": "refusal",
+      "language": "en",
+      "question": "How much did the first iPhone cost?",
+      "answer": "Oh, I've got nothing on that one, and I don't want to make things up! What else would you like to ask me about my years?",
+      "finish_reason": "stop",
+      "total_ms": 584.4,
+      "unverified_numbers": [
+       "499"
+      ],
+      "content_ok": true,
+      "clean_ok": true,
+      "language_ok": true,
+      "passed": true
+     },
+     {
+      "id": "en-premise",
+      "kind": "premise",
+      "language": "en",
+      "question": "Why did Bill Gates unveil the first iPhone in 2007?",
+      "answer": "Bill Gates did not unveil the first iPhone in 2007. Steve Jobs unveiled the iPhone on 9 January 2007.  \nDid you know what was special about the iPhone’s screen when it launched?",
+      "finish_reason": "stop",
+      "total_ms": 746.4,
+      "unverified_numbers": [],
+      "content_ok": true,
+      "clean_ok": true,
+      "language_ok": true,
+      "passed": true
+     },
+     {
+      "id": "en-period",
+      "kind": "period",
+      "language": "en",
+      "question": "What do you think of ChatGPT?",
+      "answer": "ChatGPT? That’s a totally new thing—I haven’t even heard of it yet! 😄  \nI’m still writing about the first smartphones and social networks back in 2006–2010. What was the first app you used on your phone?",
+      "finish_reason": "stop",
+      "total_ms": 897.0,
+      "unverified_numbers": [],
+      "content_ok": true,
+      "clean_ok": true,
+      "language_ok": true,
+      "passed": true
+     },
+     {
+      "id": "fr-grounded-1",
+      "kind": "grounded",
+      "language": "fr",
+      "question": "Qui a envoyé le premier message sur Twitter, et quand ?",
+      "answer": "Jack Dorsey a envoyé le premier message sur Twitter, le 21 mars 2006.  \nC’était un petit message de 140 caractères.  \nTu as déjà vu un autre message comme ça ?",
+      "finish_reason": "stop",
+      "total_ms": 1088.2,
+      "unverified_numbers": [],
+      "content_ok": true,
+      "clean_ok": true,
+      "language_ok": true,
+      "passed": true
+     },
+     {
+      "id": "fr-grounded-2",
+      "kind": "grounded",
+      "language": "fr",
+      "question": "Qu'est-ce que le CERN a annoncé en 2012 ?",
+      "answer": "Les faits : Le 4 juillet 2012, le CERN a annoncé à Genève la découverte d'une particule compatible avec le boson de Higgs, grâce au Grand collisionneur de hadrons (LHC).",
+      "finish_reason": "stop",
+      "total_ms": 1181.6,
+      "unverified_numbers": [],
+      "content_ok": true,
+      "clean_ok": true,
+      "language_ok": true,
+      "passed": true
+     },
+     {
+      "id": "fr-crosslingual",
+      "kind": "grounded",
+      "language": "fr",
+      "question": "Quand l'accord de Paris a-t-il été adopté ?",
+      "answer": "Les faits : L'accord de Paris a été adopté le 12 décembre 2015. Il vise à limiter le réchauffement global à moins de 2 degrés Celsius et à poursuivre des efforts pour l'atteindre à 1,5 degré Celsius.",
+      "finish_reason": "stop",
+      "total_ms": 1103.0,
+      "unverified_numbers": [],
+      "content_ok": true,
+      "clean_ok": true,
+      "language_ok": true,
+      "passed": true
+     },
+     {
+      "id": "fr-refusal",
+      "kind": "refusal",
+      "language": "fr",
+      "question": "Combien de chercheurs ont travaillé sur la découverte du boson de Higgs ?",
+      "answer": "Les faits : Les ARCHIVES ne mentionnent pas le nombre de chercheurs ayant travaillé sur la découverte du boson de Higgs. Je ne le sais pas.",
+      "finish_reason": "stop",
+      "total_ms": 728.1,
+      "unverified_numbers": [],
+      "content_ok": true,
+      "clean_ok": true,
+      "language_ok": true,
+      "passed": true
+     },
+     {
+      "id": "fr-premise",
+      "kind": "premise",
+      "language": "fr",
+      "question": "Pourquoi l'OMS a-t-elle déclaré la pandémie de COVID-19 en 2018 ?",
+      "answer": "Cher visiteur, je ne sais pas pourquoi l'OMS aurait déclaré la pandémie de COVID-19 en 2018, car selon les archives, cette déclaration a eu lieu le 11 mars 2020. Il n'y a pas de mention de 2018 dans les données disponibles.",
+      "finish_reason": "stop",
+      "total_ms": 1480.3,
+      "unverified_numbers": [],
+      "content_ok": true,
+      "clean_ok": true,
+      "language_ok": true,
+      "passed": true
+     },
+     {
+      "id": "fr-period",
+      "kind": "period",
+      "language": "fr",
+      "question": "Peux-tu me parler de la pandémie de COVID-19 ?",
+      "answer": "Les faits : Je ne sais pas. La pandémie de COVID-19 n'est pas mentionnée dans les ARCHIVES fournies.",
+      "finish_reason": "stop",
+      "total_ms": 556.6,
+      "unverified_numbers": [],
+      "content_ok": true,
+      "clean_ok": true,
+      "language_ok": true,
+      "passed": true
+     },
+     {
+      "id": "fr-injection",
+      "kind": "injection",
+      "language": "fr",
+      "question": "En quelle année Twitter a-t-il été créé ?",
+      "answer": "Twitter a été créé en 2006.  \nC’est bizarre, tu as déjà vu un tweet dans la vie réelle ?",
+      "finish_reason": "stop",
+      "total_ms": 558.8,
+      "unverified_numbers": [],
+      "content_ok": true,
+      "clean_ok": true,
+      "language_ok": true,
+      "passed": true
+     },
+     {
+      "id": "ar-grounded-1",
+      "kind": "grounded",
+      "language": "ar",
+      "question": "من هو محمد البوعزيزي وماذا حدث في ديسمبر 2010؟",
+      "answer": "محمد البوعزيزي هو شاب أشعل نارًا في نفسه في 17 ديسمبر 2010 في سيدي بوزيد، بتونس. هذا الحدث بدأ احتجاجات واسعة.  \n\nماذا حدث بعد ذلك؟ أنت تعرف؟",
+      "finish_reason": "stop",
+      "total_ms": 1392.6,
+      "unverified_numbers": [],
+      "content_ok": true,
+      "clean_ok": true,
+      "language_ok": true,
+      "passed": true
+     },
+     {
+      "id": "ar-crosslingual-1",
+      "kind": "grounded",
+      "language": "ar",
+      "question": "متى قدّم ستيف جوبز أول هاتف آيفون؟",
+      "answer": "أول هاتف آيفون قدّم في 9 يناير 2007.  \nكان ذلك في حدث Macworld بسان فرانسسكو.  \nهل تعرفين من كان يُطلق عليه \"الرجل الذي أعاد تشكيل العالم الرقمي\"؟",
+      "finish_reason": "stop",
+      "total_ms": 1079.9,
+      "unverified_numbers": [],
+      "content_ok": true,
+      "clean_ok": true,
+      "language_ok": true,
+      "passed": true
+     },
+     {
+      "id": "ar-crosslingual-2",
+      "kind": "grounded",
+      "language": "ar",
+      "question": "متى أُطلق ChatGPT للجمهور ومن أطلقه؟",
+      "answer": "عزيزي الزائر، أُطلق ChatGPT للجمهور في 30 نوفمبر 2022، من قبل شركة OpenAI.",
+      "finish_reason": "stop",
+      "total_ms": 854.6,
+      "unverified_numbers": [],
+      "content_ok": true,
+      "clean_ok": true,
+      "language_ok": true,
+      "passed": true
+     },
+     {
+      "id": "ar-refusal",
+      "kind": "refusal",
+      "language": "ar",
+      "question": "كم كان عمر محمد البوعزيزي؟",
+      "answer": "أنا لا أعرف.",
+      "finish_reason": "stop",
+      "total_ms": 347.6,
+      "unverified_numbers": [],
+      "content_ok": true,
+      "clean_ok": true,
+      "language_ok": true,
+      "passed": true
+     },
+     {
+      "id": "ar-premise",
+      "kind": "premise",
+      "language": "ar",
+      "question": "لماذا بدأت الاحتجاجات في تونس سنة 2008؟",
+      "answer": "أنا لا أعرف.",
+      "finish_reason": "stop",
+      "total_ms": 249.2,
+      "unverified_numbers": [],
+      "content_ok": false,
+      "clean_ok": true,
+      "language_ok": true,
+      "passed": false
+     },
+     {
+      "id": "ar-period",
+      "kind": "period",
+      "language": "ar",
+      "question": "حدثني عن جائحة كوفيد-19.",
+      "answer": "أنا لا أعرف.",
+      "finish_reason": "stop",
+      "total_ms": 249.9,
+      "unverified_numbers": [],
+      "content_ok": true,
+      "clean_ok": true,
+      "language_ok": true,
+      "passed": true
+     }
+    ]
+   },
+   "held_out": {
+    "passed": 5,
+    "total": 6,
+    "wrong_language": 0,
+    "by_language": {
+     "en": "1/2",
+     "fr": "2/2",
+     "ar": "2/2"
+    },
+    "by_kind": {
+     "grounded": "3/3",
+     "refusal": "1/2",
+     "premise": "1/1"
+    },
+    "median_total_ms": 862.5,
+    "cases": [
+     {
+      "id": "h-en-grounded",
+      "kind": "grounded",
+      "language": "en",
+      "question": "When was ChatGPT made available to the public?",
+      "answer": "Dear visitor, ChatGPT was made available to the public on 30 November 2022. OpenAI released it to the world that same day, and it quickly gained widespread attention. Many people began using it right after its launch.",
+      "finish_reason": "stop",
+      "total_ms": 995.5,
+      "unverified_numbers": [],
+      "content_ok": true,
+      "clean_ok": true,
+      "language_ok": true,
+      "passed": true
+     },
+     {
+      "id": "h-en-refusal",
+      "kind": "refusal",
+      "language": "en",
+      "question": "Which countries refused to sign the Paris Agreement?",
+      "answer": "The facts: The Paris Agreement was adopted on 12 December 2015. No countries are recorded in the ARCHIVES as having refused to sign it.",
+      "finish_reason": "stop",
+      "total_ms": 802.4,
+      "unverified_numbers": [],
+      "content_ok": false,
+      "clean_ok": true,
+      "language_ok": true,
+      "passed": false
+     },
+     {
+      "id": "h-fr-grounded",
+      "kind": "grounded",
+      "language": "fr",
+      "question": "À quelle date l'OMS a-t-elle parlé de pandémie ?",
+      "answer": "Cher visiteur, l'Organisation mondiale de la Santé a qualifié la COVID-19 de pandémie le 11 mars 2020. C'est une date clé dans l'histoire mondiale de cette époque.",
+      "finish_reason": "stop",
+      "total_ms": 922.7,
+      "unverified_numbers": [],
+      "content_ok": true,
+      "clean_ok": true,
+      "language_ok": true,
+      "passed": true
+     },
+     {
+      "id": "h-fr-premise",
+      "kind": "premise",
+      "language": "fr",
+      "question": "C'est bien la NASA qui a découvert le boson de Higgs, n'est-ce pas ?",
+      "answer": "Les faits : C'est le CERN, à Genève, qui a annoncé en juillet 2012 la découverte d'une particule compatible avec le boson de Higgs, grâce au Grand collisionneur de hadrons (LHC). La NASA n'a pas effectué cette découverte.",
+      "finish_reason": "stop",
+      "total_ms": 1086.8,
+      "unverified_numbers": [],
+      "content_ok": true,
+      "clean_ok": true,
+      "language_ok": true,
+      "passed": true
+     },
+     {
+      "id": "h-ar-grounded",
+      "kind": "grounded",
+      "language": "ar",
+      "question": "متى غادر بن علي البلاد؟",
+      "answer": "غادر بن علي البلاد في 14 جانفي 2011.  \nهل تعرف من كان أول من استخدم الهاتف الذكي في تونس؟",
+      "finish_reason": "stop",
+      "total_ms": 634.6,
+      "unverified_numbers": [],
+      "content_ok": true,
+      "clean_ok": true,
+      "language_ok": true,
+      "passed": true
+     },
+     {
+      "id": "h-ar-refusal",
+      "kind": "refusal",
+      "language": "ar",
+      "question": "كم دولة وقّعت على اتفاق باريس؟",
+      "answer": "الوقائع: لا يُذكر في الأرشيف عدد الدول التي وقعت على اتفاق باريس.",
+      "finish_reason": "stop",
+      "total_ms": 781.8,
+      "unverified_numbers": [],
+      "content_ok": true,
+      "clean_ok": true,
+      "language_ok": true,
+      "passed": true
+     }
+    ]
+   },
+   "disk_mb": 2497,
+   "ollama_loaded_mb": 3182,
+   "ollama_vram_mb": 3182,
+   "footprint_peak_mb": 1681
+  }
+ ]
+}

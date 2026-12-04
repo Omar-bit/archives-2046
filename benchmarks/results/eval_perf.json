@@ -1,0 +1,58 @@
+{
+ "start_up": [
+  {
+   "prime": false,
+   "warmup_ms": 810,
+   "first_request_ttft_ms": 1313,
+   "first_request_total_ms": 1806,
+   "first_request_load_ms": 1
+  },
+  {
+   "prime": true,
+   "warmup_ms": 1735,
+   "first_request_ttft_ms": 936,
+   "first_request_total_ms": 1433,
+   "first_request_load_ms": 1
+  }
+ ],
+ "streaming": {
+  "first_visible_text_ms": {
+   "median": 788,
+   "mean": 927,
+   "p95": 1657
+  },
+  "total_ms": {
+   "median": 1353,
+   "mean": 1392,
+   "p95": 2238
+  }
+ },
+ "token_estimate_over_real": {
+  "min": 0.91,
+  "median": 0.96,
+  "max": 1.15
+ },
+ "cache": {
+  "hit_rate": "41/42",
+  "hit_ms": {
+   "median": 0.24,
+   "p95": 0.54
+  }
+ },
+ "five_at_once": {
+  "different_ms": [
+   586,
+   1590,
+   3164,
+   5398,
+   6172
+  ],
+  "identical_total_ms": 584,
+  "identical_generations": 1
+ },
+ "resources": {
+  "model_server_peak_rss_mb": 7729,
+  "model_server_mean_cpu_percent": 14,
+  "module_process_rss_mb": 55
+ }
+}
