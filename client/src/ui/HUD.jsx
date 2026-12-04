@@ -8,6 +8,7 @@ import { RANKS, rankOf, COMBO_MS } from "../game/progress.js";
 import { ECHO_TOTAL } from "../game/echoCount.js";
 import { DESTINATIONS, travelTo } from "../world/travel.js";
 import { co } from "../world/Concert.jsx";
+import { combat } from "../world/combat.js";
 
 const PHASE = { PAST: "Le passé", COLLAPSE: "⚠ 2033 — Effondrement", RESCUE: "Sauvetage", ENDING: "2046" };
 
@@ -63,6 +64,7 @@ export default function HUD() {
       </div>}
 
       <div className={`crosshair ${s.aimTarget ? "locked" : ""}`} aria-hidden />
+      <CombatHUD />
       {s.aimTarget && !s.plaque && (
         <div className="aim-label" role="status"><kbd>F</kbd> / clic : {s.aimTarget.label}</div>
       )}
@@ -400,4 +402,32 @@ function RhythmHUD() {
     {ups.map((q, i) => <span key={i} className={`rhythm-cue ${q.res || ""}`} style={{ left: `calc(50% + ${Math.max(-0.4, q.dt) * 160}px)` }}>{q.glyph}</span>)}
     <div className="rhythm-info">Série {co.combo}  |  {co.hits} / {co.cues.length}</div>
   </div>;
+}
+
+// Third-person combat feedback: hit marker on the crosshair, kill flash, shield bar, damage vignette.
+function CombatHUD() {
+  const hp = useStore((x) => x.hp), hurtAt = useStore((x) => x.hurtAt);
+  const marker = useRef(), [, tick] = useState(0);
+  useEffect(() => {
+    let raf;
+    const loop = () => {
+      const now = performance.now(), el = marker.current;
+      if (el) {
+        const k = now - combat.killAt < 260, h = now - combat.hitAt < 140;
+        el.className = `hitmarker ${k ? "kill" : h ? "hit" : ""}`;
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    loop();
+    const id = setInterval(() => tick((n) => n + 1), 500);
+    return () => { cancelAnimationFrame(raf); clearInterval(id); };
+  }, []);
+  const recent = performance.now() - hurtAt < 600;
+  return <>
+    <div ref={marker} className="hitmarker" aria-hidden />
+    {recent && <div className="damage-vignette" aria-hidden />}
+    {(hp < 100 || performance.now() - combat.lastHurt < 5000) && <div className="shield" role="meter" aria-label="Bouclier chrono" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(hp)}>
+      <span>BOUCLIER</span><div><i style={{ width: `${hp}%`, background: hp < 30 ? "#ef4444" : hp < 60 ? "#fbbf24" : "#22d3ee" }} /></div>
+    </div>}
+  </>;
 }

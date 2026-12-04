@@ -3,6 +3,7 @@
 // ladder for the first step, plant the flag, deploy the real experiments (seismometer, laser
 // retroreflector, solar-wind sheet), collect Moon rocks, long-jump in low gravity, and your
 // footprints stay in the dust. Real facts only. Client-only, like the other stopovers.
+import { unlockLetter } from "../game/letters.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Billboard, Stars, Text } from "@react-three/drei";
@@ -115,7 +116,7 @@ function openFact(f) {
 }
 function plantFlag() {
   mo.flag = true; sfx("land", { force: 1 }); sfx("success"); award(400, "Drapeau planté");
-  banner({ kicker: "21 JUILLET 1969", title: "LE DRAPEAU EST PLANTÉ", sub: "Une tige horizontale le garde déployé : il n'y a pas de vent sur la Lune.", style: "rank" }, 3500);
+  unlockLetter("moon"); banner({ kicker: "21 JUILLET 1969", title: "LE DRAPEAU EST PLANTÉ", sub: "Une tige horizontale le garde déployé : il n'y a pas de vent sur la Lune.", style: "rank" }, 3500);
   nextObjective();
 }
 function deploy(e) {

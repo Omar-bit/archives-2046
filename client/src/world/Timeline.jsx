@@ -3,6 +3,7 @@
 //  2019  the first image of a black hole: switch on the four radiotelescopes of the EHT network
 //  2020  Covid-19 lockdown: deliver groceries to neighbours while keeping your distance, then 8 pm
 // Client-only, like the other stopovers.
+import { unlockLetter } from "../game/letters.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Billboard, Stars, Text } from "@react-three/drei";
@@ -115,7 +116,7 @@ function deliver(i) {
     tl.covid = "done";
     const clean = tl.close === 0;
     award(clean ? 600 : 300, clean ? "Distances respectées" : "Solidarité");
-    banner({ kicker: "PRINTEMPS 2020", title: "20 H : TOUT LE MONDE APPLAUDIT", sub: clean ? "Livraisons faites sans frôler personne. Merci pour eux !" : "Livraisons faites. Pensez aux distances : elles protègent les plus fragiles.", style: "rank" }, 4500);
+    unlockLetter("covid"); banner({ kicker: "PRINTEMPS 2020", title: "20 H : TOUT LE MONDE APPLAUDIT", sub: clean ? "Livraisons faites sans frôler personne. Merci pour eux !" : "Livraisons faites. Pensez aux distances : elles protègent les plus fragiles.", style: "rank" }, 4500);
     let k = 0; const clap = setInterval(() => { sfx("tick", { pitch: 1.6 + Math.random() * 0.8, vol: 0.5 }); if (++k > 24) clearInterval(clap); }, 90);
     nextObjective();
   } else objective(`Covid-19 : prenez un autre sac (E au chariot) et livrez la porte suivante. ${tl.delivered.size} / 4`);

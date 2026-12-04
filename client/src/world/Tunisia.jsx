@@ -3,6 +3,7 @@
 // distress, race the "Mellouli" ghost through eight buoys, dive from the tower, pick jasmine for
 // the café, pet the village cat, discover real facts about Tunisia. Client-only (never touches the
 // shared game state), so it can't break solo or co-op.
+import { unlockLetter } from "../game/letters.js";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Billboard, Sky, Text } from "@react-three/drei";
@@ -88,9 +89,10 @@ export default function Tunisia() {
       const ts = [];
       const add = (lx, lz, t) => { const [x, z] = W(lx, lz); ts.push({ x, z, ...t }); };
       add(0, -40.5, { type: "tn", id: "tn-exit", label: "Revenir aux Archives", act: () => { sfx("portal"); useStore.setState({ escale: false, tnObjective: null }); } });
-      add(...TN_PEOPLE.amine.pos, { type: "tn", id: "tn-amine", label: "Parler à Amine, maître-nageur", act: talkAmine });
-      add(...TN_PEOPLE.sana.pos, { type: "tn", id: "tn-sana", label: "Parler à Coach Sana : le défi Mellouli", act: talkSana });
-      add(...TN_PEOPLE.hedi.pos, { type: "tn", id: "tn-hedi", label: "Parler à Am Hédi, le cafetier", act: talkHedi });
+      const chat = (k) => { const p = TN_PEOPLE[k]; return { id: k, name: p.name, role: `${p.role}  |  Sidi Bou Saïd`, year: "Aujourd'hui", hello: p.hello, fallback: "Pardon, avec le bruit des vagues je n'ai pas bien entendu. Tu peux répéter ?", color: "#38bdf8" }; };
+      add(...TN_PEOPLE.amine.pos, { type: "tn", id: "tn-amine", label: "Parler à Amine, maître-nageur  (T : discuter librement)", act: talkAmine, chat: chat("amine") });
+      add(...TN_PEOPLE.sana.pos, { type: "tn", id: "tn-sana", label: "Parler à Coach Sana : le défi Mellouli  (T : discuter)", act: talkSana, chat: chat("sana") });
+      add(...TN_PEOPLE.hedi.pos, { type: "tn", id: "tn-hedi", label: "Parler à Am Hédi, le cafetier  (T : discuter)", act: talkHedi, chat: chat("hedi") });
       for (const f of TN_FACTS) add(...f.pos, { type: "tn", id: `tn-f-${f.id}`, label: `Découvrir : ${f.title}`, act: () => openFact(f) });
       const t = nearest(p, ts, 3.2);
       return t;
@@ -358,7 +360,7 @@ function Rescue() {
       if (pz < 3 && terrainLocal(px, pz) > -0.4) {
         tn.rescue = "done"; sfx("success"); sfx("core");
         award(800, "Sauvetage");
-        banner({ kicker: "SAUVETAGE RÉUSSI", title: "VIE SAUVÉE", sub: "Amine vous salue : un vrai sauveteur !", style: "rank" }, 4000);
+        unlockLetter("sea"); banner({ kicker: "SAUVETAGE RÉUSSI", title: "VIE SAUVÉE", sub: "Amine vous salue : un vrai sauveteur !", style: "rank" }, 4000);
         useStore.setState({ confetti: performance.now() });
         objective("Bravo ! Essayez le défi Mellouli avec Coach Sana, ou le plongeoir au bout du ponton.");
         useStore.getState().say(TN_PEOPLE.amine.after, "Amine, maître-nageur", null, { mood: "warm", source: "script", append: true });

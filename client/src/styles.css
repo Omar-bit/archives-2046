@@ -390,3 +390,66 @@ body.cine-on .hud > :not(.cine), body.cine-on .expedition-overlay, body.cine-on 
 .rhythm-cue.parfait { color: #4ade80; } .rhythm-cue.bien { color: #facc15; } .rhythm-cue.rate { color: #ef4444; opacity: .5; }
 .rhythm-info { position: absolute; left: 50%; top: 82px; transform: translateX(-50%); font-size: 14px; color: #fde68a; }
 .photo-hint { position: absolute; right: 16px; bottom: 12px; font-size: 12px; letter-spacing: 2px; color: rgba(255,255,255,.7); background: rgba(0,0,0,.35); padding: 4px 10px; border-radius: 6px; }
+
+/* ── Third-person combat ── */
+.hitmarker { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px; pointer-events: none; opacity: 0; transition: opacity .08s; }
+.hitmarker::before, .hitmarker::after { content: ""; position: absolute; left: 50%; top: 50%; width: 26px; height: 2px; margin: -1px -13px; background: #fff; transform: rotate(45deg); box-shadow: 0 0 4px #000; }
+.hitmarker::after { transform: rotate(-45deg); }
+.hitmarker.hit { opacity: 1; }
+.hitmarker.kill { opacity: 1; transform: scale(1.4); }
+.hitmarker.kill::before, .hitmarker.kill::after { background: #f43f5e; }
+.damage-vignette { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 160px 40px rgba(239,68,68,.55); animation: dmgfade .6s ease-out forwards; }
+@keyframes dmgfade { from { opacity: 1 } to { opacity: 0 } }
+.reduced-motion .damage-vignette { animation: none; opacity: .5; }
+.shield { position: absolute; left: 50%; top: 96px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; font: 600 11px/1 system-ui, sans-serif; letter-spacing: .12em; color: #e2e8f0; text-shadow: 0 1px 2px #000; pointer-events: none; }
+.shield > div { width: 220px; height: 8px; border-radius: 4px; background: rgba(15,23,42,.7); border: 1px solid rgba(148,163,184,.4); overflow: hidden; }
+.shield i { display: block; height: 100%; transition: width .15s; }
+
+/* ── Free AI conversation with characters ── */
+.npc-chat { display: flex; flex-direction: column; }
+.chat-log { min-height: 160px; max-height: 44vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin: 14px 0; padding-right: 6px; }
+.chat-log p { margin: 0; padding: 10px 14px; border-radius: 10px; line-height: 1.55; max-width: 82%; font-size: 15px; }
+.chat-log p b { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .65; margin-bottom: 3px; }
+.chat-log .them { background: #d0dfed10; border-left: 3px solid var(--era-color); align-self: flex-start; color: #f0f1eb; }
+.chat-log .me { background: #22d3ee22; align-self: flex-end; color: #e0f2fe; }
+.chat-log .typing span { animation: blink 1s infinite; }
+@keyframes blink { 50% { opacity: .3 } }
+.chat-suggest { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.chat-suggest button { font-size: 12px; padding: 6px 10px; border-radius: 14px; }
+.chat-form { display: flex; gap: 8px; }
+.chat-form input { flex: 1; padding: 11px 14px; border-radius: 6px; border: 1px solid #bbcad540; background: #0b1020; color: #fff; font-size: 15px; }
+.chat-form input:focus { outline: 2px solid var(--era-color); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.dialogue-choices .ask-ai { border-color: var(--era-color); }
+
+/* ── Lina's letters and credits ── */
+.letter-backdrop { background: radial-gradient(ellipse at center, #1a1208cc, #050302f2); }
+.letter-card { width: min(640px, 100%); max-height: 88vh; overflow-y: auto; padding: 34px 44px 22px; border-radius: 4px; color: #3b2a1a;
+  background: linear-gradient(180deg, #f7ecd4, #efdfbd); box-shadow: 0 30px 90px #000c, inset 0 0 60px #c9a96e55; font-family: Georgia, "Times New Roman", serif; }
+.letter-kicker { font: 600 11px/1.4 system-ui, sans-serif; letter-spacing: .14em; color: #8a6a44; }
+.letter-card h2 { margin: 10px 0 2px; font-size: 26px; font-style: italic; color: #2b1d10; }
+.letter-age { margin: 0 0 18px; color: #8a6a44; font-style: italic; }
+.letter-p { font-size: 18px; line-height: 1.75; margin: 0 0 14px; opacity: 0; animation: letterIn 1.2s ease forwards; }
+@keyframes letterIn { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+.reduced-motion .letter-p { animation: none; opacity: 1; }
+.letter-sign { text-align: right; font-size: 26px; font-style: italic; margin: 8px 0 18px; color: #6b3d1e; }
+.letter-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid #c9a96e; padding-top: 14px; font: 12px system-ui, sans-serif; color: #7a5c3a; }
+.letter-card .mission-primary { background: #6b3d1e; color: #fff7e6; border-color: #6b3d1e; }
+.credits { position: fixed; inset: 0; z-index: 1200; background: #000; overflow: hidden; color: #e5e7eb; text-align: center; font-family: Georgia, serif; cursor: pointer; }
+.credits-roll { position: absolute; left: 50%; width: min(640px, 90vw); transform: translateX(-50%); top: 100%; animation: roll 42s linear forwards; }
+.credits-roll.still { top: 4%; animation: none; max-height: 92vh; overflow-y: auto; }
+@keyframes roll { to { top: -260% } }
+.credits h2 { font-size: 46px; margin: 8px 0; color: #fde68a; font-weight: 400; }
+.credits h3 { margin: 54px 0 10px; font: 600 12px system-ui, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: #94a3b8; }
+.credits p { margin: 6px 0; font-size: 19px; line-height: 1.6; }
+.credits .c-kicker { font: 600 13px system-ui, sans-serif; letter-spacing: .3em; color: #67e8f9; }
+.credits .c-sub { color: #cbd5e1; font-style: italic; }
+.credits .c-name { font-size: 30px; color: #fff; }
+.credits .c-small { font-size: 13px; color: #94a3b8; margin-top: 14px; }
+.credits .c-end { margin-top: 90px; font-size: 24px; font-style: italic; color: #fde68a; }
+.credits-skip { position: absolute; right: 20px; bottom: 18px; background: transparent; color: #94a3b8; border: 1px solid #334155; }
+.journal-letters { border-left: 3px solid #c9a96e; padding-left: 14px; margin-bottom: 18px; }
+.letters-list { list-style: none; padding: 0; display: grid; gap: 4px; }
+.letters-list button { background: none; border: none; color: #f7ecd4; font-family: Georgia, serif; font-size: 15px; cursor: pointer; padding: 3px 0; text-align: left; }
+.letters-list button span { color: #a8a29e; }
+.letters-list .locked { color: #64748b; font-size: 13px; }

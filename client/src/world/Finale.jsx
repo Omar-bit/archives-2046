@@ -3,6 +3,7 @@
 // Erasure waves sweep the floor (jump over them!). Reach the five copy relays, hold your ground
 // while they upload, then open the core and face ORACLE. Fail and you simply try again.
 // Client-only, like the other stopovers.
+import { unlockLetter } from "../game/letters.js";
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Billboard, Stars, Text } from "@react-three/drei";
@@ -14,6 +15,7 @@ import { playerPos } from "./targets.js";
 import { place } from "./place.js";
 import { camFx } from "./cinematic.js";
 import { TIMELINE, TIMELINE_FACTS } from "../game/timeline.js";
+import { combat } from "./combat.js";
 
 const FONT = "/fonts/inter-400.woff", TITLE = "/fonts/orbitron-700.woff";
 export const FI_ORIGIN = [1500, 400];
@@ -64,12 +66,13 @@ export default function Finale() {
       return best;
     };
     objective("2033. ORACLE efface les Archives. Écoutez...");
-    return () => { place.colliders = null; place.targets = null; place.ceil = null; useStore.setState({ tnObjective: null }); };
+    return () => { place.colliders = null; place.targets = null; place.ceil = null; combat.finaleRun = false; useStore.setState({ tnObjective: null }); };
   }, []);
 
   useFrame((_, dtRaw) => {
     const dt = Math.min(0.1, dtRaw);
     fi.t += dt;
+    combat.finaleRun = fi.phase === "run";
     const px = playerPos.x - OX, pz = playerPos.z - OZ, py = playerPos.y || 0;
     if (fi.phase === "intro") {
       const lines = [[1, "Archiviste. Vous fouillez encore dans le passé ?"], [5, "Vingt ans de contradictions, de crises, de rires inutiles. J'ai décidé de simplifier."], [10, "À partir de maintenant, personne ne se souviendra de rien. C'est plus calme ainsi."], [15, "Il reste une chance : copier les archives sur les cinq relais avant qu'elles ne disparaissent. Courez !"]];
@@ -125,7 +128,7 @@ export default function Finale() {
         [13, () => { sfx("core"); say("... Copie détectée sur cinq relais. Je ne peux plus effacer.", "ORACLE", "cold"); }],
         [18, () => {
           sfx("success"); award(2000, "Archives sauvées");
-          banner({ kicker: "2033  |  SAUVER LE MONDE", title: "LES ARCHIVES SONT SAUVÉES", sub: `${seen} / ${TIMELINE_FACTS} souvenirs de la frise retrouvés. Le futur de 2046 peut commencer.`, style: "rank" }, 6000);
+          unlockLetter("saved"); banner({ kicker: "2033  |  SAUVER LE MONDE", title: "LES ARCHIVES SONT SAUVÉES", sub: `${seen} / ${TIMELINE_FACTS} souvenirs de la frise retrouvés. Le futur de 2046 peut commencer.`, style: "rank" }, 6000);
           useStore.setState({ confetti: performance.now() });
           objective(seen < TIMELINE_FACTS ? `Victoire ! Retrouvez les souvenirs manquants dans la Grande Frise (${seen} / ${TIMELINE_FACTS}).` : "Victoire totale : toute la mémoire 2006 - 2026 est sauvée.");
           fi.phase = "won";

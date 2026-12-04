@@ -3,6 +3,7 @@
 // (press the arrows on the beat) to learn the moves. The music is ORIGINAL, generated live with
 // WebAudio (copyrighted recordings are not bundled). Facts about the artist are real and neutral;
 // no likeness and no invented quotes. Client-only.
+import { unlockLetter } from "../game/letters.js";
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Billboard, Text } from "@react-three/drei";
@@ -135,7 +136,7 @@ export default function Concert() {
       const pct = Math.round(co.hits / CUES * 100);
       sfx(pct >= 80 ? "success" : "core");
       award(pct >= 80 ? 800 : 200, pct >= 80 ? "Roi de la piste" : "Danse terminée");
-      banner({ kicker: "CONCERT HOMMAGE", title: `${pct} % EN RYTHME`, sub: `${co.perfect} parfaits, meilleure série : ${co.best}. ${pct >= 80 ? "La foule est en délire !" : "Réessayez : E sur la piste."}`, style: "rank" }, 4500);
+      unlockLetter("dance"); banner({ kicker: "CONCERT HOMMAGE", title: `${pct} % EN RYTHME`, sub: `${co.perfect} parfaits, meilleure série : ${co.best}. ${pct >= 80 ? "La foule est en délire !" : "Réessayez : E sur la piste."}`, style: "rank" }, 4500);
       objective("Rejouez sur la piste (E), ou découvrez l'histoire de l'artiste aux piliers lumineux.");
     }
   });

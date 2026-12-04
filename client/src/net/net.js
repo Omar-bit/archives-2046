@@ -1,5 +1,6 @@
 // Network layer. The rest of the app only calls: startSolo, startOnline, dispatch, sendMove, leave.
 // Solo mode runs the SAME shared reducer locally, so every feature works offline.
+import { unlockLetter, resetLetterVisit } from "../game/letters.js";
 import { io } from "socket.io-client";
 import { applyAction, createGameState, positionActions, reachableRoom } from "@shared/game.js";
 import { MUSEUM, BEATS, ENDINGS } from "@shared/museum.js";
@@ -178,6 +179,7 @@ function handleEvent(event) {
       store.showToast(`Mémoire restaurée : ${MUSEUM.rooms[event.roomIndex].name}${who && event.by !== store.myId ? ` (par ${who})` : ""}`);
       if (game.phase === "RESCUE") useStore.setState({ alert: 0 });
       award(1000, "Noyau");
+      unlockLetter(["phone", "science", "oracle", "blackout"][event.roomIndex]);
       // after the first core, ORACLE notices the Archivist
       cinema("restore", { room: event.roomIndex }, event.roomIndex === 0 ? () => cinema("awaken", {}, () => oracle("awaken", { once: false })) : null);
       break;
@@ -234,6 +236,7 @@ function handleEvent(event) {
       break;
     case "game:restart":
       guideEpoch++;
+      resetLetterVisit();
       useStore.setState({ wallPosted: false });
       input.respawn = true;
       useStore.setState({ ...FRESH_UI, currentRoom: 0 });
@@ -297,7 +300,8 @@ export function onEnterRoom(i) {
 
   if (i === MUSEUM.rooms.length - 1 && game.ending && !store.epiloguePlayed) {
     useStore.setState({ epiloguePlayed: true });
-    const openPanel = () => useStore.setState({ endingOpen: true });
+    // the epilogue leads to Lina's last letter, then the credits, then "Votre 2046"
+    const openPanel = () => { if (!unlockLetter("last", { ending: game.ending })) useStore.setState({ endingOpen: true }); };
     store.say(`${ENDINGS[game.ending].title}.`, "Épilogue", null, { mood: defaultMood("ending", game), source: "script" });
     requestGuide("ending", { roomIndex: i }).then((g) => {
       if (!g) return;
@@ -423,3 +427,17 @@ export function requestGuide(trigger, params = {}) {
 }
 
 const guideItems = (g) => g.lines.map((text) => ({ text, speaker: g.speaker, source: g.source, mood: g.mood }));
+
+// ── Intelligent NPCs ──────────────────────────────────────────
+// Resolves { ok, text } and never rejects: the chat falls back to scripted lines.
+export async function askNpc(npcId, question, history) {
+  try {
+    const r = await fetch(`${serverUrl()}/api/npc`, {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ npcId, question, history: history.map(({ role, content }) => ({ role, content })) }),
+      signal: AbortSignal.timeout(26000)
+    });
+    const body = await r.json().catch(() => ({}));
+    return r.ok && body.text ? { ok: true, text: body.text } : { ok: false };
+  } catch { return { ok: false }; }
+}

@@ -4,6 +4,7 @@ import { EXPEDITIONS } from "@shared/expeditions.js";
 import { dispatch } from "../net/net.js";
 import { useStore } from "../state/store.js";
 import { useDialog } from "./useDialog.js";
+import { openNpcChat } from "./npcChatOpen.js";
 
 export default function Encounter() {
   const encounter = useStore((s) => s.encounter);
@@ -55,6 +56,7 @@ function EncounterBody({ encounter: e }) {
         <blockquote className="encounter-line">« {line} »</blockquote>
         <div className="dialogue-choices">
           <button onClick={() => setQuestion(!question)}><span>?</span>{question ? "Revenons à la mission." : npc.question}</button>
+          <button className="ask-ai" onClick={() => openNpcChat({ name: npc.name, role: npc.role, year: def.year, hello: line, fallback: npc.answer, color: def.color })}><span>...</span>Parler librement avec {npc.name.replace(/^Dr /, "")} (IA)</button>
           {e.npc === 0 && !progress.started && <>
             <button onClick={() => { send({ kind: "accept", approach: "listen" }); setQuestion(false); }}><span>01</span>Expliquez-moi. Je veux vous aider.</button>
             <button onClick={() => { send({ kind: "accept", approach: "direct" }); setQuestion(false); }}><span>02</span>Allons-y. Dites-moi où commencer.</button>
@@ -66,7 +68,7 @@ function EncounterBody({ encounter: e }) {
         {window.speechSynthesis && <button className="voice-toggle" aria-pressed={voice} onClick={() => setVoice(!voice)}>{voice ? "Couper la lecture vocale" : "Écouter le dialogue"}</button>}
       </>}
       {feedback && <p className="mission-notice" role="status">{feedback}</p>}
-      <footer>{task ? "Les erreurs sont réversibles. Aucun objectif terminé n'est perdu." : "Personnage fictif · dialogue écrit pour cette reconstitution"}<span>ÉCHAP · FERMER</span></footer>
+      <footer>{task ? "Les erreurs sont réversibles. Aucun objectif terminé n'est perdu." : "Personnage fictif · dialogue écrit pour cette reconstitution, conversation libre générée par IA"}<span>ÉCHAP · FERMER</span></footer>
     </section>
   </div>;
 }

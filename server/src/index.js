@@ -14,6 +14,7 @@ import { SYMBOLS } from "../../shared/puzzles/index.js";
 import { getGuide, aiStatus } from "./ai/gateway.js";
 import { createJsonWallRepo } from "./wall.js";
 import { checkMessage, cleanName } from "../../shared/moderation.js";
+import { askNpc, parseNpcRequest, npcRateOk, npcIds, npcServiceReady } from "./npcs.js";
 
 // Optional server/.env (AI_PROVIDER, AI_API_KEY, …) — real env vars win.
 try { process.loadEnvFile(fileURLToPath(new URL("../.env", import.meta.url))); } catch { /* no .env */ }
@@ -32,6 +33,16 @@ app.post("/api/guide", async (req, res) => {
   if (!reqd || !game) return res.status(400).json({ error: "bad request" });
   const playerNames = Array.isArray(req.body.playerNames) ? req.body.playerNames.slice(0, 4).map(String) : [];
   res.json(await getGuide(reqd.trigger, game, { ...reqd, playerNames, rateKey: `solo:${req.ip}` }));
+});
+
+// ── Intelligent NPCs (museum-ai-service) ──
+app.get("/api/npc", async (_, res) => res.json({ ready: await npcServiceReady(), npcs: npcIds() }));
+app.post("/api/npc", async (req, res) => {
+  const q = parseNpcRequest(req.body);
+  if (!q) return res.status(400).json({ ok: false, error: "bad_request" });
+  if (!npcRateOk(`ip:${req.ip}`)) return res.status(429).json({ ok: false, error: "rate_limited" });
+  const r = await askNpc(q);
+  res.status(r.ok ? 200 : 503).json(r);
 });
 
 // ── 2046 message wall ──

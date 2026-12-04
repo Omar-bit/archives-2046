@@ -22,6 +22,7 @@ import Concert from "./Concert.jsx";
 import Finale from "./Finale.jsx";
 import EraActivities from "./EraActivities.jsx";
 import { EXPEDITIONS } from "@shared/expeditions.js";
+import Sentinels from "./Sentinels.jsx";
 
 function AlertLight() {
   const alert = useStore((s) => s.alert);
@@ -57,6 +58,7 @@ export default function Scene() {
         {era == null ? <><Atrium /><Museum /><Props /><Puzzles /><EraPortals /><Guide /></> : era < 0 ? (escale === "berlin" ? <Stadium /> : escale === "moon" ? <Moon /> : escale === "timeline" ? <Timeline /> : escale === "concert" ? <Concert /> : escale === "finale" ? <Finale /> : <Tunisia />) : <><Expedition era={era} /><EraActivities era={era} /></>}
         <Echoes />
         <Beam />
+        <Sentinels />
         <RemotePlayers />
       </Suspense>
       <Player />

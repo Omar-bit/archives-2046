@@ -6,6 +6,8 @@ import { useStore } from "../state/store.js";
 import { useDialog } from "./useDialog.js";
 import { DISCOVERY_FOOTAGE, ERA_REELS, mediaUrl } from "../game/footage.js";
 import { playReel } from "./Footage.jsx";
+import { LettersList } from "./Letter.jsx";
+import { foundLetters, LETTER_TOTAL, musicBox } from "../game/letters.js";
 
 export function DiscoveryCard() {
   const d = useStore((s) => s.discovery);
@@ -42,6 +44,11 @@ export function Journal() {
   return <div className="encounter-backdrop">
     <section ref={ref} className="journal" role="dialog" aria-modal="true" aria-labelledby="journal-title">
       <div className="journal-head"><h2 id="journal-title">Carnet d'époque</h2><span>{seen.length} / {CULTURE_TOTAL} découvertes</span><button onClick={close} aria-label="Fermer le carnet">Fermer</button></div>
+      <article className="journal-letters">
+        <h3>Les lettres de Lina  |  {foundLetters().length} / {LETTER_TOTAL}</h3>
+        <p className="journal-zeit">Une petite fille née à Tunis le soir de la finale de 2006 a caché des lettres pour le futur. Vivez les grands moments pour les retrouver.</p>
+        <LettersList onOpen={(l) => { close(); useStore.setState({ letter: l }); musicBox(); }} />
+      </article>
       <div className="journal-eras">
         {ERA_CULTURE.map((c, e) => <article key={e} style={{ "--era": EXPEDITIONS[e].color }}>
           <h3>{EXPEDITIONS[e].year}  |  {EXPEDITIONS[e].title}</h3>

@@ -11,6 +11,7 @@ import { useStore } from "../state/store.js";
 import { buildColliders, resolve, segmentClear } from "./colliders.js";
 import { dispatch, onEnterRoom, sendMove, localTick } from "../net/net.js";
 import { Body, MUZZLE, animateBody } from "./Body.jsx";
+import { openNpcChat } from "../ui/npcChatOpen.js";
 import { sfx, setListener } from "../audio/sfx.js";
 import { stepPhysics, setPhysicsColliders, rayBodies, impulse } from "./Physics.jsx";
 import { award, discover } from "../game/progress.js";
@@ -46,7 +47,7 @@ export default function Player() {
   const cooldown = useRef(0), lastAimKeys = useRef(false), walkT = useRef(0);
   const lastEra = useRef(undefined);
   const color = useStore((s) => s.players[s.myId]?.color || "#38bdf8");
-  if (import.meta.env.DEV || location.search.includes("debug")) window.__a2046 = { pos: pos.current, yaw, pitch, store: useStore, dispatch };
+  if (import.meta.env.DEV || location.search.includes("debug")) window.__a2046 = { pos: pos.current, yaw, pitch, avatar, store: useStore, dispatch };
 
   // Keyboard + mouse wiring
   useEffect(() => {
@@ -64,6 +65,7 @@ export default function Player() {
       if (e.code === "KeyK") { document.exitPointerLock?.(); useStore.setState((s) => ({ showHowTo: !s.showHowTo })); }
       if (e.code === "KeyP" && !useStore.getState().cinematic) useStore.setState((s) => ({ photo: !s.photo }));
       if (e.code === "KeyH") useStore.setState((s) => ({ showHelp: !s.showHelp }));
+      if (e.code === "KeyT" && useStore.getState().nearTarget?.chat) { e.preventDefault(); input.keys.delete("KeyT"); openNpcChat(useStore.getState().nearTarget.chat); }
       if (e.code.startsWith("Arrow") || e.code === "Space") e.preventDefault();
     };
     const up = (e) => input.keys.delete(e.code);
@@ -72,11 +74,11 @@ export default function Player() {
     let dragging = false;
     const mdown = (e) => {
       if (e.pointerType === "touch") return; // touch handled by HUD
-      if (document.pointerLockElement === el && e.button === 0) { input.fire = true; input.fireFromKeys = false; return; }
+      if (document.pointerLockElement === el && e.button === 0) { input.fire = true; input.fireHeld = true; input.fireFromKeys = false; return; }
       dragging = true;
       if (!document.pointerLockElement) el.requestPointerLock?.()?.catch?.(() => {});
     };
-    const mup = () => { dragging = false; };
+    const mup = () => { dragging = false; input.fireHeld = false; };
     const mmove = (e) => {
       if (document.pointerLockElement === el || dragging) {
         input.lookDX += e.movementX; input.lookDY += e.movementY;
@@ -108,8 +110,9 @@ export default function Player() {
 
     if (input.respawn) {
       input.respawn = false;
-      p.x = SPAWN[0]; p.z = SPAWN[1]; m.y = 0; m.vy = 0; yaw.current = 0; pitch.current = -0.12;
-      lastEra.current = undefined;
+      const at = input.respawnAt; input.respawnAt = null;
+      p.x = at ? at[0] : SPAWN[0]; p.z = at ? at[1] : SPAWN[1]; m.y = 0; m.vy = 0; yaw.current = 0; pitch.current = -0.12;
+      if (!at) lastEra.current = undefined;
     }
 
     const where = state.escale || state.expedition;
@@ -308,6 +311,7 @@ export default function Player() {
 
     // Fire the chrono-beam
     cooldown.current = Math.max(0, cooldown.current - dt);
+    if (input.fireHeld && cooldown.current === 0 && document.pointerLockElement) input.fire = true;
     if (input.fire) {
       const fromKeys = input.fireFromKeys;
       input.fire = false;
@@ -402,7 +406,7 @@ export default function Player() {
 }
 
 // Any modal that should freeze movement and interaction
-export const uiBlocking = (s) => !!(s.cinematic || s.reel || s.discovery || s.showJournal || s.encounter || s.plaque || s.game.pendingBeat || s.endingOpen || s.puzzlePanel != null || s.tnFact || s.showTravel || s.showHowTo || (s.howToAuto !== false && !localStorage.getItem("a2046:howto:v1")));
+export const uiBlocking = (s) => !!(s.cinematic || s.reel || s.discovery || s.showJournal || s.encounter || s.plaque || s.game.pendingBeat || s.endingOpen || s.puzzlePanel != null || s.tnFact || s.showTravel || s.showHowTo || s.npcChat || s.letter || s.credits || (s.howToAuto !== false && !localStorage.getItem("a2046:howto:v1")));
 
 // Ray from the camera; direct hits win, else the target closest to the crosshair within the cone.
 // The beam must also reach the target from the device without passing through a wall/prop.

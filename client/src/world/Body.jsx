@@ -1,4 +1,5 @@
-// The hero: "l'Archiviste", a time-runner in a long field coat with a glowing chrono-core
+// The hero: "l'Archiviste", a young Tunisian time-runner (olive skin, dark curly hair, short beard,
+// red-white-blue fouta scarf) in a long field coat with a glowing chrono-core
 // on the back and the chrono-device on the right forearm. Built from primitives but jointed
 // (hips, knees, shoulders, elbows, head) so it can walk, run, jump, breathe and recoil.
 // Local and remote players share it; animateBody() drives the joints every frame.
@@ -13,9 +14,29 @@ export const Body = forwardRef(function Body({ color, opacity = 1 }, ref) {
     dark: new THREE.MeshStandardMaterial({ color: "#0b0f19", metalness: 0.7, roughness: 0.25, transparent: true }),
     glow: new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.6, toneMapped: false, transparent: true }),
     visor: new THREE.MeshStandardMaterial({ color: "#0b1220", emissive: color, emissiveIntensity: 0.9, metalness: 1, roughness: 0.05, transparent: true, opacity: 0.95 }),
-    scarf: new THREE.MeshStandardMaterial({ color: "#b45309", roughness: 0.9, side: THREE.DoubleSide, transparent: true })
+    scarf: new THREE.MeshStandardMaterial({ color: "#c81e2c", roughness: 0.9, side: THREE.DoubleSide, transparent: true }),
+    // human, Tunisian features: warm olive-brown skin, dark curly hair, short beard, dark eyes
+    skin: new THREE.MeshStandardMaterial({ color: "#a8754f", roughness: 0.62, transparent: true }),
+    lip: new THREE.MeshStandardMaterial({ color: "#7a4634", roughness: 0.6, transparent: true }),
+    hair: new THREE.MeshStandardMaterial({ color: "#1a120d", roughness: 0.95, transparent: true }),
+    eyeW: new THREE.MeshStandardMaterial({ color: "#f3efe6", roughness: 0.3, transparent: true }),
+    iris: new THREE.MeshStandardMaterial({ color: "#2b1a10", roughness: 0.2, transparent: true }),
+    stripe: new THREE.MeshStandardMaterial({ color: "#f8fafc", roughness: 0.9, side: THREE.DoubleSide, transparent: true }),
+    blue: new THREE.MeshStandardMaterial({ color: "#1d5fa8", roughness: 0.8, transparent: true })
   }), [color]);
   for (const mat of Object.values(m)) { mat.opacity = Math.min(mat === m.visor ? 0.95 : 1, opacity); mat.depthWrite = opacity > 0.95; }
+  // curly hair: a cap of small bumps, fixed pseudo-random layout
+  const curls = useMemo(() => {
+    const out = [];
+    for (let i = 0; i < 46; i++) {
+      const u = (i * 0.618034) % 1, v = (i * 0.381966 + 0.13) % 1;
+      const th = u * Math.PI * 2, ph = 0.12 + v * 1.05; // top and back of the head
+      const x = Math.sin(ph) * Math.cos(th), y = Math.cos(ph), z = Math.sin(ph) * Math.sin(th);
+      if (z < -0.35 && y < 0.6) continue; // keep the face and forehead clear
+      out.push([x * 0.158, y * 0.17 + 0.03, z * 0.162, 0.034 + ((i * 7) % 5) * 0.003]);
+    }
+    return out;
+  }, []);
 
   const leg = (side) => (
     <group name={`thigh${side}`} position={[side === "L" ? -0.13 : 0.13, 0.95, 0]}>
@@ -59,7 +80,9 @@ export const Body = forwardRef(function Body({ color, opacity = 1 }, ref) {
           <mesh position={[0, 0.55, 0]} rotation-x={Math.PI / 2} material={m.scarf}><torusGeometry args={[0.13, 0.05, 6, 16]} /></mesh>
           <group name="scarf" position={[0.07, 0.55, 0.12]}>
             <mesh position={[0, -0.18, 0.02]} rotation-x={0.15} material={m.scarf}><boxGeometry args={[0.09, 0.38, 0.015]} /></mesh>
+            {[-0.06, -0.2, -0.34].map((y, i) => <mesh key={y} position={[0, y, 0.006 + (y * -0.15)]} rotation-x={0.15} material={i === 1 ? m.blue : m.stripe}><boxGeometry args={[0.092, 0.018, 0.017]} /></mesh>)}
           </group>
+          {[0.045, -0.045].map((y, i) => <mesh key={y} position={[0, 0.55 + y * 0.6, 0]} rotation-x={Math.PI / 2} material={i ? m.blue : m.stripe}><torusGeometry args={[0.135, 0.012, 6, 18]} /></mesh>)}
           {/* back: chrono-core */}
           <group position={[0, 0.32, 0.25]}>
             <mesh rotation-x={Math.PI / 2} material={m.dark}><cylinderGeometry args={[0.16, 0.16, 0.1, 18]} /></mesh>
@@ -69,15 +92,33 @@ export const Body = forwardRef(function Body({ color, opacity = 1 }, ref) {
           {/* shoulder plates */}
           {[-1, 1].map((s) => <mesh key={s} position={[s * 0.27, 0.5, 0]} rotation-z={s * -0.35} material={m.armor}><boxGeometry args={[0.18, 0.07, 0.24]} /></mesh>)}
 
-          {/* head: helmet, wraparound visor, antenna */}
+          {/* head: a human face (Tunisian features), curly hair, short beard, comms earpiece */}
+          <mesh position={[0, 0.6, 0]} material={m.skin}><cylinderGeometry args={[0.065, 0.075, 0.12, 12]} /></mesh>
           <group name="head" position={[0, 0.7, 0]}>
-            <mesh scale={[1, 1.1, 1.05]} material={m.suit}><sphereGeometry args={[0.165, 18, 14]} /></mesh>
-            <mesh position={[0, 0.01, -0.02]} rotation-y={Math.PI} material={m.visor}>
-              <sphereGeometry args={[0.17, 20, 10, -1.25, 2.5, 1.15, 0.62]} />
-            </mesh>
-            <mesh position={[0, 0.02, -0.168]} material={m.glow}><boxGeometry args={[0.2, 0.012, 0.01]} /></mesh>
-            <mesh position={[0.12, 0.17, 0.04]} rotation-z={-0.3} material={m.dark}><cylinderGeometry args={[0.008, 0.008, 0.2, 5]} /></mesh>
-            <mesh position={[0.15, 0.27, 0.04]} material={m.glow}><sphereGeometry args={[0.018, 8, 6]} /></mesh>
+            <mesh scale={[0.93, 1.1, 1]} material={m.skin}><sphereGeometry args={[0.15, 22, 18]} /></mesh>
+            {/* jaw and chin */}
+            <mesh position={[0, -0.07, -0.035]} scale={[0.85, 0.7, 0.9]} material={m.skin}><sphereGeometry args={[0.12, 16, 12]} /></mesh>
+            {/* short beard following the jaw */}
+            <mesh position={[0, -0.085, -0.04]} scale={[0.9, 0.62, 0.92]} material={m.hair}><sphereGeometry args={[0.122, 16, 12, 0, Math.PI * 2, Math.PI * 0.45, Math.PI * 0.55]} /></mesh>
+            <mesh position={[0, -0.045, -0.142]} material={m.hair}><boxGeometry args={[0.07, 0.014, 0.012]} /></mesh>
+            <mesh position={[0, -0.068, -0.143]} material={m.lip}><boxGeometry args={[0.05, 0.012, 0.01]} /></mesh>
+            {/* nose */}
+            <mesh position={[0, 0.0, -0.15]} rotation-x={-0.25} material={m.skin}><coneGeometry args={[0.022, 0.07, 8]} /></mesh>
+            <mesh position={[0, -0.022, -0.155]} material={m.skin}><sphereGeometry args={[0.02, 8, 6]} /></mesh>
+            {/* eyes, thick brows */}
+            {[-1, 1].map((sx) => <group key={sx} position={[sx * 0.05, 0.035, -0.128]}>
+              <mesh scale={[1.25, 0.8, 0.6]} material={m.eyeW}><sphereGeometry args={[0.019, 10, 8]} /></mesh>
+              <mesh position={[0, 0, -0.009]} material={m.iris}><sphereGeometry args={[0.011, 8, 6]} /></mesh>
+              <mesh position={[0, 0.032, -0.006]} rotation-z={sx * -0.12} material={m.hair}><boxGeometry args={[0.055, 0.013, 0.014]} /></mesh>
+            </group>)}
+            {/* ears */}
+            {[-1, 1].map((sx) => <mesh key={sx} position={[sx * 0.142, 0.01, 0.005]} scale={[0.4, 1, 0.7]} material={m.skin}><sphereGeometry args={[0.035, 8, 6]} /></mesh>)}
+            {/* dark curly hair */}
+            <mesh position={[0, 0.03, 0.012]} scale={[0.98, 1.02, 1.02]} material={m.hair}><sphereGeometry args={[0.155, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.52]} /></mesh>
+            {curls.map(([x, y, z, r], i) => <mesh key={i} position={[x, y, z]} material={m.hair}><sphereGeometry args={[r, 6, 5]} /></mesh>)}
+            {/* chrono comms earpiece */}
+            <mesh position={[0.15, 0.0, 0.0]} rotation-z={Math.PI / 2} material={m.dark}><cylinderGeometry args={[0.03, 0.03, 0.025, 12]} /></mesh>
+            <mesh name="visor" position={[0.165, 0.0, 0.0]} rotation-z={Math.PI / 2} material={m.glow}><torusGeometry args={[0.022, 0.005, 6, 16]} /></mesh>
           </group>
 
           {/* left arm swings */}
@@ -86,7 +127,7 @@ export const Body = forwardRef(function Body({ color, opacity = 1 }, ref) {
             <group name="foreL" position={[0, -0.32, 0]}>
               <mesh position={[0, -0.13, 0]} material={m.suit}><capsuleGeometry args={[0.06, 0.2, 4, 8]} /></mesh>
               <mesh position={[0, -0.14, 0]} material={m.armor}><cylinderGeometry args={[0.068, 0.068, 0.12, 10]} /></mesh>
-              <mesh position={[0, -0.3, 0]} material={m.dark}><sphereGeometry args={[0.055, 8, 6]} /></mesh>
+              <mesh position={[0, -0.3, 0]} material={m.skin}><sphereGeometry args={[0.05, 8, 6]} /></mesh>
             </group>
           </group>
           {/* right arm aims the chrono-device forward */}

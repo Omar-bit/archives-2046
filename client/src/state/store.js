@@ -67,6 +67,9 @@ export const useStore = create((set, get) => ({
   showDevice: false,          // phone pairing panel (QR code)
   phonePaired: 0,             // chrono-devices linked to my seat
   beatEndsAt: null,           // local timestamp when the online vote closes
+  hp: 100, hurtAt: 0,         // chrono-shield (third-person combat against ORACLE drones)
+  npcChat: null,              // { id, name, role, year, hello, fallback, color } free AI conversation
+  letter: null, credits: false, // an open letter from Lina / the closing credits
   endingOpen: false,          // "Votre 2046" panel
   epiloguePlayed: false,
   settings: { reducedMotion: false, sound: true, playStyle: "adventure", bigText: false, voice: false, quality: typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches ? "low" : "high" },

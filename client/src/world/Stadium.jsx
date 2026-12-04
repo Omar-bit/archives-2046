@@ -3,6 +3,7 @@
 // 110th-minute headbutt and red card (staged with stylised players, facts only), and you play:
 // the penalty shootout against a diving keeper, and a header challenge in homage to Zidane's two
 // headed goals in the 1998 final. Client-only: it never touches the shared game state.
+import { unlockLetter } from "../game/letters.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Billboard, Text } from "@react-three/drei";
@@ -252,7 +253,7 @@ function Scene110() {
     if (t > 15) {
       s.on = false; s.seen = true; cap.current = -1;
       award(250, "Moment d'histoire");
-      banner({ kicker: "9 JUILLET 2006", title: "CARTON ROUGE", sub: "Le dernier match de Zidane. L'Italie gagnera aux tirs au but.", style: "rank" }, 4000);
+      unlockLetter("born"); banner({ kicker: "9 JUILLET 2006", title: "CARTON ROUGE", sub: "Le dernier match de Zidane. L'Italie gagnera aux tirs au but.", style: "rank" }, 4000);
       objective("À vous de jouer : séance de tirs au but au point de penalty (E), ou le défi de la tête près du but.");
     }
   });
