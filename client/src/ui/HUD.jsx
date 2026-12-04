@@ -58,7 +58,6 @@ export default function HUD() {
           <button className="travel-btn" aria-expanded={!!s.showTravel} onClick={() => { document.exitPointerLock?.(); useStore.setState((x) => ({ showTravel: !x.showTravel })); }}>Voyager (V)</button>
           <button aria-expanded={!!s.showSettings} onClick={() => useStore.setState((x) => ({ showSettings: !x.showSettings }))}>Réglages</button>
           <button onClick={() => useStore.setState((x) => ({ showHelp: !x.showHelp }))}>Aide (H)</button>
-          <button onClick={() => { leave(); document.exitPointerLock?.(); useStore.setState({ screen: "lobby" }); }}>Quitter</button>
         </div>
       </div>
 
@@ -121,7 +120,7 @@ export default function HUD() {
 
       <TouchControls />
       <RunHUD />
-      <KeyLegend />
+
       <HowToPlay />
       {(s.escale || s.interior) && <TnHUD />}
       {s.escale === "concert" && <RhythmHUD />}
@@ -363,7 +362,7 @@ function TravelMenu() {
 }
 
 // Always-visible reminder of the five keys that matter (hidden on touch screens)
-function KeyLegend() {
+export function KeyLegend() {
   const hidden = useStore((s) => !!s.cinematic || s.showHowTo);
   if (hidden) return null;
   return <div className="key-legend" aria-hidden>
