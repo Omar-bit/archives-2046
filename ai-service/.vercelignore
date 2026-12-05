@@ -1,0 +1,11 @@
+.venv
+.env
+tests
+benchmarks
+pipeline
+examples
+docs
+*.md
+pyproject.toml
+uv.lock
+requirements.lock

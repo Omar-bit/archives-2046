@@ -13,3 +13,5 @@ pipeline/build/
 *.gguf
 *.safetensors
 *.tar
+.vercel
+.env*
